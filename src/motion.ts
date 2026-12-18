@@ -38,6 +38,8 @@ export function animate(
   dt: number,
   seed: number,
   social: { talking: boolean; laughing: boolean; waving: boolean } | null,
+  // where to look instead of the activity's usual gaze (see `gaze`)
+  look: Gaze | null = null,
 ) {
   const sit = body.sit,
     low = body.low,
@@ -208,11 +210,43 @@ export function animate(
     b[side + 'Leg'].rotation.x =
       1.48 * sit + 0.55 * low + Math.max(0, -legSwing) + (act === 'pingpong' ? 0.4 : 0)
   }
+  if (look) {
+    headY = look.yaw
+    headX = -look.pitch
+    spineY += look.spine
+  }
   turn(b.Spine2, 'x', spine, dt, 6)
   turn(b.Spine2, 'y', spineY, dt, 8)
   turn(b.Head, 'x', headX, dt, 8)
   turn(b.Head, 'y', headY, dt, 4)
   if (b.Face_Jaw) turn(b.Face_Jaw, 'x', jaw, dt, 18)
+}
+
+// ---- Looking at the user (first person) ----
+export type Gaze = { yaw: number; pitch: number; spine: number }
+const deg = Math.PI / 180
+export const GAZE = { reach: 4, field: 100 * deg, head: 70 * deg, tilt: 25 * deg, spine: 30 * deg }
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
+const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v))
+// Head and upper-body turn for a character at (x, z) facing `face` (0 = +Z),
+// head at height `head`, to look at an eye at `eye`. The head turns up to 70°,
+// the chest takes up to 30° more; null when the eye is too far or behind.
+export function gaze(
+  body: { x: number; z: number; face: number; head: number },
+  eye: [number, number, number],
+): Gaze | null {
+  const dx = eye[0] - body.x,
+    dz = eye[2] - body.z,
+    flat = Math.hypot(dx, dz)
+  if (flat > GAZE.reach) return null
+  const rel = flat < 1e-6 ? 0 : wrap(Math.atan2(dx, dz) - body.face)
+  if (Math.abs(rel) > GAZE.field) return null
+  const yaw = clamp(rel, GAZE.head)
+  return {
+    yaw,
+    spine: clamp(rel - yaw, GAZE.spine),
+    pitch: clamp(Math.atan2(eye[1] - body.head, Math.max(flat, 0.3)), GAZE.tilt),
+  }
 }
 
 export function angleDamp(from: number, to: number, k: number, dt: number) {

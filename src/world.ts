@@ -75,6 +75,7 @@ export type World = {
   islands: Island[]
   decor: Item[]
   obstacles: Rect[]
+  tall: Rect[] // obstacles taller than a standing person's eye: they block the view
   bounds: Rect // inside of the perimeter walls
   band: number // half depth of the central band
 }
@@ -123,6 +124,21 @@ const SIZE: Record<string, [number, number]> = {
   'huddle-booth': [1.6, 1.6],
   'fire-extinguisher': [0.24, 0.17],
 }
+
+// Parts that rise above eye height (~1.6 m). Desks, sofas, tables and the
+// pods' low walls stay below it, so one can look across them.
+const TALL = new Set([
+  'wire-shelving-rack',
+  'potted-olive-tree',
+  'tambour-cupboard',
+  'back-bar-shelf-unit',
+  'drinks-fridge',
+  'flipchart-easel',
+  'locker-bank',
+  'coat-rack',
+  'phone-booth',
+  'huddle-booth',
+])
 
 export function hash(s: string) {
   let h = 2166136261
@@ -182,8 +198,13 @@ export function buildWorld(snap: Packet, seats: Seats): World {
   const x0 = -(blocks * BLOCK) / 2 - END,
     x1 = -x0
   const bounds: Rect = [x0, -BAND - top - 0.2, x1, BAND + bottom + 0.2]
-  const obstacles: Rect[] = []
-  const solid = (r: Rect | null) => r && obstacles.push(r)
+  const obstacles: Rect[] = [],
+    tall: Rect[] = []
+  const solid = (r: Rect | null, name = '') => {
+    if (!r) return
+    obstacles.push(r)
+    if (TALL.has(name)) tall.push(r)
+  }
   const rooms: Room[] = projects.map((p, i) => {
     const block = Math.floor(i / 4),
       k = i % 4,
@@ -219,8 +240,8 @@ export function buildWorld(snap: Packet, seats: Seats): World {
     obstacles.push([r.x + POD / 2 - 0.06, lo, r.x + POD / 2 + 0.06, hi])
     // back row furniture
     const b = r.back - r.dir * 0.6
-    solid(footprint('potted-olive-tree', r.x - 2.15, b))
-    solid(footprint('tambour-cupboard', r.x + 2.15, r.back - r.dir * 0.3))
+    solid(footprint('potted-olive-tree', r.x - 2.15, b), 'potted-olive-tree')
+    solid(footprint('tambour-cupboard', r.x + 2.15, r.back - r.dir * 0.3), 'tambour-cupboard')
     const screens = snap.screens.filter((t) => t.project === r.id).length
     for (let i = 0; i < Math.ceil(screens / 2); i++) {
       const row = Math.floor(i / 2),
@@ -233,7 +254,7 @@ export function buildWorld(snap: Packet, seats: Seats): World {
     const kind = ISLANDS[b % ISLANDS.length]
     const island = makeIsland(b, kind, x0 + END + BLOCK * (b + 0.5))
     for (const it of island.items)
-      if (it.kind === 'model') solid(footprint(it.name, it.x, it.z, it.rot))
+      if (it.kind === 'model') solid(footprint(it.name, it.x, it.z, it.rot), it.name)
       else if (it.kind === 'box' && it.y - it.size[1] / 2 < 0.3 && it.size[1] > 0.1)
         obstacles.push([
           it.x - it.size[0] / 2,
@@ -249,8 +270,8 @@ export function buildWorld(snap: Packet, seats: Seats): World {
   }
   const decor = endDecor(bounds)
   for (const it of decor)
-    if (it.kind === 'model') solid(footprint(it.name, it.x, it.z, it.rot))
-  return { rooms, islands, decor, obstacles, bounds, band: BAND }
+    if (it.kind === 'model') solid(footprint(it.name, it.x, it.z, it.rot), it.name)
+  return { rooms, islands, decor, obstacles, tall, bounds, band: BAND }
 }
 
 function makeIsland(index: number, kind: IslandKind, cx: number): Island {

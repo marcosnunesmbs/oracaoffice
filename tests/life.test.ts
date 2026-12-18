@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { Packet } from '../server/feed.ts'
 import { allocate } from '../src/data.ts'
-import { buildWorld, seatFace, seatPos, seatToward } from '../src/world.ts'
-import { Life, type Member, type Mode } from '../src/life.ts'
+import { POD, buildWorld, deskRow, seatFace, seatPos, seatToward } from '../src/world.ts'
+import { Life, seen, stepPerson, vantage, type Member, type Mode } from '../src/life.ts'
+import { gaze } from '../src/motion.ts'
 
 function seeded(seed: number) {
   return () => {
@@ -123,4 +124,89 @@ test('agente com resposta não lida fica à mesa e só sai um tempo depois de li
     if (!life.goal('a0')!.key.startsWith('desk:')) left = t
   }
   assert.ok(left >= 308 && left <= 321, 'saiu da mesa em ' + left)
+})
+
+test('em primeira pessoa o usuário não atravessa mesas, divisórias nem paredes', () => {
+  const { world } = office(9, 1)
+  const nav = new Life(world).nav
+  const walk = (from: [number, number], dir: [number, number], metres: number) => {
+    let at = nav.snap(from)
+    const trail = [at]
+    for (let i = 0; i < metres / 0.05; i++) trail.push((at = stepPerson(nav, at, [dir[0] * 0.05, dir[1] * 0.05])))
+    return trail
+  }
+  const r = world.rooms[0]
+  const c = deskRow(r, 0)
+  // do corredor central em direção à mesa: para antes dela
+  const toDesk = walk([r.x, r.front - r.dir * 0.5], [0, r.dir], 5)
+  for (const [x, z] of [...toDesk, ...walk([r.x + 0.3, 0], [0.3, r.dir], 6)])
+    assert.ok(!(Math.abs(x - r.x) < 1.62 && Math.abs(z - c) < 0.8), `entrou na mesa em ${x},${z}`)
+  assert.ok(Math.abs(toDesk.at(-1)![1] - r.front) > 0.3, 'nem chegou perto da mesa')
+  // corredor lateral do pod em direção à divisória: para antes dela
+  const wall = r.x + POD / 2
+  const aisle = nav.snap([r.x + 2.1, c])
+  assert.ok(aisle[0] > r.x + 1.62, 'o corredor lateral do pod não tem lugar livre')
+  const side = walk(aisle, [1, 0], 2)
+  assert.ok(side.at(-1)![0] < wall - 0.06, 'atravessou a divisória')
+  // na diagonal contra a divisória, desliza ao longo dela
+  const slide = walk(aisle, [Math.SQRT1_2, r.dir * Math.SQRT1_2], 1)
+  assert.ok(slide.at(-1)![0] < wall - 0.06)
+  assert.ok(Math.abs(slide.at(-1)![1] - c) > 0.5, 'não deslizou ao longo da divisória')
+  // não sai do escritório por nenhum lado
+  const [x0, z0, x1, z1] = world.bounds
+  for (const dir of [[1, 0], [-1, 0], [0, 1], [0, -1]] as [number, number][]) {
+    const [x, z] = walk([r.x, 0], dir, 80).at(-1)!
+    assert.ok(x > x0 && x < x1 && z > z0 && z < z1, `saiu pelos limites indo ${dir}`)
+  }
+})
+
+test('o teletransporte chega num ponto livre de onde o agente é visível', () => {
+  const { world, members } = office(9, 3)
+  const nav = new Life(world).nav
+  const check = (target: [number, number], face: number, label: string, far = 2.5) => {
+    const p = vantage(nav, world.tall, target, face)
+    assert.ok(nav.free(...p), label + ': ponto bloqueado')
+    assert.ok(seen(world.tall, p, target), label + ': sem visão do alvo')
+    const d = Math.hypot(p[0] - target[0], p[1] - target[1])
+    assert.ok(d >= 0.9 && d <= far, `${label}: a ${d.toFixed(2)} m`)
+    return p
+  }
+  for (const m of members(() => 'desk')) {
+    const p = check([m.desk.x, m.desk.z], m.desk.face, 'mesa ' + m.id)
+    // de onde o agente sentado consegue virar a cabeça para o usuário (±100°)
+    const rel = Math.atan2(p[0] - m.desk.x, p[1] - m.desk.z) - m.desk.face
+    assert.ok(Math.abs(Math.atan2(Math.sin(rel), Math.cos(rel))) <= (100 * Math.PI) / 180, 'mesa ' + m.id + ': atrás do agente')
+  }
+  for (const island of world.islands) for (const s of island.spots) check([s.x, s.z], s.face, 'ilha ' + s.id)
+  // alvo encostado em móveis altos: ainda acha um ponto livre e visível
+  const locker = world.tall.find((r) => r[0] < world.bounds[0] + 1)!
+  check([locker[2] + 0.25, (locker[1] + locker[3]) / 2], -Math.PI / 2, 'armários', 3)
+  // a visão é barrada por um móvel alto, não por uma mesa
+  const [a, b, c, d] = locker
+  assert.equal(seen(world.tall, [a - 0.5, (b + d) / 2], [c + 0.5, (b + d) / 2]), false)
+  const r = world.rooms[0]
+  assert.equal(seen(world.tall, [r.x, r.front], [r.x, deskRow(r, 0) + r.dir * 1.2]), true)
+})
+
+test('o agente vira a cabeça e o tronco para o usuário, dentro dos limites', () => {
+  const deg = Math.PI / 180
+  const body = { x: 0, z: 0, face: 0, head: 1.1 }
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-9
+  // de frente, na mesma altura: olha reto
+  let g = gaze(body, [0, 1.1, 1.4])!
+  assert.ok(near(g.yaw, 0) && near(g.spine, 0) && near(g.pitch, 0))
+  // usuário de pé, ao lado (90°): cabeça 70°, tronco 20°, olha para cima
+  g = gaze(body, [1.4, 1.6, 0])!
+  assert.ok(near(g.yaw, 70 * deg) && near(g.spine, 20 * deg), JSON.stringify(g))
+  assert.ok(g.pitch > 0 && g.pitch <= 25 * deg)
+  // do outro lado, o sinal inverte; inclinação limitada mesmo muito perto
+  g = gaze(body, [-0.3, 1.6, 0.05])!
+  assert.ok(g.yaw < 0 && g.spine < 0 && near(g.pitch, 25 * deg))
+  // corpo virado: o ângulo é relativo à frente do corpo
+  g = gaze({ ...body, face: Math.PI / 2 }, [1.4, 1.1, 0])!
+  assert.ok(near(g.yaw, 0))
+  // atrás (mais de 100°) ou longe (mais de 4 m): não reage
+  assert.equal(gaze(body, [0.3, 1.6, -1.4]), null)
+  assert.equal(gaze(body, [0, 1.6, 4.2]), null)
+  assert.ok(gaze(body, [0, 1.6, 3.9]))
 })

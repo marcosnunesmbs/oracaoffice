@@ -5,6 +5,7 @@ import { call, deliverMessage } from './orca.ts'
 import { currentTheme } from './theme.ts'
 import { UsageReader } from './usage.ts'
 import { SkillReader } from './skills.ts'
+import { historyView, revealWorktree } from './history.ts'
 
 const app = express()
 const port = Number(process.env.PORT || 4317)
@@ -62,13 +63,31 @@ app.get('/api/history/:id', async (req, res) => {
     res.sendStatus(404)
     return
   }
-  const r = await call(['agent', 'read', 'orca_session_id:' + p.id])
-  res.json({
-    messages: (r.entries || [])
-      .filter((e: any) => e.kind === 'message' && typeof e.text === 'string')
-      .map((e: any) => ({ role: e.role, text: e.text })),
-    limited: !!r.limited,
-  })
+  res.json(historyView(await call(['agent', 'read', 'orca_session_id:' + p.id, '--limit', '100'])))
+})
+// "Abrir no Orca" for an agent waiting on the user: Orca shows the session's tab when it can;
+// otherwise the station gets project and title so the user can find it.
+app.post('/api/reveal/:id', async (req, res) => {
+  const p = feed.data.people.find((p) => p.id === req.params.id)
+  if (!p) {
+    res.sendStatus(404)
+    return
+  }
+  const project = feed.data.projects.find((r) => r.id === p.project)?.name || p.workspace
+  const where = { project, title: p.title }
+  try {
+    if (p.screen && feed.data.screens.some((s) => s.live && s.id === p.screen)) {
+      await call(['terminal', 'switch', '--terminal', p.screen])
+      res.json({ shown: true })
+      return
+    }
+    const worktree = revealWorktree(await call(['agent', 'show', 'orca_session_id:' + p.id]))
+    if (!worktree) throw Error('Sessão sem worktree no Orca.')
+    await call(['worktree', 'activate', '--worktree', 'id:' + worktree])
+    res.json({ shown: false, opened: true, where })
+  } catch {
+    res.json({ shown: false, where })
+  }
 })
 app.get('/api/screen/:id', async (req, res) => {
   const t = feed.data.screens.find((t) => t.id === req.params.id && t.live)

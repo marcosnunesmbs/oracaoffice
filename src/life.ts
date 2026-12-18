@@ -74,6 +74,10 @@ export class Nav {
     }
     return i
   }
+  // The point itself when free, else the centre of the closest free cell.
+  snap(p: XZ): XZ {
+    return this.free(...p) ? p : this.center(this.nearest(this.index(...p)))
+  }
   clear(a: XZ, b: XZ) {
     const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (this.cell * 0.5))
     for (let s = 0; s <= steps; s++) {
@@ -177,6 +181,84 @@ export class Nav {
     out.push(to)
     return out
   }
+}
+
+// ---- First person: the user walking around and arriving next to someone ----
+
+const STEP = 0.1 // longest sub-step, so a fast frame can't skip a thin partition
+
+// Moves the user by `delta`, stopping at furniture and walls and sliding along
+// them when the move is diagonal. Someone standing in a blocked cell (an old
+// saved position after the floor changed) is first put on the closest free one.
+export function stepPerson(nav: Nav, from: XZ, delta: XZ): XZ {
+  const len = Math.hypot(delta[0], delta[1])
+  let [x, z] = nav.snap(from)
+  if (!len) return [x, z]
+  const n = Math.ceil(len / STEP),
+    dx = delta[0] / n,
+    dz = delta[1] / n
+  for (let i = 0; i < n; i++) {
+    const ok = (a: number, b: number) => nav.free(a, b)
+    if (ok(x + dx, z + dz)) {
+      x += dx
+      z += dz
+    } else if (dx && ok(x + dx, z)) x += dx
+    else if (dz && ok(x, z + dz)) z += dz
+    else break
+  }
+  return [x, z]
+}
+
+function crosses([x0, z0, x1, z1]: Rect, a: XZ, b: XZ) {
+  let t0 = 0,
+    t1 = 1
+  for (const [p, d, lo, hi] of [
+    [a[0], b[0] - a[0], x0, x1],
+    [a[1], b[1] - a[1], z0, z1],
+  ]) {
+    if (Math.abs(d) < 1e-9) {
+      if (p < lo || p > hi) return false
+      continue
+    }
+    let u = (lo - p) / d,
+      v = (hi - p) / d
+    if (u > v) [u, v] = [v, u]
+    t0 = Math.max(t0, u)
+    t1 = Math.min(t1, v)
+    if (t0 > t1) return false
+  }
+  return true
+}
+// Whether a standing person at `a` sees `b`: only parts taller than the eye
+// (shelves, trees, booths…) block the view; desks and sofas don't.
+export function seen(tall: Rect[], a: XZ, b: XZ) {
+  return !tall.some((r) => crosses(r, a, b))
+}
+
+// Where to put the user so they stand about `ring` metres from `target`, on a
+// free cell from which the target is visible. Tries the direction `face`
+// (radians, 0 = +Z, as a body's rotation) first, then alternates around it;
+// falls back to other distances and finally to the closest usable point.
+export function vantage(nav: Nav, tall: Rect[], target: XZ, face: number, ring = 1.4): XZ {
+  const at = (r: number, a: number): XZ => [target[0] + Math.sin(a) * r, target[1] + Math.cos(a) * r]
+  const good = (p: XZ) => nav.free(...p) && seen(tall, p, target)
+  for (const r of [ring, 1.0, 1.8, 2.4])
+    for (let k = 0; k <= 8; k++)
+      for (const sign of k && k < 8 ? [1, -1] : [1]) {
+        const p = at(r, face + (sign * k * Math.PI) / 8)
+        if (good(p)) return p
+      }
+  for (let r = 0.6; r <= 8; r += nav.cell)
+    for (let k = 0; k < 32; k++) {
+      const p = at(r, face + (k * Math.PI) / 16)
+      if (good(p)) return p
+    }
+  for (let r = 0; r <= 8; r += nav.cell)
+    for (let k = 0; k < 32; k++) {
+      const p = at(r, (k * Math.PI) / 16)
+      if (nav.free(...p)) return p
+    }
+  return target
 }
 
 export type Goal = {

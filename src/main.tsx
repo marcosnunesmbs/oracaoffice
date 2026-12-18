@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { OfficeScene } from './scene'
 import { labels, save, saved, useOffice, type Selection } from './data'
 import { useOrcaTheme } from './theme'
-import { drive, useDriveKeys, type Axis } from './drive'
+import { drive, useDriveKeys, useView, type Axis } from './drive'
 import { nameOf } from './characters'
 import { usePortrait } from './portrait'
 import { invokePrefix, loadSkills, skillQuery, suggest } from './skills'
@@ -334,7 +334,11 @@ function Station({
     }
   }, [query !== null, skills])
   const options = query !== null && skills && person ? suggest(skills, person.provider, query) : []
-  const listOpen = query !== null && skills !== null && shut !== draft
+  // While the agent runs a turn the field is locked; while it waits on the user the field
+  // gives way to a notice, since Orca answers those prompts only in its own window.
+  const working = person?.state === 'working',
+    waiting = person?.state === 'attention'
+  const listOpen = query !== null && skills !== null && shut !== draft && !working
   useEffect(() => setPick(0), [query])
   const write = (text: string) => {
     setDraft(text)
@@ -369,6 +373,29 @@ function Station({
     }
   }, [])
   const target = tab === 'history' ? person?.id : screen || person?.screen
+  // Re-read faster while a turn runs, so the activity indicator keeps up.
+  const live = useRef(false)
+  live.current = working || !!content?.working
+  const [revealing, setRevealing] = useState(false),
+    [revealed, setRevealed] = useState('')
+  async function reveal() {
+    if (!person) return
+    setRevealing(true)
+    try {
+      const r = await api('reveal/' + encodeURIComponent(person.id), { method: 'POST' })
+      setRevealed(
+        r.shown
+          ? 'Aberto no Orca.'
+          : r.opened
+            ? 'Projeto ' + r.where.project + ' aberto no Orca. Procure a aba "' + r.where.title + '".'
+            : 'O Orca não confirmou. Abra no Orca: ' + r.where.project + ' · "' + r.where.title + '".',
+      )
+    } catch {
+      setRevealed('O Orca não confirmou. Abra no Orca: ' + person.workspace + ' · "' + person.title + '".')
+    } finally {
+      if (mounted.current) setRevealing(false)
+    }
+  }
   useEffect(() => {
     let alive = true,
       timer: ReturnType<typeof setTimeout>
@@ -387,7 +414,7 @@ function Station({
       } catch (e) {
         if (alive) setErr((e as Error).message)
       } finally {
-        if (alive) timer = setTimeout(read, tab === 'screen' ? 1500 : 4000)
+        if (alive) timer = setTimeout(read, tab === 'screen' ? 1500 : live.current ? 2000 : 4000)
       }
     }
     if (target) void read()
@@ -399,10 +426,10 @@ function Station({
   }, [target, tab])
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: 'nearest' })
-  }, [content?.messages?.length])
+  }, [content?.messages?.length, live.current])
   async function send(e: React.FormEvent) {
     e.preventDefault()
-    if (!person || !draft.trim() || pending.has(person.id)) return
+    if (!person || !draft.trim() || pending.has(person.id) || working || waiting) return
     pending.add(person.id)
     setBusy(true)
     try {
@@ -491,11 +518,33 @@ function Station({
             {content && !content.messages?.length && (
               <p>Nenhuma mensagem disponível.</p>
             )}
+            {(working || content?.working) && (
+              <div className="typing" role="status" aria-label="Agente trabalhando">
+                <span className="dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {content?.tool ? 'Usando ' + content.tool + '…' : 'Trabalhando…'}
+              </div>
+            )}
           </>
         )}
         <div ref={bottom} />
       </div>
-      {person && (
+      {person && waiting && (
+        <div className="waiting" role="status">
+          <p>
+            <b>Aguardando você.</b> Este agente aguarda uma confirmação, permissão ou escolha.
+            Responda no Orca.
+          </p>
+          <button type="button" onClick={reveal} disabled={revealing}>
+            {revealing ? 'Abrindo…' : 'Abrir no Orca'}
+          </button>
+          {revealed && <p>{revealed}</p>}
+        </div>
+      )}
+      {person && !waiting && (
         <form onSubmit={send}>
           <label htmlFor="message">
             {person.kind === 'terminal'
@@ -538,7 +587,7 @@ function Station({
               ref={field}
               maxLength={16000}
               value={draft}
-              disabled={busy}
+              disabled={busy || working}
               onChange={(e) => write(e.target.value)}
               onKeyDown={keys}
               aria-autocomplete={person.kind === 'chat' ? 'list' : undefined}
@@ -546,15 +595,18 @@ function Station({
               aria-expanded={person.kind === 'chat' ? listOpen : undefined}
               aria-activedescendant={listOpen && options.length ? listId + '-' + pick : undefined}
               placeholder={
-                person.kind === 'chat'
-                  ? 'Escreva uma mensagem… ("/" para skills)'
-                  : 'Escreva uma mensagem…'
+                working
+                  ? 'Aguarde o agente terminar o turno.'
+                  : person.kind === 'chat'
+                    ? 'Escreva uma mensagem… ("/" para skills)'
+                    : 'Escreva uma mensagem…'
               }
             />
           </div>
           <button
             disabled={
               busy ||
+              working ||
               !draft.trim() ||
               ['unknown', 'sleeping'].includes(person.state) ||
               (person.kind === 'terminal' && !person.screen)
@@ -566,6 +618,7 @@ function Station({
           {['unknown', 'sleeping'].includes(person.state) && (
             <p>Confira ou reabra o workspace no Orca para retomar.</p>
           )}
+          {working && <p>Aguarde o agente terminar o turno.</p>}
           {receipt && <p role="status">{receipt}</p>}
         </form>
       )}
@@ -648,20 +701,51 @@ function PadButton({
     </button>
   )
 }
-function NavPad({ beside }: { beside: boolean }) {
+function NavPad({ beside, person }: { beside: boolean; person: boolean }) {
+  const go = person ? 'Andar' : 'Mover'
   return (
-    <div className={'navpad' + (beside ? ' beside' : '')} role="group" aria-label="Navegação da câmera">
-      <PadButton area="in" icon="plus" label="Aproximar (+ ou Shift+↑)" axis="zoom" value={1} />
-      <PadButton area="out" icon="minus" label="Afastar (− ou Shift+↓)" axis="zoom" value={-1} />
+    <div
+      className={'navpad' + (beside ? ' beside' : '')}
+      role="group"
+      aria-label={person ? 'Navegação em primeira pessoa' : 'Navegação da câmera'}
+    >
+      {!person && (
+        <>
+          <PadButton area="in" icon="plus" label="Aproximar (+ ou Shift+↑)" axis="zoom" value={1} />
+          <PadButton area="out" icon="minus" label="Afastar (− ou Shift+↓)" axis="zoom" value={-1} />
+        </>
+      )}
       <PadButton area="tl" icon="turn-left" label="Girar para a esquerda (Q ou Shift+←)" axis="turn" value={1} />
       <PadButton area="tr" icon="turn-right" label="Girar para a direita (E ou Shift+→)" axis="turn" value={-1} />
-      <PadButton area="up" icon="up" label="Mover para frente (↑)" axis="z" value={1} />
-      <PadButton area="left" icon="left" label="Mover para a esquerda (←)" axis="x" value={-1} />
-      <PadButton area="mid" icon="focus" label="Centralizar (Home)" onClick={() => drive.reframe?.()} />
-      <PadButton area="right" icon="right" label="Mover para a direita (→)" axis="x" value={1} />
-      <PadButton area="down" icon="down" label="Mover para trás (↓)" axis="z" value={-1} />
+      <PadButton area="up" icon="up" label={go + ' para frente (↑)'} axis="z" value={1} />
+      <PadButton area="left" icon="left" label={go + ' para a esquerda (←)'} axis="x" value={-1} />
+      <PadButton
+        area="mid"
+        icon="focus"
+        label={person ? 'Ir até a seleção (Home)' : 'Centralizar (Home)'}
+        onClick={() => drive.reframe?.()}
+      />
+      <PadButton area="right" icon="right" label={go + ' para a direita (→)'} axis="x" value={1} />
+      <PadButton area="down" icon="down" label={go + ' para trás (↓)'} axis="z" value={-1} />
     </div>
   )
+}
+// Darkens the stage for a moment while the user is teleported (first person).
+function Fade() {
+  const el = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    drive.flash = () => {
+      const d = el.current
+      if (!d) return
+      d.classList.remove('on')
+      void d.offsetWidth // restart the animation
+      d.classList.add('on')
+    }
+    return () => {
+      drive.flash = null
+    }
+  }, [])
+  return <div ref={el} className="fade" aria-hidden="true" />
 }
 function Office() {
   const { snap, online, notices, read } = useOffice(),
@@ -672,6 +756,7 @@ function Office() {
     [menu, setMenu] = useState<string | null>(null),
     [expanded, setExpanded] = useState<Record<string, boolean>>(() => saved('expanded', {})),
     [view, setView] = useState(0),
+    [mode, setMode] = useView(),
     [list, setList] = useState(
       () => !window.matchMedia('(max-width: 650px)').matches && saved('sidebar', true),
     )
@@ -905,7 +990,9 @@ function Office() {
             notices={notices}
             view={view}
             look={look}
+            mode={mode}
           />
+          <Fade />
           <div className="hud">
             <button
               className="crumb"
@@ -946,6 +1033,15 @@ function Office() {
               <Icon name="focus" size={16} />
             </button>
             <button
+              className={'icon' + (mode === 'person' ? ' on' : '')}
+              aria-label="Primeira pessoa"
+              aria-pressed={mode === 'person'}
+              title={mode === 'person' ? 'Voltar à vista aérea' : 'Primeira pessoa: andar pelo escritório'}
+              onClick={() => setMode(mode === 'person' ? 'orbit' : 'person')}
+            >
+              <Icon name="person" size={16} />
+            </button>
+            <button
               className="icon"
               aria-label={full ? 'Sair da tela cheia' : 'Tela cheia'}
               title={full ? 'Sair da tela cheia (Esc)' : 'Tela cheia'}
@@ -955,9 +1051,11 @@ function Office() {
             </button>
           </div>
           <div className="map-help">
-            Arraste para orbitar · Role para aproximar · Setas movem · Shift+setas giram e aproximam
+            {mode === 'person'
+              ? 'Arraste para olhar · Setas ou WASD andam · Q/E giram · Clique num agente para ir até ele'
+              : 'Arraste para orbitar · Role para aproximar · Setas movem · Shift+setas giram e aproximam'}
           </div>
-          <NavPad beside={!!(agent || screen)} />
+          <NavPad beside={!!(agent || screen)} person={mode === 'person'} />
           {(!online || !!snap.error || snap.partial) && (
             <div className="warning" role="status">
               {snap.error ||

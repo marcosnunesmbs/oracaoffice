@@ -1,5 +1,5 @@
 import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { OrbitControls, Html, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -21,17 +21,25 @@ import {
   type Room,
   type World,
 } from './world'
-import { Life, type Desk, type Goal, type Member } from './life'
+import { Life, stepPerson, vantage, type Desk, type Goal, type Member } from './life'
 import { build, firstName, loadPeople, persona } from './characters'
-import { angleDamp, animate, BONES, pulse, type Bones, type Body } from './motion'
-import { drive } from './drive'
+import { angleDamp, animate, BONES, gaze, pulse, type Bones, type Body } from './motion'
+import { drive, type View } from './drive'
 
 type Select = (s: Selection) => void
 type Notices = Record<string, { text: string; time: number }>
 const ATTENTION = '#ff8a1c'
 const now = () => performance.now() / 1000
-// Last known position of every avatar, so the camera can frame people who roam.
-const where = new Map<string, THREE.Vector3>()
+// Every avatar's body (position and facing), so the camera can find people who roam.
+const where = new Map<string, THREE.Object3D>()
+// The user in first person: their eye, and the agent that should look at it.
+const me = { on: false, eye: new THREE.Vector3(), target: null as string | null }
+const EYE = 1.6
+// Only a real click selects: a drag that starts on an object turns the view.
+function tapped(e: ThreeEvent<MouseEvent>) {
+  e.stopPropagation()
+  return e.delta <= 4
+}
 
 function Box({
   at,
@@ -295,7 +303,7 @@ function Avatar({
       g.rotation.y = desk.face
       st.placed = true
     }
-    where.set(person.id, g.position)
+    where.set(person.id, g)
     const distance = s.camera.position.distanceTo(g.position)
     if (far ? distance < FAR_OUT : distance > FAR_IN) setFar(!far)
     const goal = life.goal(person.id)
@@ -355,7 +363,15 @@ function Avatar({
       }
     }
     typing.current = arrived && goal.act === 'type'
-    animate(bones, b, moving ? 'walk' : arrived ? goal.act : 'watch', t, dt, seed, social)
+    // first person: the selected agent turns its head (and chest) to the user
+    const look =
+      me.on && me.target === person.id
+        ? gaze(
+            { x: pos.x, z: pos.z, face: g.rotation.y, head: 1.6 - 0.45 * b.sit - 0.2 * b.low },
+            [me.eye.x, me.eye.y, me.eye.z],
+          )
+        : null
+    animate(bones, b, moving ? 'walk' : arrived ? goal.act : 'watch', t, dt, seed, social, look)
     props.cup.visible = arrived && (goal.act === 'coffee' || goal.act === 'order')
     props.pad.visible = arrived && goal.act === 'game'
     props.paddle.visible = arrived && goal.act === 'pingpong'
@@ -365,8 +381,7 @@ function Avatar({
     <group
       ref={ref}
       onClick={(e) => {
-        e.stopPropagation()
-        open()
+        if (tapped(e)) open()
       }}
     >
       <primitive object={model} />
@@ -551,8 +566,7 @@ function RoomView({
     <group>
       <group
         onClick={(e) => {
-          e.stopPropagation()
-          select({ type: 'project', id: r.id })
+          if (tapped(e)) select({ type: 'project', id: r.id })
         }}
       >
         <Box
@@ -587,7 +601,7 @@ function RoomView({
             <group
               key={row + '-' + col}
               onClick={(e) => {
-                e.stopPropagation()
+                if (!tapped(e)) return
                 const slots = [row * 4 + col, row * 4 + col + 2]
                 const preferred = slots[Number((e.point.z - center) * r.dir > 0)]
                 const occupant =
@@ -611,8 +625,7 @@ function RoomView({
           <group
             key={p.id}
             onClick={(e) => {
-              e.stopPropagation()
-              select({ type: 'agent', id: p.id })
+              if (tapped(e)) select({ type: 'agent', id: p.id })
             }}
           >
             <Model name="monitor-arm" at={[home[0] + 0.38, 0, home[2] + toward * 1.05]} rotation={toward === 1 ? Math.PI : 0} />
@@ -645,8 +658,7 @@ function RoomView({
           <group
             key={t.id}
             onClick={(e) => {
-              e.stopPropagation()
-              select({ type: 'screen', id: t.id })
+              if (tapped(e)) select({ type: 'screen', id: t.id })
             }}
           >
             {i % 2 === 0 && <Model name="sit-stand-desk" at={[x + 0.4, 0, z]} rotation={inward} />}
@@ -660,29 +672,38 @@ function RoomView({
 
 // ---------- camera ----------
 
+type Pose = { x: number; z: number; yaw: number; pitch: number }
+const PITCH = [-60 * (Math.PI / 180), 35 * (Math.PI / 180)] as const
+const tilt = (p: number) => Math.min(PITCH[1], Math.max(PITCH[0], p))
+const WALK = 2.2 // m/s
+
 function Camera({
   world,
+  life,
   selection,
   snap,
   seats,
   view,
+  mode,
 }: {
   world: World
+  life: Life
   selection: Selection
   snap: Packet
   seats: Seats
   view: number
+  mode: View
 }) {
   const controls = useRef<any>(null)
-  const { camera, size } = useThree()
+  const { camera, size, gl, invalidate } = useThree()
   const initial = useRef(saved<{ eye: Point; at: Point } | null>('camera2', null)),
     started = useRef(false)
   const wanted = useRef<{ eye: THREE.Vector3; target: THREE.Vector3 } | null>(null)
   // agent the camera keeps up with while it walks around (until the user pans)
   const follow = useRef<string | null>(null)
-  const person = snap.people.find((p) => selection?.type === 'agent' && p.id === selection.id)
+  const agent = snap.people.find((p) => selection?.type === 'agent' && p.id === selection.id)
   const project =
-    person?.project ||
+    agent?.project ||
     (selection?.type === 'screen'
       ? snap.screens.find((t) => t.id === selection.id)?.project
       : selection?.id)
@@ -703,19 +724,71 @@ function Camera({
       dist = 10.5
       from = new THREE.Vector3(0.25, 0.8, -room.dir * 0.62).normalize()
     }
-    if (room && person) {
-      const live = where.get(person.id)
-      const slot = seats[room.id]?.[person.id] ?? 0
+    if (room && agent) {
+      const live = where.get(agent.id)?.position
+      const slot = seats[room.id]?.[agent.id] ?? 0
       const seat = seatPos(room, slot)
       target = live ? live.clone().setY(0) : new THREE.Vector3(seat[0], 0, seat[2])
       dist = 6.2
       if (live && Math.abs(live.z) < world.band) from = new THREE.Vector3(0.25, 0.8, 0.62).normalize()
     }
-    follow.current = room && person ? person.id : null
+    follow.current = room && agent ? agent.id : null
     wanted.current = { target, eye: target.clone().add(from.multiplyScalar(dist)) }
   }
+
+  // ---- first person ----
+  const person = mode === 'person'
+  const pose = useRef<Pose | null>(saved<Pose | null>('person', null))
+  const keepPose = () => pose.current && save('person', pose.current)
+  const placed = useRef('') // the selection the user was last put next to
+  const justLeft = useRef(false)
+  // Puts the user next to the selection: in front of the agent wherever it is,
+  // at the entrance of a room, at the edge of an island, or at one end of the band.
+  const arrive = (fade: boolean) => {
+    const nav = life.nav,
+      p = pose.current
+    let spot: [number, number], at: [number, number], lookY: number
+    if (agent && room) {
+      const body = where.get(agent.id)
+      const slot = seats[room.id]?.[agent.id] ?? 0
+      const seat = seatPos(room, slot)
+      at = body ? [body.position.x, body.position.z] : [seat[0], seat[2]]
+      spot = vantage(nav, world.tall, at, body ? body.rotation.y : seatFace(room, slot))
+      lookY = life.goal(agent.id)?.pose === 'stand' ? 1.55 : 1.15
+    } else if (room) {
+      spot = nav.snap([room.x, room.front - room.dir * 1.0])
+      at = [room.x, room.z]
+      lookY = 0.9
+    } else if (island) {
+      at = [island.x, 0]
+      spot = vantage(nav, world.tall, at, p ? Math.atan2(p.x - island.x, p.z) : 0, 3.2)
+      lookY = 0.8
+    } else {
+      spot = nav.snap([x0 + 1.6, 0])
+      at = [x1, 0]
+      lookY = EYE
+    }
+    const dx = at[0] - spot[0],
+      dz = at[1] - spot[1]
+    const next: Pose = {
+      x: spot[0],
+      z: spot[1],
+      yaw: Math.atan2(dx, dz),
+      pitch: tilt(Math.atan2(lookY - EYE, Math.max(0.5, Math.hypot(dx, dz)))),
+    }
+    const go = () => {
+      pose.current = next
+      keepPose()
+      invalidate()
+    }
+    if (fade && drive.flash) {
+      drive.flash()
+      setTimeout(go, 120)
+    } else go()
+  }
+  const selectionKey = (selection?.type || '') + ':' + (selection?.id || '') + ':' + view
   const frameNow = useRef(frame)
-  frameNow.current = frame
+  frameNow.current = person ? () => arrive(true) : frame
   useEffect(() => {
     drive.reframe = () => frameNow.current()
     return () => {
@@ -723,7 +796,85 @@ function Camera({
     }
   }, [])
   useEffect(() => {
+    me.on = person
+    me.target = person && agent ? agent.id : null
+  }, [person, agent?.id])
+  useEffect(() => () => void (me.on = false), [])
+  // entering or leaving first person
+  const modeWas = useRef<View | null>(null)
+  useEffect(() => {
+    const was = modeWas.current
+    modeWas.current = mode
+    if (was === null || was === mode || !controls.current) return
+    if (person) {
+      // remember the orbit framing, to come back to it
+      save('camera2', { eye: camera.position.toArray(), at: controls.current.target.toArray() })
+      wanted.current = null
+      follow.current = null
+      placed.current = selectionKey
+      arrive(false)
+    } else {
+      const back = saved<{ eye: Point; at: Point } | null>('camera2', null)
+      if (back) {
+        camera.position.set(...back.eye)
+        controls.current.target.set(...back.at)
+        controls.current.update()
+      } else frame()
+      placed.current = ''
+      justLeft.current = true
+    }
+  }, [mode])
+  // dragging on the scene looks around (the pointer stays free for clicks)
+  useEffect(() => {
+    if (!person) return
+    const el = gl.domElement
+    let last: [number, number] | null = null
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      last = [e.clientX, e.clientY]
+    }
+    const move = (e: PointerEvent) => {
+      const p = pose.current
+      if (!last || !p) return
+      // grab the world: dragging right turns left, dragging down looks up
+      p.yaw += (e.clientX - last[0]) * 0.0045
+      p.pitch = tilt(p.pitch + (e.clientY - last[1]) * 0.0045)
+      last = [e.clientX, e.clientY]
+      invalidate()
+    }
+    const up = () => {
+      if (!last) return
+      last = null
+      keepPose()
+    }
+    el.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    return () => {
+      el.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
+  }, [person, gl])
+  useEffect(() => {
     if (!world.rooms.length) return
+    if (person) {
+      // teleport only when the selection (or the reframe button) changes
+      if (placed.current === selectionKey) return
+      const first = !started.current
+      placed.current = selectionKey
+      started.current = true
+      if (first && pose.current) return // reload: keep the saved position
+      arrive(!first)
+      return
+    }
+    if (justLeft.current) {
+      justLeft.current = false
+      started.current = true
+      return
+    }
     if (!started.current && initial.current && !selection) {
       camera.position.set(...initial.current.eye)
       controls.current.target.set(...initial.current.at)
@@ -732,7 +883,7 @@ function Camera({
     }
     started.current = true
     frame()
-  }, [selection?.type, selection?.id, view, x0, x1, z0, z1, size.width, size.height])
+  }, [selection?.type, selection?.id, view, x0, x1, z0, z1, size.width, size.height, person])
   const remember = () =>
     save('camera2', { eye: camera.position.toArray(), at: controls.current.target.toArray() })
   const driving = useRef(false)
@@ -740,6 +891,28 @@ function Camera({
     const c = controls.current
     if (!c) return
     const a = drive.axes()
+    if (person) {
+      const p = pose.current
+      if (!p) return
+      if (a.turn) p.yaw += a.turn * 1.1 * dt
+      if (a.x || a.z) {
+        // forward is (sin yaw, cos yaw); right is (-cos yaw, sin yaw)
+        const sy = Math.sin(p.yaw),
+          cy = Math.cos(p.yaw),
+          step = WALK * Math.min(dt, 0.1)
+        ;[p.x, p.z] = stepPerson(life.nav, [p.x, p.z], [(sy * a.z - cy * a.x) * step, (cy * a.z + sy * a.x) * step])
+      }
+      if (a.turn || a.x || a.z) driving.current = true
+      else if (driving.current) {
+        driving.current = false
+        keepPose()
+      }
+      const cp = Math.cos(p.pitch)
+      camera.position.set(p.x, EYE, p.z)
+      camera.lookAt(p.x + Math.sin(p.yaw) * cp, EYE + Math.sin(p.pitch), p.z + Math.cos(p.yaw) * cp)
+      me.eye.copy(camera.position)
+      return
+    }
     if (a.x || a.z || a.turn || a.zoom) {
       // pad / keyboard: move along the floor relative to where the camera looks
       if (a.x || a.z) follow.current = null
@@ -764,7 +937,7 @@ function Camera({
       driving.current = false
       remember()
     }
-    const live = follow.current && where.get(follow.current)
+    const live = follow.current && where.get(follow.current)?.position
     if (live) {
       const goal = new THREE.Vector3(live.x, 0, live.z)
       if (wanted.current) {
@@ -793,13 +966,14 @@ function Camera({
     <OrbitControls
       ref={controls}
       makeDefault
+      enabled={!person}
       maxPolarAngle={Math.PI * 0.46}
       minDistance={2.5}
       maxDistance={400}
       onStart={() => {
         wanted.current = null
       }}
-      onEnd={remember}
+      onEnd={() => !person && remember()}
     />
   )
 }
@@ -841,6 +1015,7 @@ export function OfficeScene({
   notices,
   view,
   look,
+  mode,
 }: {
   snap: Packet
   selection: Selection
@@ -848,6 +1023,7 @@ export function OfficeScene({
   notices: Notices
   view: number
   look: Look
+  mode: View
 }) {
   const t = look.tokens
   const seats = useMemo(() => allocate(saved('seats', {}), snap.people), [snap.people])
@@ -932,7 +1108,15 @@ export function OfficeScene({
           ) : null
         })}
       </Suspense>
-      <Camera world={world} selection={selection} snap={snap} seats={seats} view={view} />
+      <Camera
+        world={world}
+        life={life}
+        selection={selection}
+        snap={snap}
+        seats={seats}
+        view={view}
+        mode={mode}
+      />
     </Canvas>
   )
 }

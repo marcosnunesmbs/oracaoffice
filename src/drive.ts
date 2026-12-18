@@ -1,9 +1,12 @@
 // Camera driving from the on-screen pad and the keyboard. The UI only presses
 // and releases axes; the scene's Camera reads them every frame, so holding a
 // button or a key moves the camera smoothly.
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { save, saved } from './data'
 
 export type Axis = 'x' | 'z' | 'turn' | 'zoom'
+/** orbit: the camera flies above the floor; person: the user stands inside it (first person). */
+export type View = 'orbit' | 'person'
 type Press = { axis: Axis; value: number; since: number }
 
 const MIN_HOLD = 200 // ms: a quick tap still moves a visible step
@@ -12,6 +15,8 @@ const pressed = new Map<string, Press>()
 export const drive = {
   /** Set by the Camera: frames the current selection again. */
   reframe: null as null | (() => void),
+  /** Set by the UI: briefly darkens the stage while the user is teleported. */
+  flash: null as null | (() => void),
   press(id: string, axis: Axis, value: number) {
     const old = pressed.get(id)
     if (old?.axis === axis && old.value === value) return
@@ -36,6 +41,16 @@ export const drive = {
   },
 }
 
+/** The current view, persisted so a reload reopens it. */
+export function useView() {
+  const [view, setView] = useState<View>(() => (saved<string>('view', 'orbit') === 'person' ? 'person' : 'orbit'))
+  const change = (next: View) => {
+    drive.clear()
+    save('view', next)
+    setView(next)
+  }
+  return [view, change] as const
+}
 const MOVE: Record<string, [Axis, number]> = {
   ArrowUp: ['z', 1],
   KeyW: ['z', 1],

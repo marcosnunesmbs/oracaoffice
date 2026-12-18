@@ -57,18 +57,30 @@ await page.addInitScript((p) => {
     close() {}
   }
 }, packet)
-await page.route('**/api/history/*', (route) =>
+const busy = new Set()
+await page.route('**/api/history/*', (route) => {
+  const id = route.request().url().split('/').pop()
   route.fulfill({
     json: {
-      messages: [
-        {
-          role: 'assistant',
-          text: 'Histórico ' + route.request().url().split('/').pop(),
-        },
-      ],
+      messages: [{ role: 'assistant', text: 'Histórico ' + id }],
+      limited: false,
+      working: busy.has(id),
+      tool: busy.has(id) ? 'Bash' : '',
     },
-  }),
-)
+  })
+})
+const reveals = []
+await page.route('**/api/reveal/*', (route) => {
+  reveals.push(route.request().url().split('/').pop())
+  route.fulfill({
+    json:
+      reveals.length === 1
+        ? { shown: false, where: { project: 'Estúdio', title: 'Sessão 1' } }
+        : reveals.length === 2
+          ? { shown: false, opened: true, where: { project: 'Estúdio', title: 'Sessão 1' } }
+          : { shown: true },
+  })
+})
 await page.route('**/api/screen/*', async (route) => {
   if (route.request().url().endsWith('shared'))
     await new Promise((r) => setTimeout(r, 500))
@@ -182,18 +194,53 @@ try {
   })
   await page.getByText('Na fila · teste').waitFor()
   assert.equal(sends.length, 1)
+  let rev = 1
+  const emit = (changed, notes = []) =>
+    page.evaluate((d) => window.officeEmit(d), { ...delta, revision: ++rev, people: changed, notes })
+  // an agent waiting on the user: notice + "Abrir no Orca", no form
   await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
   await page
     .getByRole('button', { name: 'Abrir agente Sessão 1', exact: true })
     .evaluate((el) => el.click())
   await page.getByText('Histórico person1').waitFor()
+  await page.getByText('Aguardando você.').waitFor()
+  assert.equal(await page.locator('#message').count(), 0)
+  const open = page.getByRole('button', { name: 'Abrir no Orca' })
+  await open.click()
+  await page.getByText('O Orca não confirmou. Abra no Orca: Estúdio · "Sessão 1".').waitFor()
+  await open.click()
+  await page.getByText('Projeto Estúdio aberto no Orca. Procure a aba "Sessão 1".').waitFor()
+  await open.click()
+  await page.getByText('Aberto no Orca.').waitFor()
+  assert.deepEqual(reveals, ['person1', 'person1', 'person1'])
+  // a working agent: animated indicator, locked field, draft kept until the turn ends
+  busy.add('person2')
+  await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
+  await page
+    .getByRole('button', { name: 'Abrir agente Sessão 2', exact: true })
+    .evaluate((el) => el.click())
+  await page.getByText('Histórico person2').waitFor()
+  await page.getByRole('status', { name: 'Agente trabalhando' }).getByText('Usando Bash…').waitFor()
+  assert.ok(await page.locator('#message').isDisabled())
+  assert.ok(await page.getByRole('button', { name: 'Enviar', exact: true }).isDisabled())
+  busy.delete('person2')
+  await emit([{ ...people[2], state: 'done' }])
+  await page.locator('#message:enabled').waitFor()
   await page.locator('#message').fill('Outro destino')
+  await emit([{ ...people[2], state: 'working' }])
+  await page.locator('#message:disabled').waitFor()
+  assert.equal(await page.locator('#message').inputValue(), 'Outro destino')
+  await page.locator('form').evaluate((f) => f.requestSubmit())
+  await page.waitForTimeout(300)
+  assert.equal(sends.length, 1)
+  await emit([{ ...people[2], state: 'done' }])
+  await page.locator('#message:enabled').waitFor()
   await page.getByRole('button', { name: 'Enviar', exact: true }).click()
   await page.getByText(/Envio sem confirmação/).waitFor()
   assert.equal(await page.locator('#message').inputValue(), 'Outro destino')
   assert.deepEqual(
     sends.map((s) => s.id),
-    ['person0', 'person1'],
+    ['person0', 'person2'],
   )
   await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
   await page.locator('.room-link').filter({ hasText: 'Estúdio' }).click()
@@ -208,15 +255,12 @@ try {
   await page.getByText('Frame de linked').waitFor()
   await page.waitForTimeout(650)
   assert.equal(await page.locator('pre').innerText(), 'Frame de linked')
+  await emit([{ ...people[4], state: 'done' }])
+  await page.locator('#message:enabled').waitFor()
   await page.locator('#message').fill('Mensagem ao agente')
   await page.getByRole('button', { name: 'Enviar', exact: true }).click()
   await page.getByText('Mensagem ao agente entregue · teste').waitFor()
-  await page.evaluate((d) => window.officeEmit(d), {
-    ...delta,
-    revision: 2,
-    notes: [],
-    people: [{ ...people[4], state: 'sleeping' }],
-  })
+  await emit([{ ...people[4], state: 'sleeping' }])
   assert.ok(
     await page
       .getByRole('button', { name: 'Enviar', exact: true })
@@ -224,12 +268,7 @@ try {
   )
   // Unread reply highlight: persists, survives reload, clears on selection or on resumed work.
   await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
-  await page.evaluate((d) => window.officeEmit(d), {
-    ...delta,
-    revision: 3,
-    people: [{ ...people[2], state: 'done' }],
-    notes: [{ id: 'person2', text: 'Resposta pronta' }],
-  })
+  await emit([{ ...people[2], state: 'done' }], [{ id: 'person2', text: 'Resposta pronta' }])
   const balloon = page.locator('.map-tag.done')
   await page.locator('.map-tag.done[title="Resposta pronta"]').waitFor()
   await page.locator('.agent-link .bust.notice').first().waitFor()
@@ -264,19 +303,10 @@ try {
     {},
   )
   await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
-  await page.evaluate((d) => window.officeEmit(d), {
-    ...delta,
-    revision: 1,
-    people: [{ ...people[3], state: 'done' }],
-    notes: [{ id: 'person3', text: 'Outra resposta' }],
-  })
+  rev = 0 // the reload started a new stream
+  await emit([{ ...people[3], state: 'done' }], [{ id: 'person3', text: 'Outra resposta' }])
   await page.locator('.map-tag.done[title="Outra resposta"]').waitFor()
-  await page.evaluate((d) => window.officeEmit(d), {
-    ...delta,
-    revision: 2,
-    people: [{ ...people[3], state: 'working' }],
-    notes: [],
-  })
+  await emit([{ ...people[3], state: 'working' }])
   await balloon.waitFor({ state: 'detached' })
   assert.equal(await page.locator('.bust.notice').count(), 0)
   // "/" skill suggestions in the message field
@@ -285,6 +315,15 @@ try {
   const options = page.locator('.skill-list [role=option] b')
   await page.locator('.agent-link').filter({ hasText: 'Sessão 3' }).click()
   await page.getByText('Histórico person3').waitFor()
+  await page.getByRole('status', { name: 'Agente trabalhando' }).getByText('Trabalhando…').waitFor()
+  assert.ok(await message.isDisabled())
+  await emit([
+    { ...people[0], state: 'done' },
+    { ...people[3], state: 'done' },
+    { ...people[4], state: 'done' },
+  ])
+  await page.locator('#message:enabled').waitFor()
+  assert.equal(await page.getByRole('status', { name: 'Agente trabalhando' }).count(), 0)
   await message.fill('/op')
   await page.locator('.skill-list').waitFor()
   assert.deepEqual(await options.allInnerTexts(), ['/openspec-explore', '/develop'])
@@ -326,7 +365,7 @@ try {
   assert.equal(sends.length, sent)
   assert.deepEqual(errors, [])
   console.log(
-    'OK: salas, limites de uso, ilhas persistentes, avisos destacados até a consulta, sugestões de skills, seleção em movimento, fila, falha, rascunho e terminais.',
+    'OK: salas, limites de uso, ilhas persistentes, avisos destacados até a consulta, sugestões de skills, campo travado durante o turno, aviso de espera com "Abrir no Orca", seleção em movimento, fila, falha, rascunho e terminais.',
   )
 } finally {
   await browser.close()
