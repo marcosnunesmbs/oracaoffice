@@ -1,0 +1,9901 @@
+[
+  {
+    "part": "bench-desk",
+    "x": -6,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "desk-screen",
+    "x": -6,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 0
+  },
+  {
+    "part": "cable-tray",
+    "x": -6,
+    "y": 0.05,
+    "z": 0.61,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": -6,
+    "y": 0.77,
+    "z": 0.5,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "state": "riser",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -6,
+    "y": 0.77,
+    "z": 0.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -6.34,
+    "y": 0.77,
+    "z": 0.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": -6,
+    "y": 0.05,
+    "z": -0.25,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": -6,
+    "y": 0.05,
+    "z": 0.95,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -6,
+    "y": 0.77,
+    "z": 1.42,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -5.66,
+    "y": 0.77,
+    "z": 1.42,
+    "ry": 0,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "pedestal-unit",
+    "x": -6.5,
+    "y": 0.05,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "task-chair",
+    "x": -6,
+    "y": 0.05,
+    "z": 1.88,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "seated-worker",
+    "x": -6,
+    "y": -0.34,
+    "z": 1.8,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -11.6,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10.8,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10,
+    "y": 0,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": -2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -10,
+    "y": 0,
+    "z": 6,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -10,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 6,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -9.2,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 6,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -8.4,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 6,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -7.6,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 6,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6.8,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6,
+    "y": 0,
+    "z": -6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": -2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": 2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -6,
+    "y": 0,
+    "z": 6,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -6,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 6,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -5.2,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 6,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -4.4,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 6,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -3.6,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2.8,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2,
+    "y": 0,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": -2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -2,
+    "y": 0,
+    "z": 6,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -2,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -1.2,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": -0.4,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 0.4,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 1.2,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2,
+    "y": 0,
+    "z": -6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": -2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 2.8,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 3.6,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 4.4,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 5.2,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6,
+    "y": 0,
+    "z": -6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": -2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 6,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 6.8,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": 6,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 7.6,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": 2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": 6,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 8.4,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": 6,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 9.2,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": 2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10,
+    "y": 0,
+    "z": 6,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -7.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -6.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": -0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 6,
+    "ry": 90
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 6.8,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10.8,
+    "y": 0,
+    "z": 7.6,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -7.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -6.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -5.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -4.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -3.6,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -2.8,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -1.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": -0.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 0.4,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 3.6,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 4.4,
+    "ry": 0
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 5.2,
+    "ry": 90
+  },
+  {
+    "part": "carpet-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 6,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 6.8,
+    "ry": 90,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 11.6,
+    "y": 0,
+    "z": 7.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "piece": "inside-corner",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -8,
+    "ry": 90,
+    "params": {
+      "piece": "inside-corner",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 8,
+    "ry": -90,
+    "params": {
+      "piece": "inside-corner",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "outside-corner",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -11.2,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -10.4,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -9.6,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -8.8,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -8,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -7.2,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -6.4,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -5.6,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -4.8,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -4,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -3.2,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -2.4,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -1.6,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -0.8,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 0,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 0.8,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 1.6,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 2.4,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 3.2,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 4,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 4.8,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 5.6,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 6.4,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 7.2,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 8,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 8.8,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 9.6,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 10.4,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 11.2,
+    "y": 0.05,
+    "z": -8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -7.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -6.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -5.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -4.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -3.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -1.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": -0.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 0,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 1.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 2.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 3.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 5.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 6.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -12,
+    "y": 0.05,
+    "z": 7.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -11.2,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -10.4,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -9.6,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -8.8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -7.2,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -6.4,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -5.6,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -4.8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -4,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -2.8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "doorway"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -1.6,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -0.8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 0,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 0.8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 1.6,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 2.4,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 3.2,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 4,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 4.8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 5.6,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 6.4,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 7.2,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 8.8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 9.6,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 10.4,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 11.2,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -7.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -6.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -5.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -4.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -3.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -1.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": -0.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 0,
+    "ry": 90,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 1.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 2.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 3.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 5.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 6.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 12,
+    "y": 0.05,
+    "z": 7.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -8,
+    "y": 0.05,
+    "z": -7.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -8,
+    "y": 0.05,
+    "z": -6.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "doorway"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -8,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -8,
+    "y": 0.05,
+    "z": -4.4,
+    "ry": -90,
+    "params": {
+      "piece": "end",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -11.6,
+    "y": 0.05,
+    "z": -4.8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -9.2,
+    "y": 0.05,
+    "z": -4.8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -8.4,
+    "y": 0.05,
+    "z": -4.8,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "lift-landing-door",
+    "x": -10.4,
+    "y": 0.05,
+    "z": -4.8,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "fire-door",
+    "x": -8,
+    "y": 0.05,
+    "z": -6.4,
+    "ry": 90,
+    "params": {
+      "colorway": "mahogany-1995"
+    }
+  },
+  {
+    "part": "exit-sign",
+    "x": -7.919,
+    "y": 0.05,
+    "z": -6.4,
+    "ry": 90,
+    "params": {
+      "mount": "over-door",
+      "arrow": "left",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "first-aid-box",
+    "x": -7.896,
+    "y": 0.05,
+    "z": -7.45,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "fire-extinguisher",
+    "x": -7.835,
+    "y": 0.05,
+    "z": -5.35,
+    "ry": 90,
+    "params": {
+      "mount": "bracket",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -11.6,
+    "y": 0.05,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -11.6,
+    "y": 0.05,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -11.6,
+    "y": 0.05,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -11.6,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -10.8,
+    "y": 0.05,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -10.8,
+    "y": 0.05,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "detector",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -10.8,
+    "y": 0.05,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "detector",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -10.8,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -10,
+    "y": 0.05,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -10,
+    "y": 0.05,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -10,
+    "y": 0.05,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -10,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -9.2,
+    "y": 0.05,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -9.2,
+    "y": 0.05,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -9.2,
+    "y": 0.05,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -9.2,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -8.4,
+    "y": 0.05,
+    "z": -7.6,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -8.4,
+    "y": 0.05,
+    "z": -6.8,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -8.4,
+    "y": 0.05,
+    "z": -6,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": -8.4,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "service": "plain",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "breakout-sofa",
+    "x": -11.55,
+    "y": 0.05,
+    "z": -3.55,
+    "ry": 90,
+    "params": {
+      "piece": "two-seat",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "reception-counter",
+    "x": -6.4,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "piece": "end",
+      "front": "slats",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "reception-counter",
+    "x": -4.8,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "front": "logo-band",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "reception-counter",
+    "x": -3.2,
+    "y": 0.05,
+    "z": -5.6,
+    "ry": 0,
+    "params": {
+      "piece": "corner",
+      "front": "slats",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": -4.8,
+    "y": 0.05,
+    "z": -5.92,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "seated-worker",
+    "x": -4.8,
+    "y": -0.34,
+    "z": -5.84,
+    "ry": 0
+  },
+  {
+    "part": "laptop",
+    "x": -4.8,
+    "y": 0.77,
+    "z": -5.4,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "paper-stack",
+    "x": -5.45,
+    "y": 0.77,
+    "z": -5.38,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "lanyard-badge",
+    "x": -4.3,
+    "y": 1.22,
+    "z": -4.98,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "wall-clock",
+    "x": -4.8,
+    "y": 0.05,
+    "z": -7.919,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "coat-rack",
+    "x": -7.4,
+    "y": 0.05,
+    "z": -7.45,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "wastepaper-bin",
+    "x": -6.4,
+    "y": 0.05,
+    "z": -5.82,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "visitor-with-badge",
+    "x": -5.2,
+    "y": 0.05,
+    "z": -4.15,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180
+  },
+  {
+    "part": "planter-divider",
+    "x": -11.15,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 0,
+    "params": {
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "planter-divider",
+    "x": -9.55,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 0,
+    "params": {
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "planter-divider",
+    "x": -7.95,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 0,
+    "params": {
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "planter-divider",
+    "x": -6.75,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 0,
+    "params": {
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "access-gate",
+    "x": -6.2,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-gate",
+    "x": -4.8,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-gate",
+    "x": -3.4,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "directory-totem",
+    "x": -2.8,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 0,
+    "params": {
+      "panel": "illuminated",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "planter-divider",
+    "x": -2.2,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 0,
+    "params": {
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -1.6,
+    "y": 0.05,
+    "z": -7.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -1.6,
+    "y": 0.05,
+    "z": -6.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -1.6,
+    "y": 0.05,
+    "z": -6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -1.6,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -1.6,
+    "y": 0.05,
+    "z": -4.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 6.4,
+    "y": 0.05,
+    "z": -7.6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 6.4,
+    "y": 0.05,
+    "z": -6.8,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 6.4,
+    "y": 0.05,
+    "z": -6,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 6.4,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 6.4,
+    "y": 0.05,
+    "z": -4.4,
+    "ry": 90,
+    "params": {
+      "piece": "straight",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": -1.6,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": -90,
+    "params": {
+      "piece": "inside-corner",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "partition-run",
+    "x": 6.4,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "piece": "inside-corner",
+      "opening": "solid"
+    }
+  },
+  {
+    "part": "glazed-partition-run",
+    "x": -0.8,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "colorway": "white-studio"
+    }
+  },
+  {
+    "part": "glazed-partition-run",
+    "x": 0,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "colorway": "white-studio"
+    }
+  },
+  {
+    "part": "glazed-partition-run",
+    "x": 0.8,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "colorway": "white-studio"
+    }
+  },
+  {
+    "part": "glazed-partition-run",
+    "x": 1.6,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "colorway": "white-studio"
+    }
+  },
+  {
+    "part": "glazed-partition-run",
+    "x": 2.4,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "colorway": "white-studio"
+    }
+  },
+  {
+    "part": "glazed-partition-run",
+    "x": 3.2,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "colorway": "white-studio"
+    }
+  },
+  {
+    "part": "glazed-partition-run",
+    "x": 4,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "colorway": "white-studio"
+    }
+  },
+  {
+    "part": "glazed-partition-run",
+    "x": 4.8,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "colorway": "white-studio"
+    }
+  },
+  {
+    "part": "glazed-partition-run",
+    "x": 5.6,
+    "y": 0.05,
+    "z": -3.6,
+    "ry": 0,
+    "params": {
+      "piece": "straight",
+      "colorway": "white-studio"
+    }
+  },
+  {
+    "part": "boardroom-table",
+    "x": 2.4,
+    "y": 0.05,
+    "z": -5.8,
+    "ry": 0,
+    "params": {
+      "colorway": "mahogany-exec"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 1.2,
+    "y": 0.05,
+    "z": -6.66,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 1.2,
+    "y": 0.05,
+    "z": -4.94,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 2,
+    "y": 0.05,
+    "z": -6.66,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 2,
+    "y": 0.05,
+    "z": -4.94,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 2.8,
+    "y": 0.05,
+    "z": -6.66,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 2.8,
+    "y": 0.05,
+    "z": -4.94,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 3.6,
+    "y": 0.05,
+    "z": -6.66,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 3.6,
+    "y": 0.05,
+    "z": -4.94,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 0.48,
+    "y": 0.05,
+    "z": -5.8,
+    "ry": 90,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 4.32,
+    "y": 0.05,
+    "z": -5.8,
+    "ry": -90,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "speakerphone-puck",
+    "x": 2.7,
+    "y": 0.77,
+    "z": -5.75,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": 1.6,
+    "y": 0.77,
+    "z": -5.5,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "office-mug",
+    "x": 3.2,
+    "y": 0.77,
+    "z": -6.1,
+    "ry": 0,
+    "params": {
+      "finish": "logo"
+    }
+  },
+  {
+    "part": "office-mug",
+    "x": 2,
+    "y": 0.77,
+    "z": -6.12,
+    "ry": 0
+  },
+  {
+    "part": "paper-stack",
+    "x": 2.8,
+    "y": 0.77,
+    "z": -5.5,
+    "ry": 0,
+    "params": {
+      "state": "report",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "wall-display",
+    "x": 2.4,
+    "y": 0.05,
+    "z": -7.851,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "camera-bar",
+    "x": 2.4,
+    "y": 0.99,
+    "z": -7.863,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "whiteboard",
+    "x": -1.485,
+    "y": 0.05,
+    "z": -5.8,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "flipchart-easel",
+    "x": 5.6,
+    "y": 0.05,
+    "z": -7.2,
+    "ry": -90,
+    "params": {
+      "state": "written",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "wastepaper-bin",
+    "x": 5.8,
+    "y": 0.05,
+    "z": -4.2,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "phone-booth",
+    "x": 7.2,
+    "y": 0.05,
+    "z": -7.55,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "phone-booth",
+    "x": 8,
+    "y": 0.05,
+    "z": -7.55,
+    "ry": 0,
+    "params": {
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "phone-booth",
+    "x": 8.8,
+    "y": 0.05,
+    "z": -7.55,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "huddle-booth",
+    "x": 10.8,
+    "y": 0.05,
+    "z": -7.15,
+    "ry": 0,
+    "params": {
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "bench-desk",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "desk-screen",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 0
+  },
+  {
+    "part": "cable-tray",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 0.61,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": -9.2,
+    "y": 0.77,
+    "z": 0.5,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "state": "riser",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -9.2,
+    "y": 0.77,
+    "z": 0.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -9.54,
+    "y": 0.77,
+    "z": 0.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": -9.2,
+    "y": 0.05,
+    "z": -0.25,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 0.95,
+    "ry": 0,
+    "params": {
+      "arm": "dual",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -9.2,
+    "y": 0.77,
+    "z": 1.42,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -8.86,
+    "y": 0.77,
+    "z": 1.42,
+    "ry": 0,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "pedestal-unit",
+    "x": -9.7,
+    "y": 0.05,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "task-chair",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 1.88,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "seated-worker",
+    "x": -9.2,
+    "y": -0.34,
+    "z": 1.8,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180
+  },
+  {
+    "part": "bench-desk",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "desk-screen",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 0,
+    "params": {
+      "toolRail": "shelf",
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "cable-tray",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 0.61,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": -7.6,
+    "y": 0.77,
+    "z": 0.5,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "state": "riser",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -7.6,
+    "y": 0.77,
+    "z": 0.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -7.94,
+    "y": 0.77,
+    "z": 0.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": -7.6,
+    "y": 0.05,
+    "z": -0.25,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 0.95,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -7.6,
+    "y": 0.77,
+    "z": 1.42,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -7.26,
+    "y": 0.77,
+    "z": 1.42,
+    "ry": 0,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "pedestal-unit",
+    "x": -8.1,
+    "y": 0.05,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "task-chair",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 1.85,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "bench-desk",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "desk-screen",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 0,
+    "params": {
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "cable-tray",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 0.61,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": -4.4,
+    "y": 0.77,
+    "z": 0.5,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "state": "riser",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -4.4,
+    "y": 0.77,
+    "z": 0.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -4.74,
+    "y": 0.77,
+    "z": 0.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": -4.4,
+    "y": 0.05,
+    "z": -0.28,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "seated-worker",
+    "x": -4.4,
+    "y": -0.34,
+    "z": -0.2,
+    "ry": 0
+  },
+  {
+    "part": "monitor-arm",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 0.95,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -4.4,
+    "y": 0.77,
+    "z": 1.42,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -4.06,
+    "y": 0.77,
+    "z": 1.42,
+    "ry": 0,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "pedestal-unit",
+    "x": -4.9,
+    "y": 0.05,
+    "z": 1.2,
+    "ry": 0
+  },
+  {
+    "part": "task-chair",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 1.85,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "wastepaper-bin",
+    "x": -10.25,
+    "y": 0.05,
+    "z": 1.35,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "cable-bundle",
+    "x": -10.3,
+    "y": 0.05,
+    "z": 0.5,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "bench-desk",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "desk-screen",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 0,
+    "params": {
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "cable-tray",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 4.61,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": -9.2,
+    "y": 0.77,
+    "z": 4.5,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "state": "riser",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -9.2,
+    "y": 0.77,
+    "z": 4.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -9.54,
+    "y": 0.77,
+    "z": 4.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 3.75,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 4.95,
+    "ry": 0,
+    "params": {
+      "arm": "dual",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -9.2,
+    "y": 0.77,
+    "z": 5.42,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -8.86,
+    "y": 0.77,
+    "z": 5.42,
+    "ry": 0,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "pedestal-unit",
+    "x": -9.7,
+    "y": 0.05,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "task-chair",
+    "x": -9.2,
+    "y": 0.05,
+    "z": 5.85,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "bench-desk",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "desk-screen",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 0,
+    "params": {
+      "toolRail": "shelf"
+    }
+  },
+  {
+    "part": "cable-tray",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 4.61,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": -7.6,
+    "y": 0.77,
+    "z": 4.5,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "state": "riser",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -7.6,
+    "y": 0.77,
+    "z": 4.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -7.94,
+    "y": 0.77,
+    "z": 4.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 3.75,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 4.95,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -7.6,
+    "y": 0.77,
+    "z": 5.42,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -7.26,
+    "y": 0.77,
+    "z": 5.42,
+    "ry": 0,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "pedestal-unit",
+    "x": -8.1,
+    "y": 0.05,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "task-chair",
+    "x": -7.6,
+    "y": 0.05,
+    "z": 5.88,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "seated-worker",
+    "x": -7.6,
+    "y": -0.34,
+    "z": 5.8,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180
+  },
+  {
+    "part": "bench-desk",
+    "x": -6,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "desk-screen",
+    "x": -6,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 0,
+    "params": {
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "cable-tray",
+    "x": -6,
+    "y": 0.05,
+    "z": 4.61,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": -6,
+    "y": 0.77,
+    "z": 4.5,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "state": "riser",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -6,
+    "y": 0.77,
+    "z": 4.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -6.34,
+    "y": 0.77,
+    "z": 4.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": -6,
+    "y": 0.05,
+    "z": 3.72,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "seated-worker",
+    "x": -6,
+    "y": -0.34,
+    "z": 3.8,
+    "ry": 0
+  },
+  {
+    "part": "monitor-arm",
+    "x": -6,
+    "y": 0.05,
+    "z": 4.95,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -6,
+    "y": 0.77,
+    "z": 5.42,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -5.66,
+    "y": 0.77,
+    "z": 5.42,
+    "ry": 0,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "pedestal-unit",
+    "x": -6.5,
+    "y": 0.05,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "task-chair",
+    "x": -6,
+    "y": 0.05,
+    "z": 5.85,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "bench-desk",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "desk-screen",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 0
+  },
+  {
+    "part": "cable-tray",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 4.61,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": -4.4,
+    "y": 0.77,
+    "z": 4.5,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "state": "riser",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -4.4,
+    "y": 0.77,
+    "z": 4.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -4.74,
+    "y": 0.77,
+    "z": 4.18,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 3.75,
+    "ry": 0,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 4.95,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": -4.4,
+    "y": 0.77,
+    "z": 5.42,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": -4.06,
+    "y": 0.77,
+    "z": 5.42,
+    "ry": 0,
+    "params": {
+      "pad": true,
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "pedestal-unit",
+    "x": -4.9,
+    "y": 0.05,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "task-chair",
+    "x": -4.4,
+    "y": 0.05,
+    "z": 5.85,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "wastepaper-bin",
+    "x": -10.25,
+    "y": 0.05,
+    "z": 5.35,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "cable-bundle",
+    "x": -10.3,
+    "y": 0.05,
+    "z": 4.5,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "office-mug",
+    "x": -5.48,
+    "y": 0.77,
+    "z": 1.3,
+    "ry": 0,
+    "params": {
+      "finish": "stained"
+    }
+  },
+  {
+    "part": "call-headset",
+    "x": -6.55,
+    "y": 0.77,
+    "z": 1.25,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "paper-stack",
+    "x": -9.76,
+    "y": 0.77,
+    "z": 0.4,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": -8.1,
+    "y": 0.77,
+    "z": 5.25,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "sticky-note-patch",
+    "x": -3.9,
+    "y": 0.77,
+    "z": 4.3,
+    "ry": 0,
+    "params": {
+      "layout": "pad",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "multifunction-printer",
+    "x": -11.589,
+    "y": 0.05,
+    "z": -1.35,
+    "ry": 90,
+    "params": {
+      "state": "printed",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "paper-stack",
+    "x": -11.65,
+    "y": 1.15,
+    "z": -1.35,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "paper-shredder",
+    "x": -11.75,
+    "y": 0.05,
+    "z": -0.5,
+    "ry": 90,
+    "params": {
+      "fill": "overflowing",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "first-aid-box",
+    "x": -11.896,
+    "y": 0.1,
+    "z": -0.5,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "tambour-cupboard",
+    "x": -11.725,
+    "y": 0.05,
+    "z": 0.4,
+    "ry": 90,
+    "params": {
+      "contents": "files",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "tambour-cupboard",
+    "x": -11.725,
+    "y": 0.05,
+    "z": 1.2,
+    "ry": 90,
+    "params": {
+      "front": "tambour-shut",
+      "contents": "files",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "tambour-cupboard",
+    "x": -11.725,
+    "y": 0.05,
+    "z": 2,
+    "ry": 90,
+    "params": {
+      "front": "doors",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "tambour-cupboard",
+    "x": -11.725,
+    "y": 0.05,
+    "z": 2.8,
+    "ry": 90,
+    "params": {
+      "front": "open-shelving",
+      "contents": "boxes",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "sticky-note-patch",
+    "x": -11.95,
+    "y": 2.1,
+    "z": 1.2,
+    "ry": 0,
+    "rz": -90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "locker-bank",
+    "x": -11.7,
+    "y": 0.05,
+    "z": 3.8,
+    "ry": 90,
+    "params": {
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "locker-bank",
+    "x": -11.7,
+    "y": 0.05,
+    "z": 4.2,
+    "ry": 90,
+    "params": {
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "locker-bank",
+    "x": -11.7,
+    "y": 0.05,
+    "z": 4.6,
+    "ry": 90,
+    "params": {
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "locker-bank",
+    "x": -11.7,
+    "y": 0.05,
+    "z": 5,
+    "ry": 90,
+    "params": {
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "server-rack",
+    "x": -11.65,
+    "y": 0.05,
+    "z": 6.2,
+    "ry": 90,
+    "params": {
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "fire-extinguisher",
+    "x": -11.82,
+    "y": 0.05,
+    "z": 6.9,
+    "ry": 90,
+    "params": {
+      "mount": "stand",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "coat-rack",
+    "x": -11.7,
+    "y": 0.05,
+    "z": 7.4,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "delivery-box",
+    "x": -10.9,
+    "y": 0.05,
+    "z": 7.45,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "delivery-box",
+    "x": -10.2,
+    "y": 0.05,
+    "z": 7.45,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "delivery-box",
+    "x": -9.45,
+    "y": 0.05,
+    "z": 7.5,
+    "ry": 0,
+    "params": {
+      "state": "flat",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "tea-point-counter",
+    "x": 0.4,
+    "y": 0.05,
+    "z": 0,
+    "ry": 0
+  },
+  {
+    "part": "tea-point-counter",
+    "x": 2,
+    "y": 0.05,
+    "z": 0,
+    "ry": 0
+  },
+  {
+    "part": "tea-point-counter",
+    "x": 3.6,
+    "y": 0.05,
+    "z": 0,
+    "ry": 0
+  },
+  {
+    "part": "tea-point-counter",
+    "x": 5.2,
+    "y": 0.05,
+    "z": 0,
+    "ry": 0
+  },
+  {
+    "part": "coffee-machine",
+    "x": 0.1,
+    "y": 0.95,
+    "z": -0.05,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "boiling-water-tap",
+    "x": 0.8,
+    "y": 0.95,
+    "z": -0.17,
+    "ry": 0,
+    "params": {
+      "steam": "wisp"
+    }
+  },
+  {
+    "part": "office-mug",
+    "x": 1.1,
+    "y": 0.95,
+    "z": 0.15,
+    "ry": 0
+  },
+  {
+    "part": "microwave",
+    "x": 3.6,
+    "y": 0.95,
+    "z": -0.05,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "office-mug",
+    "x": 4.15,
+    "y": 0.95,
+    "z": 0.15,
+    "ry": 0
+  },
+  {
+    "part": "recycling-station",
+    "x": -1,
+    "y": 0.05,
+    "z": 0,
+    "ry": 0,
+    "params": {
+      "signage": "stickers",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "breakout-sofa",
+    "x": 0.8,
+    "y": 0.05,
+    "z": 3.2,
+    "ry": 0,
+    "params": {
+      "piece": "corner",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "breakout-sofa",
+    "x": 2,
+    "y": 0.05,
+    "z": 3.2,
+    "ry": 0,
+    "params": {
+      "piece": "two-seat",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "breakout-sofa",
+    "x": 3.6,
+    "y": 0.05,
+    "z": 3.2,
+    "ry": 0,
+    "params": {
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "breakout-sofa",
+    "x": 0.8,
+    "y": 0.05,
+    "z": 4,
+    "ry": 90,
+    "params": {
+      "piece": "single",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "seated-worker",
+    "x": 2,
+    "y": -0.34,
+    "z": 3.15,
+    "ry": 0
+  },
+  {
+    "part": "laptop",
+    "x": 2,
+    "y": 0.65,
+    "z": 3.45,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "standing-caller",
+    "x": 3,
+    "y": 0.05,
+    "z": 0.78,
+    "ry": 20
+  },
+  {
+    "part": "ceiling-grid-tile",
+    "x": 4.8,
+    "y": 0.05,
+    "z": 5.4,
+    "ry": 0,
+    "params": {
+      "service": "diffuser"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 4,
+    "y": 0.05,
+    "z": 4.54,
+    "ry": 0,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 4,
+    "y": 0.05,
+    "z": 6.26,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 4.8,
+    "y": 0.05,
+    "z": 4.54,
+    "ry": 0,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 4.8,
+    "y": 0.05,
+    "z": 6.26,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 5.6,
+    "y": 0.05,
+    "z": 4.54,
+    "ry": 0,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 5.6,
+    "y": 0.05,
+    "z": 6.26,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "laptop",
+    "x": 4,
+    "y": 0.77,
+    "z": 5.1,
+    "ry": 0,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "paper-stack",
+    "x": 5.1,
+    "y": 0.77,
+    "z": 5.65,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "planter-divider",
+    "x": -0.95,
+    "y": 0.05,
+    "z": 3.2,
+    "ry": 90,
+    "params": {
+      "screen": "low",
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "planter-divider",
+    "x": -0.95,
+    "y": 0.05,
+    "z": 4.8,
+    "ry": 90,
+    "params": {
+      "screen": "low",
+      "colorway": "teal-felt"
+    }
+  },
+  {
+    "part": "boardroom-table",
+    "x": 8.4,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 0,
+    "params": {
+      "colorway": "mahogany-exec"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 8.4,
+    "y": 0.05,
+    "z": -5.98,
+    "ry": 0,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 9.18,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": -90,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 8.4,
+    "y": 0.05,
+    "z": -4.42,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "meeting-chair",
+    "x": 7.62,
+    "y": 0.05,
+    "z": -5.2,
+    "ry": 90,
+    "params": {
+      "upholstery": "bare-shell",
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "office-mug",
+    "x": 8.6,
+    "y": 0.77,
+    "z": -5.3,
+    "ry": 0,
+    "params": {
+      "finish": "logo"
+    }
+  },
+  {
+    "part": "office-mug",
+    "x": 8.15,
+    "y": 0.77,
+    "z": -5.05,
+    "ry": 0
+  },
+  {
+    "part": "sit-stand-desk",
+    "x": 8.8,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": -90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": 9.02,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": -90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": 8.62,
+    "y": 0.77,
+    "z": -2.4,
+    "ry": -90,
+    "params": {
+      "layout": "tenkeyless",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": 8.62,
+    "y": 0.77,
+    "z": -2.08,
+    "ry": -90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": 7.8,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 90,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "sit-stand-desk",
+    "x": 8.8,
+    "y": 0.05,
+    "z": -0.8,
+    "ry": -90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": 9.02,
+    "y": 0.48,
+    "z": -0.8,
+    "ry": -90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": 8.62,
+    "y": 1.2,
+    "z": -0.8,
+    "ry": -90,
+    "params": {
+      "layout": "tenkeyless",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": 8.62,
+    "y": 1.2,
+    "z": -0.48,
+    "ry": -90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "sit-stand-desk",
+    "x": 8.8,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": -90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": 9.02,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": -90,
+    "params": {
+      "arm": "laptop",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": 8.62,
+    "y": 0.77,
+    "z": 0.8,
+    "ry": -90,
+    "params": {
+      "layout": "tenkeyless",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": 8.62,
+    "y": 0.77,
+    "z": 1.12,
+    "ry": -90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": 8.16,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 90,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "seated-worker",
+    "x": 8.24,
+    "y": -0.34,
+    "z": 0.8,
+    "ry": 90
+  },
+  {
+    "part": "sit-stand-desk",
+    "x": 8.8,
+    "y": 0.05,
+    "z": 2.4,
+    "ry": -90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": 9.02,
+    "y": 0.05,
+    "z": 2.4,
+    "ry": -90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": 8.62,
+    "y": 0.77,
+    "z": 2.4,
+    "ry": -90,
+    "params": {
+      "layout": "tenkeyless",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": 8.62,
+    "y": 0.77,
+    "z": 2.72,
+    "ry": -90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": 7.8,
+    "y": 0.05,
+    "z": 2.4,
+    "ry": 90,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "sit-stand-desk",
+    "x": 9.6,
+    "y": 0.05,
+    "z": -2.4,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": 9.38,
+    "y": 0.48,
+    "z": -2.4,
+    "ry": 90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": 9.78,
+    "y": 1.2,
+    "z": -2.4,
+    "ry": 90,
+    "params": {
+      "layout": "tenkeyless",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": 9.78,
+    "y": 1.2,
+    "z": -2.72,
+    "ry": 90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "sit-stand-desk",
+    "x": 9.6,
+    "y": 0.05,
+    "z": -0.8,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": 9.38,
+    "y": 0.05,
+    "z": -0.8,
+    "ry": 90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": 9.78,
+    "y": 0.77,
+    "z": -0.8,
+    "ry": 90,
+    "params": {
+      "layout": "tenkeyless",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": 9.78,
+    "y": 0.77,
+    "z": -1.12,
+    "ry": 90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": 10.6,
+    "y": 0.05,
+    "z": -0.8,
+    "ry": -90,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "sit-stand-desk",
+    "x": 9.6,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": 9.38,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": 90,
+    "params": {
+      "arm": "laptop",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": 9.78,
+    "y": 0.77,
+    "z": 0.8,
+    "ry": 90,
+    "params": {
+      "layout": "tenkeyless",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": 9.78,
+    "y": 0.77,
+    "z": 0.48,
+    "ry": 90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": 10.6,
+    "y": 0.05,
+    "z": 0.8,
+    "ry": -90,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "sit-stand-desk",
+    "x": 9.6,
+    "y": 0.05,
+    "z": 2.4,
+    "ry": 90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "monitor-arm",
+    "x": 9.38,
+    "y": 0.05,
+    "z": 2.4,
+    "ry": 90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "keyboard",
+    "x": 9.78,
+    "y": 0.77,
+    "z": 2.4,
+    "ry": 90,
+    "params": {
+      "layout": "tenkeyless",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "mouse",
+    "x": 9.78,
+    "y": 0.77,
+    "z": 2.08,
+    "ry": 90,
+    "params": {
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "task-chair",
+    "x": 10.6,
+    "y": 0.05,
+    "z": 2.4,
+    "ry": -90,
+    "params": {
+      "colorway": "boardroom-95"
+    }
+  },
+  {
+    "part": "standing-caller",
+    "x": 8.08,
+    "y": 0.05,
+    "z": -0.8,
+    "ry": 90,
+    "params": {
+      "figure": "feminine"
+    }
+  },
+  {
+    "part": "lanyard-badge",
+    "x": 8.7,
+    "y": 1.2,
+    "z": -1.25,
+    "ry": -90,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "multifunction-printer",
+    "x": 11.589,
+    "y": 0.05,
+    "z": 4.3,
+    "ry": -90,
+    "params": {
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "paper-shredder",
+    "x": 11.75,
+    "y": 0.05,
+    "z": 5.1,
+    "ry": -90,
+    "params": {
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "recycling-station",
+    "x": 11.725,
+    "y": 0.05,
+    "z": 6.2,
+    "ry": -90,
+    "params": {
+      "signage": "stickers",
+      "colorway": "cubicle-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 7.6,
+    "y": -0.2,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 7.6,
+    "y": -0.2,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 7.6,
+    "y": -0.2,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 8.4,
+    "y": -0.2,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 8.4,
+    "y": -0.2,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 8.4,
+    "y": -0.2,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 9.2,
+    "y": -0.2,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 9.2,
+    "y": -0.2,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 9.2,
+    "y": -0.2,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10,
+    "y": -0.2,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10,
+    "y": -0.2,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10,
+    "y": -0.2,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "service": "blank",
+      "colorway": "server-room"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 7.6,
+    "y": -0.15,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "piece": "raised",
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 7.6,
+    "y": -0.15,
+    "z": 4.4,
+    "ry": 0,
+    "params": {
+      "piece": "raised",
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 7.6,
+    "y": -0.15,
+    "z": 5.2,
+    "ry": 0,
+    "params": {
+      "piece": "raised",
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 8.4,
+    "y": -0.15,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "piece": "raised",
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 8.4,
+    "y": -0.15,
+    "z": 4.4,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "piece": "lifted",
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 8.4,
+    "y": -0.15,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 9.2,
+    "y": -0.15,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 9.2,
+    "y": -0.15,
+    "z": 4.4,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "piece": "lifted",
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 9.2,
+    "y": -0.15,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10,
+    "y": -0.15,
+    "z": 3.6,
+    "ry": 0,
+    "params": {
+      "piece": "raised",
+      "service": "blank",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10,
+    "y": -0.15,
+    "z": 4.4,
+    "ry": 0
+  },
+  {
+    "part": "access-floor-tile",
+    "x": 10,
+    "y": -0.15,
+    "z": 5.2,
+    "ry": 0
+  },
+  {
+    "part": "cable-bundle",
+    "x": 9.2,
+    "y": -0.15,
+    "z": 5.2,
+    "ry": 30,
+    "params": {
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "floor-box",
+    "x": 10,
+    "y": -0.15,
+    "z": 5.15,
+    "ry": 0,
+    "params": {
+      "lid": "open-lead",
+      "colorway": "beige-1995"
+    }
+  },
+  {
+    "part": "column-casing",
+    "x": -1.6,
+    "y": 0.05,
+    "z": -0.8,
+    "ry": 0,
+    "params": {
+      "base": "skirting-collar",
+      "section": "0.4"
+    }
+  },
+  {
+    "part": "column-casing",
+    "x": -1.6,
+    "y": 0.05,
+    "z": 5.6,
+    "ry": 0,
+    "params": {
+      "base": "skirting-collar",
+      "section": "0.4"
+    }
+  },
+  {
+    "part": "column-casing",
+    "x": 6.4,
+    "y": 0.05,
+    "z": -0.8,
+    "ry": 0,
+    "params": {
+      "base": "skirting-collar",
+      "section": "0.4"
+    }
+  },
+  {
+    "part": "column-casing",
+    "x": 6.4,
+    "y": 0.05,
+    "z": 5.6,
+    "ry": 0,
+    "params": {
+      "base": "skirting-collar",
+      "section": "0.4"
+    }
+  },
+  {
+    "part": "fire-door",
+    "x": -2.8,
+    "y": 0.05,
+    "z": 8,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "colorway": "mahogany-1995"
+    }
+  },
+  {
+    "part": "exit-sign",
+    "x": -2.8,
+    "y": 0.05,
+    "z": 7.919,
+    "ry": 0,
+    "rx": -180,
+    "rz": -180,
+    "params": {
+      "mount": "over-door",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "exit-sign",
+    "x": -11.912,
+    "y": 0.05,
+    "z": 3,
+    "ry": 90,
+    "params": {
+      "arrow": "down",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "cable-tray",
+    "x": 6.578,
+    "y": 0.05,
+    "z": -6.4,
+    "ry": 90,
+    "params": {
+      "mount": "wall",
+      "colorway": "putty-1995"
+    }
+  },
+  {
+    "part": "cable-tray",
+    "x": 6.578,
+    "y": 0.05,
+    "z": -4.8,
+    "ry": 90,
+    "params": {
+      "piece": "drop",
+      "mount": "wall",
+      "colorway": "putty-1995"
+    }
+  }
+]

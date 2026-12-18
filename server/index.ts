@@ -1,0 +1,143 @@
+import express from 'express'
+import path from 'node:path'
+import { Feed } from './feed.ts'
+import { call, deliverMessage } from './orca.ts'
+
+const app = express()
+const port = Number(process.env.PORT || 4317)
+const feed = new Feed()
+const dev = process.argv.includes('--dev')
+const origins = new Set(
+  ['127.0.0.1', 'localhost'].map((host) => 'http://' + host + ':' + port),
+)
+app.disable('x-powered-by')
+app.use((req, res, next) => {
+  if (
+    !origins.has('http://' + req.headers.host) ||
+    (req.headers.origin && !origins.has(req.headers.origin)) ||
+    (req.method === 'POST' && !origins.has(req.headers.origin || ''))
+  ) {
+    res.status(403).end()
+    return
+  }
+  next()
+})
+app.use('/api', express.json({ limit: '64kb' }), (req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  next()
+})
+app.get('/api/events', (req, res) => {
+  res.set({
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive',
+  })
+  res.flushHeaders()
+  const unsubscribe = feed.subscribe((p) =>
+    res.write('data: ' + JSON.stringify(p) + '\n\n'),
+  )
+  const heartbeat = setInterval(() => res.write(': heartbeat\n\n'), 15000)
+  res.on('close', () => {
+    clearInterval(heartbeat)
+    unsubscribe()
+  })
+})
+app.get('/api/snapshot', (req, res) => res.json(feed.base()))
+app.get('/api/history/:id', async (req, res) => {
+  const p = feed.data.people.find((p) => p.id === req.params.id)
+  if (!p) {
+    res.sendStatus(404)
+    return
+  }
+  const r = await call(['agent', 'read', 'orca_session_id:' + p.id])
+  res.json({
+    messages: (r.entries || [])
+      .filter((e: any) => e.kind === 'message' && typeof e.text === 'string')
+      .map((e: any) => ({ role: e.role, text: e.text })),
+    limited: !!r.limited,
+  })
+})
+app.get('/api/screen/:id', async (req, res) => {
+  const t = feed.data.screens.find((t) => t.id === req.params.id && t.live)
+  if (!t) {
+    res.sendStatus(404)
+    return
+  }
+  const r = await call(['terminal', 'read', '--terminal', t.id, '--screen'])
+  const frame = r.terminal?.tail
+  if (r.terminal?.source !== 'screen' || !Array.isArray(frame))
+    throw Error('Tela indisponível.')
+  res.json({ text: frame.join('\n') })
+})
+const receipts = new Map<
+  string,
+  { id: string; text: string; job: Promise<object>; at: number }
+>()
+app.post('/api/message/:id', async (req, res) => {
+  const p = feed.data.people.find((p) => p.id === req.params.id)
+  if (!p) {
+    res.sendStatus(404)
+    return
+  }
+  const { text, action } = req.body || {}
+  if (
+    typeof text !== 'string' ||
+    !text.trim() ||
+    text.length > 16000 ||
+    typeof action !== 'string' ||
+    !/^[0-9a-f-]{36}$/i.test(action)
+  ) {
+    res.sendStatus(400)
+    return
+  }
+  for (const [k, v] of receipts)
+    if (Date.now() - v.at > 3600000) receipts.delete(k)
+  let receipt = receipts.get(action)
+  if (receipt && (receipt.id !== p.id || receipt.text !== text)) {
+    res.sendStatus(409)
+    return
+  }
+  if (!receipt) {
+    if (feed.error || !feed.at || Date.now() - feed.at > 60000) {
+      res
+        .status(409)
+        .json({ error: 'Inventário desatualizado. Aguarde a reconexão.' })
+      return
+    }
+    const job = deliverMessage(p, feed.data.screens, text).then((r) => ({
+      accepted: r.accepted !== false,
+      queued: r.queued === true || r.status === 'queued',
+      requestId: r.requestId || r.messageId || r.message?.id || '',
+      channel: p.kind,
+    }))
+    receipt = { id: p.id, text, job, at: Date.now() }
+    receipts.set(action, receipt)
+  }
+  res.json(await receipt.job)
+})
+app.use('/api', (_req, res) => res.sendStatus(404))
+app.use(
+  '/kit',
+  express.static(path.resolve('assets/kit-office'), { index: false }),
+)
+if (dev) {
+  const { createServer } = await import('vite')
+  const vite = await createServer({
+    server: { middlewareMode: true, hmr: false, fs: { strict: true } },
+    appType: 'spa',
+  })
+  app.use(vite.middlewares)
+} else app.use(express.static(path.resolve('dist')))
+app.use(
+  (
+    e: Error,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction,
+  ) => {
+    res.status(502).json({ error: e.message })
+  },
+)
+app.listen(port, '127.0.0.1', () =>
+  console.log('Orca Office · http://127.0.0.1:' + port),
+)
