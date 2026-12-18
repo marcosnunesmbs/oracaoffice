@@ -363,9 +363,66 @@ try {
   assert.equal(await page.locator('.skill-list').count(), 0)
   await message.fill('')
   assert.equal(sends.length, sent)
+  // First person: enter, land facing the selected agent, walk without crossing
+  // furniture, and leave back to the same orbit framing, in fullscreen.
+  await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
+  await page.waitForTimeout(1500)
+  const view = () => page.evaluate(() => window.officeCamera())
+  const orbit = await view()
+  const firstPerson = page.getByRole('button', { name: 'Primeira pessoa' })
+  await firstPerson.click()
+  assert.equal(await firstPerson.getAttribute('aria-pressed'), 'true')
+  assert.equal(await page.getByRole('button', { name: /^Aproximar/ }).count(), 0)
+  await page.waitForTimeout(400)
+  assert.ok(Math.abs((await view()).eye[1] - 1.6) < 1e-6, 'olho fora de 1,6 m')
+  await page.locator('.agent-link').filter({ hasText: 'Sessão 0' }).click()
+  await page.getByText('Histórico person0').waitFor()
+  await page.waitForTimeout(600)
+  let seen = await view()
+  const [ax, az] = seen.agents.person0
+  const gap = Math.hypot(ax - seen.eye[0], az - seen.eye[2])
+  assert.ok(gap > 0.9 && gap < 2.5, 'longe do agente: ' + gap.toFixed(2))
+  const aim =
+    (seen.dir[0] * (ax - seen.eye[0]) + seen.dir[2] * (az - seen.eye[2])) /
+    (Math.hypot(seen.dir[0], seen.dir[2]) * gap)
+  assert.ok(aim > 0.95, 'não está de frente para o agente')
+  assert.equal(seen.target, 'person0')
+  // the station works as usual: send a message without leaving first person
+  const before = sends.length
+  await emit([{ ...people[0], state: 'done' }])
+  await page.locator('#message:enabled').waitFor()
+  await page.locator('#message').fill('Oi, de perto')
+  await page.getByRole('button', { name: 'Enviar', exact: true }).click()
+  for (let i = 0; i < 50 && sends.length === before; i++) await page.waitForTimeout(100)
+  assert.equal(sends.at(-1)?.id, 'person0')
+  assert.equal(await firstPerson.getAttribute('aria-pressed'), 'true')
+  await page.evaluate(() => document.activeElement?.blur())
+  await page.keyboard.down('KeyW')
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(200)
+    seen = await view()
+    const [x, , z] = seen.eye
+    assert.ok(
+      !seen.obstacles.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1),
+      `entrou num móvel em ${x.toFixed(2)},${z.toFixed(2)}`,
+    )
+  }
+  await page.keyboard.up('KeyW')
+  await page.getByRole('button', { name: 'Tela cheia' }).click()
+  await firstPerson.click()
+  assert.equal(await firstPerson.getAttribute('aria-pressed'), 'false')
+  assert.equal(await page.locator('section.stage.full, section.stage.focus').count(), 1)
+  await page.getByText('Histórico person0').waitFor()
+  await page.waitForTimeout(400)
+  seen = await view()
+  assert.ok(
+    seen.eye.every((c, i) => Math.abs(c - orbit.eye[i]) < 0.05),
+    'a órbita não voltou ao enquadramento anterior',
+  )
+  await page.getByRole('button', { name: 'Sair da tela cheia' }).click()
   assert.deepEqual(errors, [])
   console.log(
-    'OK: salas, limites de uso, ilhas persistentes, avisos destacados até a consulta, sugestões de skills, campo travado durante o turno, aviso de espera com "Abrir no Orca", seleção em movimento, fila, falha, rascunho e terminais.',
+    'OK: salas, limites de uso, primeira pessoa, ilhas persistentes, avisos destacados até a consulta, sugestões de skills, campo travado durante o turno, aviso de espera com "Abrir no Orca", seleção em movimento, fila, falha, rascunho e terminais.',
   )
 } finally {
   await browser.close()

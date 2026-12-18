@@ -1,4 +1,4 @@
-import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, Suspense, use, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { OrbitControls, Html, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -21,10 +21,11 @@ import {
   type Room,
   type World,
 } from './world'
-import { Life, stepPerson, vantage, type Desk, type Goal, type Member } from './life'
+import { Life, routeTo, stepPerson, vantage, type Desk, type Goal, type Member } from './life'
 import { build, firstName, loadPeople, persona } from './characters'
 import { angleDamp, animate, BONES, gaze, pulse, type Bones, type Body } from './motion'
 import { drive, type View } from './drive'
+import { ProviderLogo, providerKey } from './provider'
 
 type Select = (s: Selection) => void
 type Notices = Record<string, { text: string; time: number }>
@@ -35,6 +36,8 @@ const where = new Map<string, THREE.Object3D>()
 // The user in first person: their eye, and the agent that should look at it.
 const me = { on: false, eye: new THREE.Vector3(), target: null as string | null }
 const EYE = 1.6
+// True in first person: labels keep a constant size instead of growing as you walk up to them.
+const InPerson = createContext(false)
 // Only a real click selects: a drag that starts on an object turns the view.
 function tapped(e: ThreeEvent<MouseEvent>) {
   e.stopPropagation()
@@ -119,11 +122,12 @@ function Tag({
   title?: string
 }) {
   const className = ['map-tag', small && 'small', tone].filter(Boolean).join(' ')
+  const constant = useContext(InPerson) || fixed
   return (
     <Html
       position={at}
       center
-      distanceFactor={fixed ? undefined : small ? 9 : 14}
+      distanceFactor={constant ? undefined : small ? 9 : 14}
       style={{ pointerEvents: action ? 'auto' : 'none' }}
       zIndexRange={[8, 1]}
     >
@@ -197,22 +201,28 @@ let snippetTextures: THREE.CanvasTexture[] | null = null
 function codeTextures() {
   return (snippetTextures ??= SNIPPETS.map((text) => {
     const c = document.createElement('canvas')
-    c.width = 384
-    c.height = 56
+    c.width = 640
+    c.height = 96
     const g = c.getContext('2d')!
-    g.font = '600 25px Consolas, "Courier New", monospace'
+    g.font = '700 44px Consolas, "Courier New", monospace'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
+    g.lineJoin = 'round'
+    g.lineWidth = 6
+    g.strokeStyle = 'rgba(6, 36, 20, 0.85)'
+    g.shadowColor = '#22f08a'
+    g.shadowBlur = 14
+    g.strokeText(text, 320, 49)
     g.shadowColor = '#34f59a'
-    g.shadowBlur = 10
-    g.fillStyle = '#c4ffe0'
-    g.fillText(text, 192, 29)
+    g.shadowBlur = 12
+    g.fillStyle = '#d4ffe8'
+    g.fillText(text, 320, 49)
     const tex = new THREE.CanvasTexture(c)
     tex.colorSpace = THREE.SRGBColorSpace
     return tex
   }))
 }
-const FLOW = { count: 7, period: 3.4, rise: 1.0, from: 0.95, ahead: 0.72 }
+const FLOW = { count: 5, period: 3.5, rise: 1.35, from: 0.98, ahead: 0.66 }
 // Lines of code float up from the laptop and fade out, only while `on.current` is true.
 function CodeFlow({ on, seed }: { on: { current: boolean }; seed: number }) {
   const group = useRef<THREE.Group>(null!)
@@ -223,7 +233,7 @@ function CodeFlow({ on, seed }: { on: { current: boolean }; seed: number }) {
         const sprite = new THREE.Sprite(
           new THREE.SpriteMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }),
         )
-        sprite.scale.set(0.84, 0.123, 1)
+        sprite.scale.set(1.333, 0.2, 1)
         return sprite
       }),
     [],
@@ -241,11 +251,11 @@ function CodeFlow({ on, seed }: { on: { current: boolean }; seed: number }) {
         u = phase % 1
       sprite.material.map = textures[(seed + i * 5 + Math.floor(phase)) % textures.length]
       sprite.position.set(
-        Math.sin(i * 2.4 + seed) * 0.42 + Math.sin(t * 0.9 + i) * 0.04,
+        Math.sin(i * 2.4 + seed) * 0.26 + Math.sin(t * 0.9 + i) * 0.04,
         FLOW.from + u * FLOW.rise,
-        FLOW.ahead + ((i % 3) - 1) * 0.1,
+        FLOW.ahead + ((i % 3) - 1) * 0.08,
       )
-      sprite.material.opacity = Math.pow(Math.sin(Math.PI * u), 0.7) * 0.92 * level.current
+      sprite.material.opacity = Math.pow(Math.sin(Math.PI * u), 0.6) * 0.98 * level.current
     })
   })
   return (
@@ -289,7 +299,7 @@ function Avatar({
     key: '',
     path: [] as [number, number][],
     body: { sit: 1, low: 0, walk: 0 },
-    placed: false,
+    life: null as Life | null,
     arrivedAt: 0,
   })
   useEffect(() => () => void where.delete(person.id), [person.id])
@@ -298,10 +308,14 @@ function Avatar({
       st = nav.current,
       dt = Math.min(delta, 0.1),
       t = now()
-    if (!st.placed) {
+    if (st.life !== life) {
+      st.life = life
+      st.key = ''
+      st.path = []
+      st.body = { sit: 1, low: 0, walk: 0 }
+      st.arrivedAt = 0
       g.position.set(desk.x, 0, desk.z)
       g.rotation.y = desk.face
-      st.placed = true
     }
     where.set(person.id, g)
     const distance = s.camera.position.distanceTo(g.position)
@@ -310,11 +324,8 @@ function Avatar({
     if (!goal) return
     if (goal.key !== st.key) {
       st.key = goal.key
-      const target: [number, number] = [goal.x, goal.z]
-      const via = goal.approach ?? target
-      st.path = life.nav.path([g.position.x, g.position.z], via)
-      if (goal.approach) st.path.push(target)
-      st.arrivedAt = 0
+      st.path = routeTo(life.nav, [g.position.x, g.position.z], goal)
+      st.arrivedAt = st.path.length ? 0 : t
     }
     const pos = g.position
     let moving = false
@@ -386,8 +397,21 @@ function Avatar({
     >
       <primitive object={model} />
       <CodeFlow on={typing} seed={seed} />
-      <Tag at={[0, 1.95, 0]} small action={open} name={'Abrir agente ' + person.title}>
-        {firstName(person.id)} · {person.provider}
+      <Tag
+        at={[0, 1.95, 0]}
+        small
+        action={open}
+        name={'Abrir agente ' + person.title}
+        title={firstName(person.id) + ' · ' + person.provider}
+      >
+        {providerKey(person.provider) ? (
+          <span className="agent-tag">
+            <ProviderLogo provider={person.provider} size={13} />
+            <span>{firstName(person.id)}</span>
+          </span>
+        ) : (
+          firstName(person.id) + ' · ' + person.provider
+        )}
       </Tag>
       {note && (
         <Tag
@@ -744,6 +768,10 @@ function Camera({
   const justLeft = useRef(false)
   // Puts the user next to the selection: in front of the agent wherever it is,
   // at the entrance of a room, at the edge of an island, or at one end of the band.
+  const others = (except: string) =>
+    [...where]
+      .filter(([id]) => id !== except)
+      .map(([, o]): [number, number] => [o.position.x, o.position.z])
   const arrive = (fade: boolean) => {
     const nav = life.nav,
       p = pose.current
@@ -753,15 +781,19 @@ function Camera({
       const slot = seats[room.id]?.[agent.id] ?? 0
       const seat = seatPos(room, slot)
       at = body ? [body.position.x, body.position.z] : [seat[0], seat[2]]
-      spot = vantage(nav, world.tall, at, body ? body.rotation.y : seatFace(room, slot))
-      lookY = life.goal(agent.id)?.pose === 'stand' ? 1.55 : 1.15
+      const goal = life.goal(agent.id)
+      // someone walking faces where they're going: stand beside the path, not on it
+      const walking = !!(body && goal && Math.hypot(goal.x - at[0], goal.z - at[1]) > 0.3)
+      const face = body ? body.rotation.y + (walking ? Math.PI / 2 : 0) : seatFace(room, slot)
+      spot = vantage(nav, world.tall, at, face, 1.4, others(agent.id))
+      lookY = walking || goal?.pose === 'stand' ? 1.55 : 1.15
     } else if (room) {
       spot = nav.snap([room.x, room.front - room.dir * 1.0])
       at = [room.x, room.z]
       lookY = 0.9
     } else if (island) {
       at = [island.x, 0]
-      spot = vantage(nav, world.tall, at, p ? Math.atan2(p.x - island.x, p.z) : 0, 3.2)
+      spot = vantage(nav, world.tall, at, p ? Math.atan2(p.x - island.x, p.z) : 0, 3.2, others(''))
       lookY = 0.8
     } else {
       spot = nav.snap([x0 + 1.6, 0])
@@ -800,6 +832,26 @@ function Camera({
     me.target = person && agent ? agent.id : null
   }, [person, agent?.id])
   useEffect(() => () => void (me.on = false), [])
+  // dev only: lets tests/browser.mjs read where the camera and the agents are
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    ;(window as any).officeCamera = () => ({
+      eye: camera.position.toArray(),
+      dir: camera.getWorldDirection(new THREE.Vector3()).toArray(),
+      agents: Object.fromEntries([...where].map(([id, o]) => [id, [o.position.x, o.position.z]])),
+      obstacles: world.obstacles,
+      target: me.target,
+      faces: Object.fromEntries([...where].map(([id, o]) => [id, o.rotation.y])),
+      // pixel position of an agent's chest on the canvas
+      screenOf: (id: string) => {
+        const o = where.get(id)
+        if (!o) return null
+        const v = o.position.clone().setY(1.1).project(camera),
+          r = gl.domElement.getBoundingClientRect()
+        return v.z < 1 ? [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height] : null
+      },
+    })
+  }, [world, camera, gl])
   // entering or leaving first person
   const modeWas = useRef<View | null>(null)
   useEffect(() => {
@@ -836,9 +888,9 @@ function Camera({
     const move = (e: PointerEvent) => {
       const p = pose.current
       if (!last || !p) return
-      // grab the world: dragging right turns left, dragging down looks up
-      p.yaw += (e.clientX - last[0]) * 0.0045
-      p.pitch = tilt(p.pitch + (e.clientY - last[1]) * 0.0045)
+      // as in games, the gaze follows the pointer: left looks left, up looks up
+      p.yaw -= (e.clientX - last[0]) * 0.0045
+      p.pitch = tilt(p.pitch - (e.clientY - last[1]) * 0.0045)
       last = [e.clientX, e.clientY]
       invalidate()
     }
@@ -858,11 +910,17 @@ function Camera({
       window.removeEventListener('pointercancel', up)
     }
   }, [person, gl])
+  const layout =
+    world.rooms.map((r) => `${r.id}:${r.x}:${r.z}`).join('|') + '|' + world.bounds.join(',')
+  const loaded = snap.at > 0
+  const lastLayout = useRef(layout)
   useEffect(() => {
-    if (!world.rooms.length) return
+    const rebuilt = lastLayout.current !== layout
+    lastLayout.current = layout
+    if (!world.rooms.length && !started.current && !loaded) return
     if (person) {
-      // teleport only when the selection (or the reframe button) changes
-      if (placed.current === selectionKey) return
+      // teleport when the selection (or the reframe button) or world layout changes
+      if (!rebuilt && placed.current === selectionKey) return
       const first = !started.current
       placed.current = selectionKey
       started.current = true
@@ -883,7 +941,7 @@ function Camera({
     }
     started.current = true
     frame()
-  }, [selection?.type, selection?.id, view, x0, x1, z0, z1, size.width, size.height, person])
+  }, [selection?.type, selection?.id, view, layout, size.width, size.height, person, loaded])
   const remember = () =>
     save('camera2', { eye: camera.position.toArray(), at: controls.current.target.toArray() })
   const driving = useRef(false)
@@ -899,7 +957,7 @@ function Camera({
         // forward is (sin yaw, cos yaw); right is (-cos yaw, sin yaw)
         const sy = Math.sin(p.yaw),
           cy = Math.cos(p.yaw),
-          step = WALK * Math.min(dt, 0.1)
+          step = WALK * Math.min(dt, 0.25)
         ;[p.x, p.z] = stepPerson(life.nav, [p.x, p.z], [(sy * a.z - cy * a.x) * step, (cy * a.z + sy * a.x) * step])
       }
       if (a.turn || a.x || a.z) driving.current = true
@@ -991,9 +1049,11 @@ function AnimationClock() {
 // Feeds the agents' states into the director twice a second.
 function Director({ life, members }: { life: Life; members: Member[] }) {
   const last = useRef(-1)
+  const seen = useRef<Life | null>(null)
   useFrame(() => {
     const t = now()
-    if (t - last.current < 0.5) return
+    if (seen.current === life && t - last.current < 0.5) return
+    seen.current = life
     last.current = t
     life.update(members, t)
   })
@@ -1010,6 +1070,7 @@ const MODES: Record<string, Member['mode']> = {
 
 export function OfficeScene({
   snap,
+  seats: providedSeats,
   selection,
   select,
   notices,
@@ -1018,6 +1079,7 @@ export function OfficeScene({
   mode,
 }: {
   snap: Packet
+  seats?: Seats
   selection: Selection
   select: Select
   notices: Notices
@@ -1026,10 +1088,14 @@ export function OfficeScene({
   mode: View
 }) {
   const t = look.tokens
-  const seats = useMemo(() => allocate(saved('seats', {}), snap.people), [snap.people])
+  const ownSeats = useMemo(
+    () => (providedSeats ? null : allocate(saved('seats', {}), snap.people)),
+    [providedSeats, snap.people],
+  )
+  const seats = providedSeats ?? ownSeats!
   useEffect(() => {
-    if (snap.at) save('seats', seats)
-  }, [seats, snap.at])
+    if (!providedSeats && snap.at) save('seats', seats)
+  }, [providedSeats, seats, snap.at])
   const shape = JSON.stringify([
     snap.projects.map((p) => [p.id, p.name]),
     seats,
@@ -1070,53 +1136,55 @@ export function OfficeScene({
       frameloop="demand"
       gl={{ antialias: true }}
     >
-      <AnimationClock />
-      <Director life={life} members={members} />
-      <color attach="background" args={[t['--background']]} />
-      <hemisphereLight
-        intensity={look.dark ? 1.35 : 1.7}
-        args={look.dark ? ['#dfe6ff', '#3a3f4b'] : ['#fffbee', '#a6b5a2']}
-      />
-      <directionalLight position={[8, 18, 10]} intensity={look.dark ? 1.5 : 1.8} />
-      <gridHelper
-        key={t['--border'] + t['--muted']}
-        args={[260, 130, t['--border'], t['--muted']]}
-        position-y={-0.25}
-      />
-      <Suspense fallback={null}>
-        <Building world={world} />
-        {world.islands.map((i) => (
-          <IslandView key={i.index} island={i} life={life} select={select} />
-        ))}
-        {world.rooms.map((r) => (
-          <RoomView key={r.id} room={r} snap={snap} seats={seats} select={select} notices={notices} />
-        ))}
-      </Suspense>
-      <Suspense fallback={null}>
-        {snap.people.map((p) => {
-          const d = desks.get(p.id)
-          return d ? (
-            <Avatar
-              key={p.id}
-              person={p}
-              room={d.room}
-              desk={d.desk}
-              life={life}
-              select={select}
-              note={notices[p.id]}
-            />
-          ) : null
-        })}
-      </Suspense>
-      <Camera
-        world={world}
-        life={life}
-        selection={selection}
-        snap={snap}
-        seats={seats}
-        view={view}
-        mode={mode}
-      />
+      <InPerson value={mode === 'person'}>
+        <AnimationClock />
+        <Director life={life} members={members} />
+        <color attach="background" args={[t['--background']]} />
+        <hemisphereLight
+          intensity={look.dark ? 1.35 : 1.7}
+          args={look.dark ? ['#dfe6ff', '#3a3f4b'] : ['#fffbee', '#a6b5a2']}
+        />
+        <directionalLight position={[8, 18, 10]} intensity={look.dark ? 1.5 : 1.8} />
+        <gridHelper
+          key={t['--border'] + t['--muted']}
+          args={[260, 130, t['--border'], t['--muted']]}
+          position-y={-0.25}
+        />
+        <Suspense fallback={null}>
+          <Building world={world} />
+          {world.islands.map((i) => (
+            <IslandView key={i.index} island={i} life={life} select={select} />
+          ))}
+          {world.rooms.map((r) => (
+            <RoomView key={r.id} room={r} snap={snap} seats={seats} select={select} notices={notices} />
+          ))}
+        </Suspense>
+        <Suspense fallback={null}>
+          {snap.people.map((p) => {
+            const d = desks.get(p.id)
+            return d ? (
+              <Avatar
+                key={p.id}
+                person={p}
+                room={d.room}
+                desk={d.desk}
+                life={life}
+                select={select}
+                note={notices[p.id]}
+              />
+            ) : null
+          })}
+        </Suspense>
+        <Camera
+          world={world}
+          life={life}
+          selection={selection}
+          snap={snap}
+          seats={seats}
+          view={view}
+          mode={mode}
+        />
+      </InPerson>
     </Canvas>
   )
 }

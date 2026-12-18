@@ -46,7 +46,7 @@ Em primeira pessoa, o `Camera` faz quatro coisas:
 ### 2. Olhar por arrasto com limiar de clique
 
 O arrasto é tratado com `pointerdown`/`pointermove`/`pointerup` no canvas:
-- o `yaw` acompanha o deslocamento horizontal e o `pitch` o vertical;
+- o olhar segue a direção do ponteiro, como em jogos: arrastar para a esquerda olha para a esquerda, e para cima olha para cima. A alternativa de "agarrar o mundo" (arrastar para a direita gira para a esquerda, como no Street View) foi descartada porque soa invertida para quem joga;
 - o `pitch` fica entre −60° e +35°, para não olhar para o teto nem para os pés.
 
 O clique nos personagens continua sendo o `onClick` do R3F. Para que um arrasto que começa sobre um personagem não o selecione, os `onClick` da cena passam a ignorar eventos com `e.delta` acima de ~4 px. Isso já vale hoje, implicitamente, para a órbita, e agora fica explícito nos dois modos.
@@ -58,25 +58,31 @@ A cada quadro, os eixos `z` (frente) e `x` (lado) viram um deslocamento relativo
 2. se bater, tenta só o componente X e depois só o Z, o que faz o usuário deslizar ao longo da parede;
 3. se tudo bater, fica parado.
 
-O raio do `Nav` (0,22 m) é o raio do usuário. Quadros longos são divididos em passos de no máximo 0,1 m, para não atravessar quinas finas, como as divisórias de 0,12 m. O eixo `zoom` é ignorado.
+O raio do `Nav` (0,22 m) é o raio do usuário. Quadros longos (até 0,25 s) são divididos em passos de no máximo 0,1 m, para não atravessar quinas finas, como as divisórias de 0,12 m. Quem estiver numa célula bloqueada, por exemplo numa posição salva antes de a planta mudar, é antes colocado na célula livre mais próxima (`Nav.snap`). O eixo `zoom` é ignorado.
 
 *Alternativa considerada:* uma biblioteca de física, como o Rapier, para a colisão. Seria uma dependência pesada para algo que a grade já resolve.
 
 ### 4. Ponto de chegada do teletransporte: anel em volta do alvo
 
-Uma função pura em `life.ts`, `vantage(nav, target, prefer, ring = 1.4)`, procura um ponto de chegada:
-1. amostra 16 direções num anel em volta de `target`, começando pela direção `prefer`. Para agentes, `prefer` aponta para a faixa central. Para quem está à mesa, aponta para a frente da mesa;
-2. aceita o primeiro ponto com `nav.free` e `nav.clear(ponto, target)`;
-3. se nenhum servir, repete com anéis de 1,0 m, 1,8 m e 2,4 m;
-4. por fim, procura na grade o ponto livre mais próximo que tenha linha de visão.
+Uma função pura em `life.ts`, `vantage(nav, tall, target, face, ring = 1.4, avoid)`, procura um ponto de chegada:
+1. amostra direções num anel em volta de `target`, começando pela frente do corpo (`face`) e alternando para os lados;
+2. esgota primeiro os pontos até ±90° em todos os anéis (1,4, 1,0, 1,8 e 2,4 m), e só então considera os de trás. Assim o agente consegue virar para o usuário, porque o olhar alcança até ±100°;
+3. aceita um ponto quando ele está livre no `Nav`, tem visão do alvo e fica a mais de 0,75 m das outras pessoas (`avoid`);
+4. se nenhum servir, procura em espiral o ponto livre mais próximo com visão.
 
-O alvo de agente é a posição viva em `where`, que cai para a mesa (`seatPos`) se o agente ainda não tiver sido renderizado.
+Dois ajustes que a implementação mostrou:
+
+- **A visão não usa `Nav.clear`.** Mesas, sofás e as paredes baixas dos pods ficam abaixo do olho (1,6 m), mas bloqueiam a grade. Por isso `buildWorld` passou a devolver também `world.tall`, os obstáculos acima da altura do olho (estantes, árvores, armários, cabines, geladeira, armários de vestiário, cabideiro e flipchart). A função pura `seen(tall, a, b)` testa se o segmento cruza algum deles.
+- **Quem está andando é tratado à parte.** Um agente caminhando está virado para onde vai, então "a frente" seria o caminho dele, e ele atravessaria a câmera. Nesse caso a busca começa 90° ao lado da direção do corpo.
+
+O alvo de agente é a posição viva em `where`, que agora guarda o corpo (`Object3D`), com posição e rotação. Se o agente ainda não tiver sido renderizado, cai para a mesa (`seatPos`).
 
 Os outros alvos são fixos:
-- **sala:** um ponto na faixa central diante de `room.front`, olhando para dentro (`dir`);
-- **ilha:** o `approach` mais próximo da faixa, olhando para o centro da ilha.
+- **sala:** um ponto da faixa central 1 m diante de `room.front`, olhando para dentro;
+- **ilha:** `vantage` em volta do centro da ilha (anel de 3,2 m), começando pelo lado em que o usuário já está;
+- **nada selecionado:** uma ponta da faixa central, olhando ao longo dela.
 
-O olhar de chegada aponta para a altura do rosto do agente: ~1,1 m se ele estiver sentado e ~1,6 m se estiver de pé.
+O olhar de chegada aponta para a altura do rosto do agente: ~1,15 m se ele estiver sentado e ~1,55 m se estiver de pé ou andando.
 
 O escurecimento é um overlay CSS sobre o stage: opacidade 0 → 1 em ~120 ms, o movimento acontece no meio, e 1 → 0 em ~180 ms. Isso evita mexer na cena para o efeito.
 
@@ -106,6 +112,8 @@ O amortecimento existente do `turn` deixa a virada e o retorno suaves. A geometr
 - O `Home` reenquadra, ou seja, teletransporta de novo até a seleção.
 - O `Esc` mantém os papéis atuais: fecha listas e sai da tela cheia. Ele não sai da primeira pessoa, para não conflitar com a tela cheia.
 - Os atalhos ignorados ao digitar seguem a mesma função `typing()`.
+- As etiquetas (`Tag`) têm tamanho constante em pixels em primeira pessoa, via o contexto `InPerson`. Com `distanceFactor` elas cresceriam até cobrir a tela quando o usuário chega perto.
+- Em desenvolvimento, `window.officeCamera()` expõe o olho, a direção, a posição e a rotação dos agentes, os obstáculos, o alvo do olhar e `screenOf(id)`, para o `tests/browser.mjs`. Nada disso existe no build de produção.
 
 ## Risks / Trade-offs
 

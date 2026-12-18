@@ -36,6 +36,22 @@ export function applyPacket(old: Packet, p: Packet): Packet {
   }
   return next
 }
+// Filters out projects hidden by the user (along with their agents and screens)
+// so the 3D scene and HUD rebuild without those rooms or avatars.
+export function visibleSnapshot(
+  snap: Packet,
+  hidden: Record<string, boolean>,
+): Packet {
+  const projects = snap.projects.filter((p) => !hidden[p.id])
+  if (projects.length === snap.projects.length) return snap
+  const shown = new Set(projects.map((p) => p.id))
+  return {
+    ...snap,
+    projects,
+    people: snap.people.filter((p) => shown.has(p.project)),
+    screens: snap.screens.filter((t) => shown.has(t.project)),
+  }
+}
 // Unread turn completions, keyed by agent id. Kept until the user selects the agent.
 export type Notices = Record<string, { text: string; time: number }>
 // Applies a packet's turn notes and drops highlights that no longer apply: the agent

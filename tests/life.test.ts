@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import type { Packet } from '../server/feed.ts'
 import { allocate } from '../src/data.ts'
 import { POD, buildWorld, deskRow, seatFace, seatPos, seatToward } from '../src/world.ts'
-import { Life, seen, stepPerson, vantage, type Member, type Mode } from '../src/life.ts'
+import { Life, routeTo, seen, stepPerson, vantage, type Member, type Mode } from '../src/life.ts'
 import { gaze } from '../src/motion.ts'
 
 function seeded(seed: number) {
@@ -181,6 +181,11 @@ test('o teletransporte chega num ponto livre de onde o agente é visível', () =
   // alvo encostado em móveis altos: ainda acha um ponto livre e visível
   const locker = world.tall.find((r) => r[0] < world.bounds[0] + 1)!
   check([locker[2] + 0.25, (locker[1] + locker[3]) / 2], -Math.PI / 2, 'armários', 3)
+  // não cai em cima de outra pessoa
+  const m = members(() => 'desk')[0]
+  const first = vantage(nav, world.tall, [m.desk.x, m.desk.z], m.desk.face)
+  const moved = vantage(nav, world.tall, [m.desk.x, m.desk.z], m.desk.face, 1.4, [first])
+  assert.ok(Math.hypot(moved[0] - first[0], moved[1] - first[1]) > 0.75, 'caiu em cima de outra pessoa')
   // a visão é barrada por um móvel alto, não por uma mesa
   const [a, b, c, d] = locker
   assert.equal(seen(world.tall, [a - 0.5, (b + d) / 2], [c + 0.5, (b + d) / 2]), false)
@@ -209,4 +214,39 @@ test('o agente vira a cabeça e o tronco para o usuário, dentro dos limites', (
   assert.equal(gaze(body, [0.3, 1.6, -1.4]), null)
   assert.equal(gaze(body, [0, 1.6, 4.2]), null)
   assert.ok(gaze(body, [0, 1.6, 3.9]))
+})
+
+test('mudar atividade na mesma mesa não faz o agente levantar nem dar volta na cadeira', () => {
+  const { world, members } = office(1, 2)
+  const life = new Life(world, seeded(11))
+  const base = members(() => 'desk')[0]
+  const atDesk: [number, number] = [base.desk.x, base.desk.z]
+  const slightlyOff: [number, number] = [base.desk.x + 0.03, base.desk.z - 0.03]
+
+  const sequence: Mode[] = ['desk', 'wait', 'ask', 'desk']
+  for (const [i, mode] of sequence.entries()) {
+    life.update([{ ...base, mode }], i)
+    const goal = life.goal(base.id)!
+    assert.deepEqual(routeTo(life.nav, atDesk, goal), [], 'modo ' + mode + ' gerou rota da mesa')
+    assert.deepEqual(
+      routeTo(life.nav, slightlyOff, goal),
+      [],
+      'modo ' + mode + ' gerou rota com pequeno deslocamento',
+    )
+  }
+
+  // No meio do caminho entre approach e a mesa: vai direto para a mesa sem recuar até approach.
+  const mid: [number, number] = [
+    (base.desk.approach[0] + base.desk.x) / 2,
+    (base.desk.approach[1] + base.desk.z) / 2,
+  ]
+  const deskGoal = life.goal(base.id)!
+  assert.deepEqual(routeTo(life.nav, mid, deskGoal), [atDesk])
+
+  // Vindo de longe (ilha de lazer): passa por approach antes de sentar na mesa.
+  const spot = world.islands[0].spots[0]
+  const away = routeTo(life.nav, [spot.x, spot.z], deskGoal)
+  assert.ok(away.length >= 2, 'rota de longe deve incluir approach e destino')
+  assert.deepEqual(away.at(-2), base.desk.approach)
+  assert.deepEqual(away.at(-1), atDesk)
 })

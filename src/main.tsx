@@ -1,11 +1,12 @@
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { OfficeScene } from './scene'
-import { labels, save, saved, useOffice, type Selection } from './data'
+import { allocate, labels, save, saved, useOffice, visibleSnapshot, type Seats, type Selection } from './data'
 import { useOrcaTheme } from './theme'
 import { drive, useDriveKeys, useView, type Axis } from './drive'
 import { nameOf } from './characters'
 import { usePortrait } from './portrait'
+import { ProviderLogo, providerKey } from './provider'
 import { invokePrefix, loadSkills, skillQuery, suggest } from './skills'
 import type { Skill } from '../server/skills'
 import {
@@ -45,6 +46,8 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
     chevron: 'M9 6l6 6-6 6',
     'turn-left': 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5',
     'turn-right': 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8 M21 3v5h-5',
+    eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+    'eye-off': 'M3 3l18 18 M10.6 10.6a3 3 0 0 0 4.2 4.2 M9.9 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-4.1 4.9 M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 4.4-1',
   }
   return (
     <svg
@@ -123,7 +126,7 @@ function AgentLink({
     <button
       className={'agent-link' + (selected ? ' selected' : '')}
       onClick={onClick}
-      title={nameOf(person.id) + ' — ' + person.title + ' (' + labels[person.state] + ')'}
+      title={nameOf(person.id) + ' · ' + person.provider + ' — ' + person.title + ' (' + labels[person.state] + ')'}
     >
       <Bust person={person} notice={notice} />
       <span className="who">
@@ -135,7 +138,11 @@ function AgentLink({
         <span className="line sub">
           <span className={'lamp ' + (LAMP[person.state] || '')} />
           <span className="title">{person.title}</span>
-          <code>{person.provider}</code>
+          {providerKey(person.provider) ? (
+            <ProviderLogo provider={person.provider} size={13} />
+          ) : (
+            <code>{person.provider}</code>
+          )}
         </span>
       </span>
     </button>
@@ -509,17 +516,22 @@ function Station({
         ) : (
           <>
             {content?.limited && <small>Trecho disponível no Orca</small>}
-            {content?.messages?.map((m: any, i: number) => (
-              <article key={i}>
-                <small>{m.role === 'user' ? 'VOCÊ' : person?.provider}</small>
-                <p>{m.text}</p>
-              </article>
-            ))}
+            {content?.messages?.map((m: any, i: number, all: any[]) => {
+              const mine = m.role === 'user'
+              // the label only opens a run of bubbles from the same side
+              const first = i === 0 || (all[i - 1].role === 'user') !== mine
+              return (
+                <article key={i} className={'msg ' + (mine ? 'me' : 'agent') + (first ? ' first' : '')}>
+                  {first && <small>{mine ? 'Você' : person?.provider}</small>}
+                  <p>{m.text}</p>
+                </article>
+              )
+            })}
             {content && !content.messages?.length && (
               <p>Nenhuma mensagem disponível.</p>
             )}
             {(working || content?.working) && (
-              <div className="typing" role="status" aria-label="Agente trabalhando">
+              <div className="typing msg agent" role="status" aria-label="Agente trabalhando">
                 <span className="dots" aria-hidden="true">
                   <i />
                   <i />
@@ -755,6 +767,7 @@ function Office() {
     [query, setQuery] = useState(''),
     [menu, setMenu] = useState<string | null>(null),
     [expanded, setExpanded] = useState<Record<string, boolean>>(() => saved('expanded', {})),
+    [hidden, setHidden] = useState<Record<string, boolean>>(() => saved('hidden', {})),
     [view, setView] = useState(0),
     [mode, setMode] = useView(),
     [list, setList] = useState(
@@ -771,12 +784,43 @@ function Office() {
     document.addEventListener('pointerdown', away)
     return () => document.removeEventListener('pointerdown', away)
   }, [menu])
+  const visible = useMemo(() => visibleSnapshot(snap, hidden), [snap, hidden])
+  const allSeats = useMemo(() => allocate(saved('seats', {}), snap.people), [snap.people])
+  useEffect(() => {
+    if (snap.at) save('seats', allSeats)
+  }, [allSeats, snap.at])
+  const visibleSeats = useMemo(() => {
+    const out: Seats = {}
+    for (const p of visible.projects) if (allSeats[p.id]) out[p.id] = allSeats[p.id]
+    return out
+  }, [allSeats, visible.projects])
+  const ownerOf = (s: Selection) =>
+    !s
+      ? undefined
+      : s.type === 'project'
+        ? s.id
+        : s.type === 'agent'
+          ? snap.people.find((p) => p.id === s.id)?.project
+          : s.type === 'screen'
+            ? snap.screens.find((t) => t.id === s.id)?.project
+            : undefined
+  const setProjectHidden = (id: string, off: boolean) => {
+    setHidden((all) => {
+      const next = { ...all }
+      if (off) next[id] = true
+      else delete next[id]
+      save('hidden', next)
+      return next
+    })
+    if (off && (selection?.type === 'island' || ownerOf(selection) === id)) setSelection(null)
+  }
   const narrow = () => window.matchMedia('(max-width: 650px)').matches
   const choose = (s: Selection) => {
+    const owner = ownerOf(s)
+    if (owner && hidden[owner]) setProjectHidden(owner, false)
     setSelection(s)
     if (s?.type === 'agent') {
       read(s.id)
-      const owner = snap.people.find((p) => p.id === s.id)?.project
       if (owner && !expanded[owner]) expand(owner, true)
     }
     if (narrow()) setList(false)
@@ -796,23 +840,23 @@ function Office() {
       if (!narrow()) save('sidebar', !v)
       return !v
     })
-  const agent = snap.people.find(
+  const agent = visible.people.find(
       (p) => selection?.type === 'agent' && p.id === selection.id,
     ),
-    screen = snap.screens.find(
+    screen = visible.screens.find(
       (t) => selection?.type === 'screen' && t.id === selection.id,
     )
-  const room = snap.projects.find(
+  const room = visible.projects.find(
     (r) => r.id === (agent?.project || screen?.project || selection?.id),
   )
   const scope = room
-    ? snap.people.filter((p) => p.project === room.id)
-    : snap.people
+    ? visible.people.filter((p) => p.project === room.id)
+    : visible.people
   const active = scope.filter((p) => p.state === 'working').length,
     waiting = scope.filter((p) => p.state === 'attention').length
   const live = online && snap.at > 0 && !snap.error
   const time = snap.at ? new Date(snap.at).toLocaleTimeString('pt-BR') : '—'
-  const roomName = (id: string) => snap.projects.find((r) => r.id === id)?.name || ''
+  const roomName = (id: string) => visible.projects.find((r) => r.id === id)?.name || ''
   const agentEntry = (p: Person): MenuEntry => ({
     key: p.id,
     label: nameOf(p.id),
@@ -821,16 +865,16 @@ function Office() {
     current: agent?.id === p.id,
     pick: () => choose({ type: 'agent', id: p.id }),
   })
-  const screensIn = room ? snap.screens.filter((t) => t.project === room.id) : snap.screens
+  const screensIn = room ? visible.screens.filter((t) => t.project === room.id) : visible.screens
   const stats: Stat[] = [
     {
       id: 'rooms',
       icon: 'rooms',
       text: 'salas',
-      value: snap.projects.length,
+      value: visible.projects.length,
       empty: 'Nenhuma sala',
-      entries: snap.projects.map((r) => {
-        const inside = snap.people.filter((p) => p.project === r.id)
+      entries: visible.projects.map((r) => {
+        const inside = visible.people.filter((p) => p.project === r.id)
         const ask = inside.filter((p) => p.state === 'attention').length,
           work = inside.filter((p) => p.state === 'working').length
         return {
@@ -924,7 +968,12 @@ function Office() {
             />
           </label>
           <div className="list-label">
-            PROJETOS <b>{snap.projects.length}</b>
+            PROJETOS{' '}
+            <b>
+              {visible.projects.length < snap.projects.length
+                ? `${visible.projects.length}/${snap.projects.length}`
+                : snap.projects.length}
+            </b>
           </div>
           <nav>
             {snap.projects.map((p) => {
@@ -940,8 +989,9 @@ function Office() {
               // a search that only matches agents opens the project on them
               const shown = byName ? sessions : found
               const open = sessions.length > 0 && (!!expanded[p.id] || (!byName && !!q))
+              const off = !!hidden[p.id]
               return (
-                <div className={'room' + (open ? ' open' : '')} key={p.id}>
+                <div className={'room' + (open ? ' open' : '') + (off ? ' hidden' : '')} key={p.id}>
                   <div className="room-row">
                     <button
                       className="chev"
@@ -959,6 +1009,15 @@ function Office() {
                       <span className={'lamp ' + (ask ? 'attention' : work ? 'active' : '')} />
                       <span>{p.name}</span>
                       <b>{sessions.length}</b>
+                    </button>
+                    <button
+                      className="eye"
+                      aria-label={(off ? 'Mostrar ' : 'Ocultar ') + p.name + ' no cenário'}
+                      aria-pressed={off}
+                      title={off ? 'Mostrar no cenário' : 'Ocultar do cenário'}
+                      onClick={() => setProjectHidden(p.id, !off)}
+                    >
+                      <Icon name={off ? 'eye-off' : 'eye'} size={13} />
                     </button>
                   </div>
                   {open && (
@@ -984,7 +1043,8 @@ function Office() {
           className={'stage' + (focus ? ' focus' : '') + (full ? ' full' : '')}
         >
           <OfficeScene
-            snap={snap}
+            snap={visible}
+            seats={visibleSeats}
             selection={selection}
             select={choose}
             notices={notices}
@@ -1072,7 +1132,7 @@ function Office() {
                 </button>
               </div>
               <div className="roster-list">
-                {snap.people
+                {visible.people
                   .filter((p) => p.project === room.id)
                   .map((p) => (
                     <button
@@ -1088,7 +1148,7 @@ function Office() {
                       </small>
                     </button>
                   ))}
-                {snap.screens
+                {visible.screens
                   .filter((t) => t.project === room.id)
                   .map((t) => (
                     <button
@@ -1099,8 +1159,8 @@ function Office() {
                       {t.title}
                     </button>
                   ))}
-                {!snap.people.some((p) => p.project === room.id) &&
-                  !snap.screens.some((t) => t.project === room.id) && (
+                {!visible.people.some((p) => p.project === room.id) &&
+                  !visible.screens.some((t) => t.project === room.id) && (
                     <p>Esta sala está livre.</p>
                   )}
               </div>

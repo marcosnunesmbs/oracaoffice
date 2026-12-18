@@ -99,7 +99,7 @@ In first-person mode, the user SHALL look around by dragging on the scene, horiz
 #### Scenario: Arrastar para olhar
 
 - **WHEN** o usuário arrasta o mouse ou o dedo sobre o cenário
-- **THEN** o olhar gira acompanhando o arrasto
+- **THEN** o olhar segue a direção do arrasto, como em jogos: para a esquerda olha para a esquerda, para cima olha para cima
 - **AND** a inclinação para cima ou para baixo para antes de olhar para o teto ou para os próprios pés.
 
 #### Scenario: Clique não é arrasto

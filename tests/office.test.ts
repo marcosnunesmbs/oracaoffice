@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Feed, empty, reconcile } from '../server/feed.ts'
 import { normalize, messageArgs } from '../server/orca.ts'
-import { allocate, applyPacket, initial, pruneNotices } from '../src/data.ts'
+import { allocate, applyPacket, initial, pruneNotices, visibleSnapshot } from '../src/data.ts'
+import { buildWorld } from '../src/world.ts'
 
 const trees = {
   worktrees: [
@@ -186,4 +187,54 @@ test('sessão que some de leituras completas sai após 1 min (chat) ou 5 min (te
   // se volta à lista antes do prazo, o prazo zera
   const back = reconcile(reconcile(data, gone, true, 0, t0).data, data, true, t0, t0 + 30_000).data
   assert.deepEqual(back.people.map((p) => [p.state, p.missing]), [['working', 0], ['done', 0]])
+})
+
+test('ocultar projetos remove salas, agentes e terminais do cenário e restaura ao exibir', () => {
+  const projects = Array.from({ length: 5 }, (_, i) => ({ id: 'p' + i, name: 'Projeto ' + i }))
+  const people = [
+    { ...data.people[0], id: 'a0', project: 'p0' },
+    { ...data.people[1], id: 'a1', project: 'p1' },
+  ]
+  const screens = [
+    { ...data.screens[0], id: 's0', project: 'p0' },
+    { ...data.screens[0], id: 's1', project: 'p1' },
+  ]
+  const snap = { ...initial, projects, people, screens }
+  const seats = allocate({}, people)
+
+  // Nenhum projeto oculto: devolve a mesma referência.
+  assert.equal(visibleSnapshot(snap, {}), snap)
+
+  const fullWorld = buildWorld(snap, seats)
+  assert.equal(fullWorld.rooms.length, 5)
+  assert.equal(fullWorld.islands.length, 2)
+
+  // Ocultar p0 reduz para 4 salas e 1 ilha, removendo agentes e terminais de p0.
+  const withoutP0 = visibleSnapshot(snap, { p0: true })
+  assert.deepEqual(
+    withoutP0.projects.map((p) => p.id),
+    ['p1', 'p2', 'p3', 'p4'],
+  )
+  assert.deepEqual(withoutP0.people.map((p) => p.id), ['a1'])
+  assert.deepEqual(withoutP0.screens.map((s) => s.id), ['s1'])
+  const shrunkWorld = buildWorld(withoutP0, seats)
+  assert.equal(shrunkWorld.rooms.length, 4)
+  assert.equal(shrunkWorld.islands.length, 1)
+
+  // Reexibir p0 restaura todas as salas, ilhas, agentes e terminais.
+  const restored = visibleSnapshot(snap, { p0: false })
+  assert.equal(restored.projects.length, 5)
+  assert.equal(restored.people.length, 2)
+  assert.equal(restored.screens.length, 2)
+  const restoredWorld = buildWorld(restored, seats)
+  assert.equal(restoredWorld.rooms.length, 5)
+  assert.equal(restoredWorld.islands.length, 2)
+
+  // Ocultar todos deixa o cenário vazio sem erro.
+  const allHidden = Object.fromEntries(projects.map((p) => [p.id, true]))
+  const emptySnap = visibleSnapshot(snap, allHidden)
+  assert.deepEqual(emptySnap.projects, [])
+  assert.deepEqual(emptySnap.people, [])
+  assert.deepEqual(emptySnap.screens, [])
+  assert.equal(buildWorld(emptySnap, seats).rooms.length, 0)
 })

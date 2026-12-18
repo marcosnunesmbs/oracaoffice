@@ -259,6 +259,33 @@ header {
 .chev:disabled {
   opacity: 0.25;
 }
+.eye {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-foreground);
+  opacity: 0.45;
+}
+.room-row:hover .eye,
+.eye:hover,
+.eye:focus-visible,
+.room.hidden .eye {
+  opacity: 1;
+}
+.eye:hover {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-foreground);
+}
+.room.hidden .room-link,
+.room.hidden .agent-list {
+  opacity: 0.5;
+}
 .agent-list {
   display: flex;
   flex-direction: column;
@@ -331,6 +358,12 @@ header {
   text-overflow: ellipsis;
   font: 10px var(--mono);
   opacity: 0.85;
+}
+.agent-link .provider-logo {
+  flex: none;
+  display: block;
+  color: var(--sidebar-foreground);
+  opacity: 0.9;
 }
 .lamp.working {
   animation: lamp-pulse 1.2s ease-in-out infinite;
@@ -588,6 +621,27 @@ header {
   display: flex;
   gap: 4px;
 }
+.tools .icon.on {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+/* first person: brief darkening while the user is teleported */
+.fade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--background);
+  opacity: 0;
+  pointer-events: none;
+}
+.fade.on {
+  animation: fade 300ms ease-in-out;
+}
+@keyframes fade {
+  40% {
+    opacity: 1;
+  }
+}
 .map-help {
   bottom: 8px;
   left: 8px;
@@ -660,6 +714,17 @@ header {
   background: var(--glass);
   font-size: 11px;
   padding: 3px 7px;
+}
+.agent-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+.agent-tag .provider-logo {
+  flex: none;
+  display: block;
 }
 button.map-tag {
   cursor: pointer;
@@ -839,15 +904,49 @@ h2 {
   padding: 10px;
   overflow: auto;
 }
-.transcript article p {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 2px 0 12px;
-}
 .transcript small {
   color: var(--muted-foreground);
   text-transform: uppercase;
   font-size: 10px;
+}
+/* Chat bubbles: the user on the right, the agent on the left */
+.msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 3px;
+}
+.msg.first {
+  margin-top: 12px;
+}
+.msg.me {
+  align-items: flex-end;
+}
+.msg small {
+  margin: 0 6px 3px;
+}
+.msg p {
+  max-width: 85%;
+  margin: 0;
+  padding: 7px 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-foreground, var(--foreground));
+  border: 1px solid var(--border);
+}
+.msg.agent.first p {
+  border-top-left-radius: 4px;
+}
+.msg.me p {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: transparent;
+}
+.msg.me.first p {
+  border-top-right-radius: 4px;
 }
 .station label {
   font-size: 12px;
@@ -867,11 +966,17 @@ h2 {
 /* Agent working: three pulsing dots at the end of the conversation */
 .typing {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 8px;
-  margin: 6px 0 2px;
+  width: fit-content;
+  margin: 8px 0 2px;
+  padding: 8px 12px;
   font-size: 12px;
   color: var(--muted-foreground);
+  background: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 14px 4px;
 }
 .typing .dots {
   display: inline-flex;

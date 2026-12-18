@@ -239,15 +239,32 @@ export function seen(tall: Rect[], a: XZ, b: XZ) {
 // free cell from which the target is visible. Tries the direction `face`
 // (radians, 0 = +Z, as a body's rotation) first, then alternates around it;
 // falls back to other distances and finally to the closest usable point.
-export function vantage(nav: Nav, tall: Rect[], target: XZ, face: number, ring = 1.4): XZ {
+// `avoid` holds other people, so the user doesn't land on top of someone.
+export function vantage(
+  nav: Nav,
+  tall: Rect[],
+  target: XZ,
+  face: number,
+  ring = 1.4,
+  avoid: XZ[] = [],
+): XZ {
   const at = (r: number, a: number): XZ => [target[0] + Math.sin(a) * r, target[1] + Math.cos(a) * r]
-  const good = (p: XZ) => nav.free(...p) && seen(tall, p, target)
-  for (const r of [ring, 1.0, 1.8, 2.4])
-    for (let k = 0; k <= 8; k++)
-      for (const sign of k && k < 8 ? [1, -1] : [1]) {
-        const p = at(r, face + (sign * k * Math.PI) / 8)
-        if (good(p)) return p
-      }
+  const good = (p: XZ) =>
+    nav.free(...p) &&
+    seen(tall, p, target) &&
+    avoid.every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.75)
+  // in front of or beside the target first (where it can turn to the user),
+  // at any distance, and only then behind it
+  for (const [from, to] of [
+    [0, 4],
+    [5, 8],
+  ])
+    for (const r of [ring, 1.0, 1.8, 2.4])
+      for (let k = from; k <= to; k++)
+        for (const sign of k && k < 8 ? [1, -1] : [1]) {
+          const p = at(r, face + (sign * k * Math.PI) / 8)
+          if (good(p)) return p
+        }
   for (let r = 0.6; r <= 8; r += nav.cell)
     for (let k = 0; k < 32; k++) {
       const p = at(r, face + (k * Math.PI) / 16)
@@ -491,6 +508,30 @@ export class Life {
       if (Math.hypot(g.x - x, g.z - z) < 1.3) return true
     return false
   }
+}
+
+// Waypoints from `from` to `goal`: empty when already on the spot (so changing
+// activity at the same desk never makes the agent stand up and walk around its
+// own chair), and skips `approach` when already closer along a clear line.
+export function routeTo(
+  nav: Nav,
+  from: XZ,
+  goal: Pick<Goal, 'x' | 'z' | 'approach'>,
+): XZ[] {
+  const target: XZ = [goal.x, goal.z]
+  const toTarget = Math.hypot(target[0] - from[0], target[1] - from[1])
+  if (toTarget < 0.08) return []
+  const via = goal.approach
+  if (via) {
+    const vx = via[0] - target[0],
+      vz = via[1] - target[1]
+    const viaDist = Math.hypot(vx, vz)
+    const sameSide = (from[0] - target[0]) * vx + (from[1] - target[1]) * vz > 0
+    // Seat cells often touch an inflated desk edge, so check clearance toward `via` rather than `target`.
+    if (toTarget < viaDist && sameSide && nav.clear(from, via)) return [target]
+    return [...nav.path(from, via), target]
+  }
+  return nav.path(from, target)
 }
 
 // Stable per-agent jitter for animations.
