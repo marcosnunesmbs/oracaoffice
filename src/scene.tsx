@@ -1,4 +1,4 @@
-import { Suspense, use, useEffect, useMemo, useRef } from 'react'
+import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, Html, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -97,6 +97,7 @@ function Tag({
   action,
   name,
   tone,
+  title,
   fixed = false,
 }: {
   at: Point
@@ -106,7 +107,8 @@ function Tag({
   fixed?: boolean
   action?: () => void
   name?: string
-  tone?: 'attention'
+  tone?: 'attention' | 'done'
+  title?: string
 }) {
   const className = ['map-tag', small && 'small', tone].filter(Boolean).join(' ')
   return (
@@ -118,11 +120,13 @@ function Tag({
       zIndexRange={[8, 1]}
     >
       {action ? (
-        <button className={className} aria-label={name} onClick={action}>
+        <button className={className} aria-label={name} title={title} onClick={action}>
           {children}
         </button>
       ) : (
-        <div className={className}>{children}</div>
+        <div className={className} title={title}>
+          {children}
+        </div>
       )}
     </Html>
   )
@@ -164,6 +168,92 @@ function useProps(model: THREE.Object3D) {
   }, [model, cupScene])
 }
 
+// ---------- code rising from the laptop while an agent works ----------
+
+const SNIPPETS = [
+  'const ok = await run()',
+  'if (err) return',
+  'git commit -m "fix"',
+  'npm test',
+  '</div>',
+  'import { x } from "y"',
+  'fn main() {}',
+  '() => { ... }',
+  'return result;',
+  'SELECT * FROM t',
+  'for (const x of xs)',
+  'pnpm build',
+]
+let snippetTextures: THREE.CanvasTexture[] | null = null
+// Drawn once and shared by every desk (browsers cap WebGL resources, so no per-agent canvases).
+function codeTextures() {
+  return (snippetTextures ??= SNIPPETS.map((text) => {
+    const c = document.createElement('canvas')
+    c.width = 384
+    c.height = 56
+    const g = c.getContext('2d')!
+    g.font = '600 25px Consolas, "Courier New", monospace'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.shadowColor = '#34f59a'
+    g.shadowBlur = 10
+    g.fillStyle = '#c4ffe0'
+    g.fillText(text, 192, 29)
+    const tex = new THREE.CanvasTexture(c)
+    tex.colorSpace = THREE.SRGBColorSpace
+    return tex
+  }))
+}
+const FLOW = { count: 7, period: 3.4, rise: 1.0, from: 0.95, ahead: 0.72 }
+// Lines of code float up from the laptop and fade out, only while `on.current` is true.
+function CodeFlow({ on, seed }: { on: { current: boolean }; seed: number }) {
+  const group = useRef<THREE.Group>(null!)
+  const level = useRef(0)
+  const sprites = useMemo(
+    () =>
+      Array.from({ length: FLOW.count }, () => {
+        const sprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }),
+        )
+        sprite.scale.set(0.84, 0.123, 1)
+        return sprite
+      }),
+    [],
+  )
+  useEffect(() => () => sprites.forEach((s) => s.material.dispose()), [sprites])
+  useFrame((_, delta) => {
+    level.current = THREE.MathUtils.damp(level.current, on.current ? 1 : 0, 4, Math.min(delta, 0.1))
+    const g = group.current
+    g.visible = level.current > 0.01
+    if (!g.visible) return
+    const t = now(),
+      textures = codeTextures()
+    sprites.forEach((sprite, i) => {
+      const phase = t / FLOW.period + i / FLOW.count,
+        u = phase % 1
+      sprite.material.map = textures[(seed + i * 5 + Math.floor(phase)) % textures.length]
+      sprite.position.set(
+        Math.sin(i * 2.4 + seed) * 0.42 + Math.sin(t * 0.9 + i) * 0.04,
+        FLOW.from + u * FLOW.rise,
+        FLOW.ahead + ((i % 3) - 1) * 0.1,
+      )
+      sprite.material.opacity = Math.pow(Math.sin(Math.PI * u), 0.7) * 0.92 * level.current
+    })
+  })
+  return (
+    <group ref={group} visible={false}>
+      {sprites.map((s, i) => (
+        <primitive key={i} object={s} />
+      ))}
+    </group>
+  )
+}
+
+// Beyond FAR_IN metres an unread reply shrinks to a glowing dot; it grows back under FAR_OUT.
+const FAR_IN = 16,
+  FAR_OUT = 13
+const clip = (text: string, max = 90) =>
+  text.length > max ? text.slice(0, max).trimEnd() + '…' : text
 function Avatar({
   person,
   room,
@@ -185,6 +275,8 @@ function Avatar({
   const bones = useBones(model)
   const props = useProps(model)
   const ref = useRef<THREE.Group>(null!)
+  const typing = useRef(false)
+  const [far, setFar] = useState(false)
   const nav = useRef({
     key: '',
     path: [] as [number, number][],
@@ -204,6 +296,8 @@ function Avatar({
       st.placed = true
     }
     where.set(person.id, g.position)
+    const distance = s.camera.position.distanceTo(g.position)
+    if (far ? distance < FAR_OUT : distance > FAR_IN) setFar(!far)
     const goal = life.goal(person.id)
     if (!goal) return
     if (goal.key !== st.key) {
@@ -260,6 +354,7 @@ function Avatar({
         }
       }
     }
+    typing.current = arrived && goal.act === 'type'
     animate(bones, b, moving ? 'walk' : arrived ? goal.act : 'watch', t, dt, seed, social)
     props.cup.visible = arrived && (goal.act === 'coffee' || goal.act === 'order')
     props.pad.visible = arrived && goal.act === 'game'
@@ -275,11 +370,22 @@ function Avatar({
       }}
     >
       <primitive object={model} />
+      <CodeFlow on={typing} seed={seed} />
       <Tag at={[0, 1.95, 0]} small action={open} name={'Abrir agente ' + person.title}>
         {firstName(person.id)} · {person.provider}
       </Tag>
-      {note && Date.now() - note.time < 12000 && (
-        <Tag at={[0, 2.45, 0]}>{note.text}</Tag>
+      {note && (
+        <Tag
+          at={[0, 2.45, 0]}
+          tone="done"
+          small={far}
+          fixed={far}
+          action={open}
+          name={'Resposta de ' + firstName(person.id) + ': ' + clip(note.text)}
+          title={note.text}
+        >
+          {far ? '●' : clip(note.text)}
+        </Tag>
       )}
     </group>
   )
@@ -572,6 +678,8 @@ function Camera({
   const initial = useRef(saved<{ eye: Point; at: Point } | null>('camera2', null)),
     started = useRef(false)
   const wanted = useRef<{ eye: THREE.Vector3; target: THREE.Vector3 } | null>(null)
+  // agent the camera keeps up with while it walks around (until the user pans)
+  const follow = useRef<string | null>(null)
   const person = snap.people.find((p) => selection?.type === 'agent' && p.id === selection.id)
   const project =
     person?.project ||
@@ -603,6 +711,7 @@ function Camera({
       dist = 6.2
       if (live && Math.abs(live.z) < world.band) from = new THREE.Vector3(0.25, 0.8, 0.62).normalize()
     }
+    follow.current = room && person ? person.id : null
     wanted.current = { target, eye: target.clone().add(from.multiplyScalar(dist)) }
   }
   const frameNow = useRef(frame)
@@ -633,7 +742,8 @@ function Camera({
     const a = drive.axes()
     if (a.x || a.z || a.turn || a.zoom) {
       // pad / keyboard: move along the floor relative to where the camera looks
-      wanted.current = null
+      if (a.x || a.z) follow.current = null
+      if (!follow.current) wanted.current = null
       driving.current = true
       const offset = camera.position.clone().sub(c.target)
       const dist = offset.length()
@@ -646,12 +756,30 @@ function Camera({
       if (a.turn) offset.applyAxisAngle(THREE.Object3D.DEFAULT_UP, a.turn * 1.1 * dt)
       if (a.zoom) offset.setLength(Math.min(400, Math.max(2.5, dist * Math.exp(-a.zoom * 1.1 * dt))))
       camera.position.copy(c.target).add(offset)
+      if (wanted.current) wanted.current.eye.copy(wanted.current.target).add(offset)
       c.update()
-      return
+      if (!follow.current) return
     }
     if (driving.current) {
       driving.current = false
       remember()
+    }
+    const live = follow.current && where.get(follow.current)
+    if (live) {
+      const goal = new THREE.Vector3(live.x, 0, live.z)
+      if (wanted.current) {
+        // still flying in: aim the flight at where the agent is now
+        const d = goal.sub(wanted.current.target)
+        wanted.current.target.add(d)
+        wanted.current.eye.add(d)
+      } else {
+        const d = goal.sub(c.target).multiplyScalar(1 - Math.exp(-dt * 4))
+        if (d.lengthSq() > 1e-8) {
+          c.target.add(d)
+          camera.position.add(d)
+          c.update()
+        }
+      }
     }
     if (!wanted.current) return
     const { eye, target } = wanted.current,
@@ -752,8 +880,12 @@ export function OfficeScene({
     () =>
       snap.people
         .filter((p) => desks.has(p.id))
-        .map((p) => ({ id: p.id, mode: MODES[p.state] || 'frozen', desk: desks.get(p.id)!.desk })),
-    [snap.people, desks],
+        .map((p) => {
+          const mode = MODES[p.state] || 'frozen'
+          // an unread reply keeps the agent at the desk until it is selected
+          return { id: p.id, mode: mode === 'free' && notices[p.id] ? 'wait' : mode, desk: desks.get(p.id)!.desk }
+        }),
+    [snap.people, desks, notices],
   )
   return (
     <Canvas

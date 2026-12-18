@@ -3,10 +3,14 @@ import path from 'node:path'
 import { Feed } from './feed.ts'
 import { call, deliverMessage } from './orca.ts'
 import { currentTheme } from './theme.ts'
+import { UsageReader } from './usage.ts'
+import { SkillReader } from './skills.ts'
 
 const app = express()
 const port = Number(process.env.PORT || 4317)
 const feed = new Feed()
+const usage = new UsageReader()
+const skills = new SkillReader()
 const dev = process.argv.includes('--dev')
 const origins = new Set(
   ['127.0.0.1', 'localhost'].map((host) => 'http://' + host + ':' + port),
@@ -45,6 +49,13 @@ app.get('/api/events', (req, res) => {
 })
 app.get('/api/snapshot', (req, res) => res.json(feed.base()))
 app.get('/api/theme', async (_req, res) => res.json(await currentTheme()))
+// Provider usage limits; read from Orca only when a client asks (~once a minute).
+app.get('/api/usage', async (_req, res) => res.json(await usage.read()))
+// Installed skills for the station's "/" suggestions; read only when a station asks (~once a minute).
+app.get('/api/skills', async (_req, res) => {
+  const { skills: list, error } = await skills.read()
+  res.json({ skills: list, error })
+})
 app.get('/api/history/:id', async (req, res) => {
   const p = feed.data.people.find((p) => p.id === req.params.id)
   if (!p) {

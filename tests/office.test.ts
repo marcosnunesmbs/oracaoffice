@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Feed, empty, reconcile } from '../server/feed.ts'
 import { normalize, messageArgs } from '../server/orca.ts'
-import { allocate, applyPacket, initial } from '../src/data.ts'
+import { allocate, applyPacket, initial, pruneNotices } from '../src/data.ts'
 
 const trees = {
   worktrees: [
@@ -137,4 +137,53 @@ test('dois clientes compartilham um ciclo e recuperam falhas', async () => {
   assert.equal(state.error, '')
   assert.equal(state.people.length, 2)
   assert.deepEqual(versions, [0, 1, 2, 3])
+})
+
+test('avisos de fim de turno persistem até consulta ou retomada', () => {
+  const who = (id: string, state: string) => ({
+    id, project: 'a', workspace: 'w', provider: 'codex', kind: 'chat', state,
+    title: id, screen: '', reply: '', stamp: '', lastSeen: 0, missing: 0,
+  })
+  const packet = (people: ReturnType<typeof who>[], extra: Partial<typeof initial> = {}) =>
+    ({ ...initial, base: false, people, ...extra }) as typeof initial
+  // novo aviso entra; um segundo aviso do mesmo agente substitui o primeiro
+  let notices = pruneNotices({}, packet([who('x', 'done')], { notes: [{ id: 'x', text: 'um' }] }), packet([who('x', 'done')]), 1)
+  assert.deepEqual(notices, { x: { text: 'um', time: 1 } })
+  notices = pruneNotices(notices, packet([], { notes: [{ id: 'x', text: 'dois' }] }), packet([who('x', 'done')]), 2)
+  assert.deepEqual(notices, { x: { text: 'dois', time: 2 } })
+  // sem mudanças devolve o mesmo objeto
+  const same = pruneNotices(notices, packet([]), packet([who('x', 'idle')]))
+  assert.equal(same, notices)
+  // "unknown" mantém; base parcial sem o agente mantém; diff sem o agente mantém
+  assert.equal(pruneNotices(notices, packet([]), packet([who('x', 'unknown')])), notices)
+  assert.equal(pruneNotices(notices, packet([], { base: true, partial: true }), packet([])), notices)
+  assert.equal(pruneNotices(notices, packet([]), packet([])), notices)
+  // voltar a trabalhar limpa; base completa sem o agente limpa
+  assert.deepEqual(pruneNotices(notices, packet([]), packet([who('x', 'working')])), {})
+  assert.deepEqual(pruneNotices(notices, packet([], { base: true }), packet([])), {})
+  // agente removido por um diff (sessão encerrada) também limpa
+  const removed = { ...initial.removed, people: ['x'] }
+  assert.deepEqual(pruneNotices(notices, packet([], { removed }), packet([])), {})
+})
+
+test('sessão que some de leituras completas sai após 1 min (chat) ou 5 min (terminal)', () => {
+  const gone = { ...data, people: [] }
+  const t0 = 1_000_000
+  // primeira leitura sem as sessões: ficam como "Sem confirmação" e o prazo começa
+  let step = reconcile(data, gone, true, t0 - 2000, t0).data
+  assert.deepEqual(step.people.map((p) => [p.id, p.state, p.missing]), [['1', 'unknown', t0], ['2', 'unknown', t0]])
+  assert.equal(step.people[0].lastSeen, t0 - 2000)
+  // leitura parcial não conta como ausência, nem avança nem reinicia o prazo
+  step = reconcile(step, { ...gone, partial: true }, false, t0, t0 + 59_000).data
+  assert.equal(step.people[0].missing, t0)
+  // chat sai com 1 min; terminal continua
+  step = reconcile(step, gone, true, t0, t0 + 60_000).data
+  assert.deepEqual(step.people.map((p) => p.id), ['2'])
+  step = reconcile(step, gone, true, t0, t0 + 299_999).data
+  assert.deepEqual(step.people.map((p) => p.id), ['2'])
+  step = reconcile(step, gone, true, t0, t0 + 300_000).data
+  assert.deepEqual(step.people, [])
+  // se volta à lista antes do prazo, o prazo zera
+  const back = reconcile(reconcile(data, gone, true, 0, t0).data, data, true, t0, t0 + 30_000).data
+  assert.deepEqual(back.people.map((p) => [p.state, p.missing]), [['working', 0], ['done', 0]])
 })

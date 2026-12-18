@@ -27,6 +27,8 @@ export const debug = { pulses: false }
 export function pulse(t: number, period: number, length: number, offset = 0) {
   return debug.pulses || ((t + offset) % period) < length
 }
+// Seated typing pose: arm/forearm angles that put both hands on the keyboard.
+export const TYPE = { arm: -1.25, fore: -0.55, open: 1.18, wrist: 0.1 }
 // Procedural animation on the shared skeleton.
 export function animate(
   b: Bones,
@@ -47,9 +49,10 @@ export function animate(
     headX = 0,
     headY = Math.sin(t * 0.6 + (seed % 10)) * 0.12,
     jaw = 0
-  const arms = {
-    Left: { z: -1.28, x: -0.05 - stride * 0.5, fx: -0.15 },
-    Right: { z: 1.28, x: -0.05 + stride * 0.5, fx: -0.15 },
+  // hx: wrist tilt, only driven while typing (null leaves the bind pose alone)
+  const arms: Record<'Left' | 'Right', { z: number; x: number; fx: number; hx: number | null }> = {
+    Left: { z: -1.28, x: -0.05 - stride * 0.5, fx: -0.15, hx: null },
+    Right: { z: 1.28, x: -0.05 + stride * 0.5, fx: -0.15, hx: null },
   }
   const both = (x: number, fx: number) => {
     arms.Left.x = arms.Right.x = x
@@ -69,13 +72,29 @@ export function animate(
   }
   const sec = seed % 9
   switch (act) {
-    case 'type':
-      both(-0.52, -0.75)
-      arms.Left.fx += Math.sin(t * 13) * 0.07
-      arms.Right.fx += Math.sin(t * 13 + 1.7) * 0.07
-      headX = 0.12
+    case 'type': {
+      // Hands rest on the keyboard in front of the desk; each hand taps in its own
+      // bursts (typing, a short pause to think, typing again) so it never looks like a loop.
+      both(TYPE.arm, TYPE.fore)
+      arms.Left.z = -TYPE.open
+      arms.Right.z = TYPE.open
+      const burst = (phase: number) =>
+        0.35 + 0.65 * Math.max(0, Math.sin(t * 1.9 + phase + (seed % 7)))
+      for (const [side, phase, rate] of [
+        ['Left', 0, 12.5],
+        ['Right', 2.1, 14.5],
+      ] as const) {
+        const a = arms[side],
+          k = burst(phase),
+          tap = Math.sin(t * rate + phase * 3)
+        a.fx += tap * 0.1 * k
+        a.x += Math.sin(t * rate * 0.5 + phase) * 0.035 * k
+        a.hx = TYPE.wrist + tap * 0.16 * k
+      }
+      headX = 0.14 + Math.sin(t * 0.9 + seed) * 0.03
       headY *= 0.4
       break
+    }
     case 'ask':
       both(-0.52, -0.75)
       if (pulse(t, 5, 2.6, sec)) raiseRight(Math.sin(t * 9) * 0.45)
@@ -182,6 +201,7 @@ export function animate(
     turn(b[side + 'Arm'], 'z', a.z, dt)
     turn(b[side + 'Arm'], 'x', a.x, dt)
     turn(b[side + 'ForeArm'], 'x', a.fx, dt)
+    if (a.hx !== null) turn(b[side + 'Hand'], 'x', a.hx, dt, 25)
     const legSwing = stride * sign * 0.52
     b[side + 'UpLeg'].rotation.x =
       -1.48 * sit - 0.3 * low + legSwing * (1 - sit) + (act === 'pingpong' ? -0.25 : 0)

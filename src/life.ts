@@ -193,11 +193,15 @@ export type Goal = {
   since: number
 }
 export type Desk = { x: number; z: number; face: number; approach: XZ; block: number }
-export type Mode = 'desk' | 'ask' | 'free' | 'sleep' | 'frozen'
+// wait: finished turn not read yet; stays seated at the desk until the user selects it
+export type Mode = 'desk' | 'ask' | 'wait' | 'free' | 'sleep' | 'frozen'
 export type Member = { id: string; mode: Mode; desk: Desk }
 
 const BREAK_MIN = 20,
   BREAK_MAX = 60
+// After the user reads a finished turn the agent stays seated this long before roaming.
+const READ_MIN = 8,
+  READ_MAX = 20
 
 // Picks what idle agents do: a free spot on a nearby island for 20–60 s, or a
 // chat with another idle agent somewhere in the band.
@@ -294,15 +298,23 @@ export class Life {
         if (!g) this.set(m.id, this.deskGoal(m, 'type', now))
       } else if (m.mode === 'desk' || m.mode === 'ask') {
         this.set(m.id, this.deskGoal(m, m.mode === 'ask' ? 'ask' : 'type', now))
+      } else if (m.mode === 'wait') {
+        this.set(m.id, this.deskGoal(m, 'relax', now))
       } else if (m.mode === 'sleep') {
         if (g?.act === 'sleep') continue
         const sofa = this.pick(m, (s) => !!s.nap)
         this.set(m.id, sofa ? this.spotGoal(sofa, now, 'sleep') : this.deskGoal(m, 'sleep', now))
       } else {
         const until = this.until.get(m.id) ?? Infinity
-        if (!g || (g.key.startsWith('desk:') && until === Infinity))
-          // just became free: linger at the desk for a moment first
-          this.set(m.id, this.deskGoal(m, 'type', now), now + this.between(1, 9))
+        if (!g || (g.key.startsWith('desk:') && until === Infinity)) {
+          // just became free: linger at the desk for a moment first (longer right after being read)
+          const read = g?.key === 'desk:relax'
+          this.set(
+            m.id,
+            this.deskGoal(m, read ? 'relax' : 'type', now),
+            now + (read ? this.between(READ_MIN, READ_MAX) : this.between(1, 9)),
+          )
+        }
         else if (now >= until) this.next(m, free, now)
       }
     }

@@ -6,11 +6,17 @@ export const empty: Inventory = {
   partial: false,
 }
 export type Note = { id: string; text: string }
+// Orca never confirms that a session ended: closing its window just drops it
+// from `agent list`. A session missing from complete reads for this long is
+// treated as closed. Terminals get longer because one put to sleep mid-turn
+// also leaves the list until it reports again.
+export const grace = (kind: string) => (kind === 'chat' ? 60_000 : 300_000)
 export function reconcile(
   old: Inventory,
   next: Inventory,
   continuous: boolean,
   previousAt = 0,
+  now = Date.now(),
 ) {
   const notes: Note[] = []
   const previous = new Map(old.people.map((p) => [p.id, p]))
@@ -29,14 +35,19 @@ export function reconcile(
     const seen = new Set(projects.map((p) => p.id))
     projects.push(...old.projects.filter((p) => !seen.has(p.id)))
   }
-  for (const p of previous.values())
-    if (projects.some((r) => r.id === p.project))
-      people.push({
-        ...p,
-        state: 'unknown',
-        screen: '',
-        lastSeen: p.lastSeen || previousAt,
-      })
+  for (const p of previous.values()) {
+    if (!projects.some((r) => r.id === p.project)) continue
+    // Only a complete read counts as absence; a partial one proves nothing.
+    const missing = next.partial ? p.missing : p.missing || now
+    if (missing && now - missing >= grace(p.kind)) continue
+    people.push({
+      ...p,
+      state: 'unknown',
+      screen: '',
+      lastSeen: p.lastSeen || previousAt,
+      missing,
+    })
+  }
   return { data: { ...next, projects, people }, notes }
 }
 export type Packet = {

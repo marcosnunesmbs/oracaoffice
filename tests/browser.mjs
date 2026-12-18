@@ -18,7 +18,7 @@ const people = Array.from({ length: 5 }, (_, i) => ({
   id: 'person' + i,
   project: 'alpha',
   workspace: 'workspace ' + i,
-  provider: 'codex',
+  provider: i === 3 ? 'claude' : 'codex',
   kind: i === 4 ? 'terminal' : 'chat',
   state: i === 1 ? 'attention' : 'working',
   title: 'Sessão ' + i,
@@ -88,8 +88,59 @@ await page.route('**/api/message/*', async (route) => {
       json: { accepted: true, queued: id === 'person0', requestId: 'teste' },
     })
 })
+const now = Date.now()
+const win = (kind, label, used, reset = null) => ({ kind, label, used, resetsAt: null, reset })
+const usage = {
+  at: now,
+  error: '',
+  providers: [
+    { provider: 'claude', plan: 'pro', updatedAt: now - 120000, stale: false, windows: [win('5h', '5 horas', 20, '20:00'), win('week', 'Semana', 51, 'ter. 0:00')] },
+    { provider: 'codex', plan: 'plus', updatedAt: now, stale: false, windows: [win('5h', '5 horas', 100, '16:47'), win('week', 'Semana', 16)] },
+    { provider: 'copilot', plan: 'Free', updatedAt: now, stale: false, windows: [win('month', 'Chat', 0), win('month', 'Completions', 4.9)] },
+    { provider: 'antigravity', plan: null, updatedAt: new Date(2026, 0, 1, 14, 5).getTime(), stale: true, windows: [win('5h', '5 horas', 0), win('week', 'Semana', 4)] },
+  ],
+}
+await page.route('**/api/usage', (route) => route.fulfill({ json: usage }))
+await page.route('**/api/skills', (route) =>
+  route.fulfill({
+    json: {
+      error: '',
+      skills: [
+        { name: 'develop', description: 'Desenvolve', providers: ['claude'] },
+        { name: 'only-codex', description: 'Só Codex', providers: ['codex'] },
+        { name: 'openspec-explore', description: 'Explora ideias', providers: ['agent-skills', 'claude'] },
+        { name: 'skill-creator', description: 'Cria skills', providers: ['claude', 'codex'] },
+      ],
+    },
+  }),
+)
 try {
   await page.goto(base)
+  // usage limits in the HUD: labels, severity, stale, details panel
+  const chips = page.locator('.chip.usage')
+  await chips.first().waitFor()
+  assert.deepEqual(await chips.locator('.chip-btn').allInnerTexts(), [
+    'claude 20% · 51%',
+    'codex esgotado · volta 16:47',
+    'copilot mês 4,9%',
+    'antigravity 0% · 4%',
+  ])
+  assert.deepEqual(
+    await chips.evaluateAll((els) => els.map((e) => [...e.classList].filter((c) => ['ok', 'warn', 'crit', 'stale'].includes(c)).join(' '))),
+    ['ok', 'crit', 'ok', 'ok stale'],
+  )
+  assert.equal(await page.locator('.chip.usage', { hasText: 'gemini' }).count(), 0)
+  await chips.filter({ hasText: 'claude' }).locator('.chip-btn').click()
+  const panel = page.getByRole('dialog', { name: 'Limites de uso · Claude' })
+  await panel.getByText('plano pro').waitFor()
+  await panel.getByText('reinicia ter. 0:00').waitFor()
+  await panel.getByText('atualizado há 2 min').waitFor()
+  await page.keyboard.press('Escape')
+  await panel.waitFor({ state: 'detached' })
+  await chips.filter({ hasText: 'antigravity' }).locator('.chip-btn').click()
+  await page.getByText('desatualizado desde 14:05').waitFor()
+  await page.mouse.click(700, 600)
+  await page.getByRole('dialog').waitFor({ state: 'detached' })
   await page.getByRole('button', { name: /Sala livre 0/ }).click()
   await page.getByText('Esta sala está livre.').waitFor()
   await page.locator('.room-link').filter({ hasText: 'Estúdio' }).click()
@@ -171,9 +222,111 @@ try {
       .getByRole('button', { name: 'Enviar', exact: true })
       .isDisabled(),
   )
+  // Unread reply highlight: persists, survives reload, clears on selection or on resumed work.
+  await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
+  await page.evaluate((d) => window.officeEmit(d), {
+    ...delta,
+    revision: 3,
+    people: [{ ...people[2], state: 'done' }],
+    notes: [{ id: 'person2', text: 'Resposta pronta' }],
+  })
+  const balloon = page.locator('.map-tag.done')
+  await page.locator('.map-tag.done[title="Resposta pronta"]').waitFor()
+  await page.locator('.agent-link .bust.notice').first().waitFor()
+  await page.waitForTimeout(13000)
+  assert.equal(await balloon.count(), 1)
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('orca-office:notices')),
+  )
+  assert.equal(stored.person2.text, 'Resposta pronta')
+  // the reloaded base reports person2 as done, so the stored highlight comes back
+  await page.addInitScript(
+    (p) => {
+      window.EventSource = class {
+        constructor() {
+          window.officeEmit = (p) => this.onmessage({ data: JSON.stringify(p) })
+          setTimeout(() => window.officeEmit(p), 20)
+        }
+        close() {}
+      }
+    },
+    { ...packet, people: people.map((x) => (x.id === 'person2' ? { ...x, state: 'done' } : x)) },
+  )
+  await page.reload()
+  await page.locator('.map-tag.done[title="Resposta pronta"]').waitFor()
+  await page.locator('.agent-link .bust.notice').first().waitFor()
+  await page.locator('.agent-link').filter({ hasText: 'Sessão 2' }).click()
+  await page.getByText('Histórico person2').waitFor()
+  assert.equal(await balloon.count(), 0)
+  assert.equal(await page.locator('.bust.notice').count(), 0)
+  assert.deepEqual(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('orca-office:notices'))),
+    {},
+  )
+  await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
+  await page.evaluate((d) => window.officeEmit(d), {
+    ...delta,
+    revision: 1,
+    people: [{ ...people[3], state: 'done' }],
+    notes: [{ id: 'person3', text: 'Outra resposta' }],
+  })
+  await page.locator('.map-tag.done[title="Outra resposta"]').waitFor()
+  await page.evaluate((d) => window.officeEmit(d), {
+    ...delta,
+    revision: 2,
+    people: [{ ...people[3], state: 'working' }],
+    notes: [],
+  })
+  await balloon.waitFor({ state: 'detached' })
+  assert.equal(await page.locator('.bust.notice').count(), 0)
+  // "/" skill suggestions in the message field
+  const sent = sends.length
+  const message = page.locator('#message')
+  const options = page.locator('.skill-list [role=option] b')
+  await page.locator('.agent-link').filter({ hasText: 'Sessão 3' }).click()
+  await page.getByText('Histórico person3').waitFor()
+  await message.fill('/op')
+  await page.locator('.skill-list').waitFor()
+  assert.deepEqual(await options.allInnerTexts(), ['/openspec-explore', '/develop'])
+  await message.press('ArrowDown')
+  await message.press('Enter')
+  assert.equal(await message.inputValue(), '/develop ')
+  assert.equal(await page.locator('.skill-list').count(), 0)
+  await message.fill('/sk')
+  await page.locator('.skill-list').waitFor()
+  await message.press('Escape')
+  assert.equal(await page.locator('.skill-list').count(), 0)
+  await page.getByText('Histórico person3').waitFor()
+  assert.equal(await message.inputValue(), '/sk')
+  await message.fill('oi')
+  await message.press('Enter')
+  assert.equal(await message.inputValue(), 'oi\n')
+  await message.fill('')
+  await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
+  await page.locator('.agent-link').filter({ hasText: 'Sessão 0' }).click()
+  await page.getByText('Histórico person0').waitFor()
+  await message.fill('/sk')
+  await page.locator('.skill-list').waitFor()
+  assert.deepEqual(await options.allInnerTexts(), ['$skill-creator'])
+  await message.press('Tab')
+  assert.equal(await message.inputValue(), '$skill-creator ')
+  await message.fill('$only')
+  await page.locator('.skill-list').waitFor()
+  await options.first().click()
+  assert.equal(await message.inputValue(), '$only-codex ')
+  await message.fill('')
+  await page.getByRole('button', { name: 'Voltar ao escritório' }).click()
+  await page
+    .getByRole('button', { name: 'Abrir agente Sessão 4', exact: true })
+    .evaluate((el) => el.click())
+  await message.fill('/op')
+  await page.waitForTimeout(400)
+  assert.equal(await page.locator('.skill-list').count(), 0)
+  await message.fill('')
+  assert.equal(sends.length, sent)
   assert.deepEqual(errors, [])
   console.log(
-    'OK: salas, ilhas persistentes, avisos, seleção em movimento, fila, falha, rascunho e terminais.',
+    'OK: salas, limites de uso, ilhas persistentes, avisos destacados até a consulta, sugestões de skills, seleção em movimento, fila, falha, rascunho e terminais.',
   )
 } finally {
   await browser.close()

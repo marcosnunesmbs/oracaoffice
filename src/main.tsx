@@ -6,6 +6,18 @@ import { useOrcaTheme } from './theme'
 import { drive, useDriveKeys, type Axis } from './drive'
 import { nameOf } from './characters'
 import { usePortrait } from './portrait'
+import { invokePrefix, loadSkills, skillQuery, suggest } from './skills'
+import type { Skill } from '../server/skills'
+import {
+  chipLabel,
+  freshness,
+  percent,
+  providerName,
+  resetText,
+  severity,
+  useUsage,
+  type ProviderUsage,
+} from './usage'
 import type { Person } from '../server/orca'
 import './style.css'
 
@@ -71,11 +83,22 @@ function ago(stamp: string) {
   return Math.floor(s / 86400) + ' d'
 }
 // Head-and-shoulders picture of the agent's own 3D character.
-function Bust({ person, size = 30 }: { person: Person; size?: number }) {
+function Bust({
+  person,
+  size = 30,
+  notice = false,
+}: {
+  person: Person
+  size?: number
+  notice?: boolean
+}) {
   const url = usePortrait(person.id)
   const name = nameOf(person.id)
   return (
-    <span className={'bust ' + person.state} style={{ width: size, height: size }}>
+    <span
+      className={'bust ' + person.state + (notice ? ' notice' : '')}
+      style={{ width: size, height: size }}
+    >
       {url ? (
         <img src={url} alt="" draggable={false} />
       ) : (
@@ -102,7 +125,7 @@ function AgentLink({
       onClick={onClick}
       title={nameOf(person.id) + ' — ' + person.title + ' (' + labels[person.state] + ')'}
     >
-      <Bust person={person} />
+      <Bust person={person} notice={notice} />
       <span className="who">
         <span className="line">
           <b>{nameOf(person.id)}</b>
@@ -116,6 +139,167 @@ function AgentLink({
         </span>
       </span>
     </button>
+  )
+}
+// HUD counters: each one opens a list of what it counts; picking an entry
+// selects it (room, agent or terminal) and the camera goes there.
+type MenuEntry = {
+  key: string
+  label: string
+  sub?: string
+  person?: Person
+  lamp?: string
+  current?: boolean
+  pick: () => void
+}
+type Stat = {
+  id: string
+  icon?: string
+  text: string
+  value: number
+  tone?: 'ask'
+  empty: string
+  entries: MenuEntry[]
+}
+function StatChip({
+  stat,
+  open,
+  setOpen,
+}: {
+  stat: Stat
+  open: boolean
+  setOpen: (id: string | null) => void
+}) {
+  const menu = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (open) menu.current?.querySelector<HTMLElement>('[aria-current="true"], button')?.focus()
+  }, [open])
+  const move = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      setOpen(null)
+      return
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    const items = [...(menu.current?.querySelectorAll<HTMLElement>('button') ?? [])]
+    const at = items.indexOf(document.activeElement as HTMLElement)
+    items[(at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus()
+  }
+  return (
+    <div className={'chip' + (stat.tone ? ' ' + stat.tone : '') + (open ? ' open' : '')}>
+      <button
+        className="chip-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={'Ver ' + stat.text}
+        onClick={() => setOpen(open ? null : stat.id)}
+      >
+        {stat.icon && <Icon name={stat.icon} size={13} />}
+        <b>{stat.value}</b> {stat.text}
+        <Icon name="down" size={11} />
+      </button>
+      {open && (
+        <div className="chip-menu" role="menu" aria-label={stat.text} ref={menu} onKeyDown={move}>
+          {stat.entries.length ? (
+            stat.entries.map((e) => (
+              <button
+                key={e.key}
+                role="menuitem"
+                aria-current={e.current || undefined}
+                onClick={() => {
+                  setOpen(null)
+                  e.pick()
+                }}
+              >
+                {e.person ? (
+                  <Bust person={e.person} size={24} />
+                ) : (
+                  <span className={'lamp ' + (e.lamp || '')} />
+                )}
+                <span className="what">
+                  <span>{e.label}</span>
+                  {e.sub && <small>{e.sub}</small>}
+                </span>
+              </button>
+            ))
+          ) : (
+            <p>{stat.empty}</p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+// One chip per provider with usage data: 5 h · week (or month), colored by the
+// most consumed window; clicking it shows plan, a bar per window and resets.
+function UsageChip({
+  usage,
+  open,
+  setOpen,
+}: {
+  usage: ProviderUsage
+  open: boolean
+  setOpen: (id: string | null) => void
+}) {
+  const id = 'usage:' + usage.provider
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (open) panel.current?.focus()
+  }, [open])
+  const label = chipLabel(usage)
+  return (
+    <div
+      className={'chip usage ' + severity(usage) + (usage.stale ? ' stale' : '') + (open ? ' open' : '')}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          e.preventDefault()
+          setOpen(null)
+        }
+      }}
+    >
+      <button
+        className="chip-btn"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        title={'Limites de uso: ' + providerName(usage.provider) + (usage.stale ? ' (desatualizado)' : '')}
+        onClick={() => setOpen(open ? null : id)}
+      >
+        <i className="gauge" aria-hidden />
+        {label}
+        <Icon name="down" size={11} />
+      </button>
+      {open && (
+        <div
+          className="chip-menu usage-panel"
+          role="dialog"
+          aria-label={'Limites de uso · ' + providerName(usage.provider)}
+          tabIndex={-1}
+          ref={panel}
+        >
+          <header>
+            <b>{providerName(usage.provider)}</b>
+            {usage.plan && <span>plano {usage.plan}</span>}
+          </header>
+          {usage.windows.map((w, i) => {
+            const back = resetText(w)
+            return (
+              <div className="meter" key={i}>
+                <div className="meter-line">
+                  <span>{w.label}</span>
+                  <b>{percent(w.used)}</b>
+                </div>
+                <div className="bar" role="meter" aria-label={w.label} aria-valuenow={w.used} aria-valuemin={0} aria-valuemax={100}>
+                  <i style={{ width: Math.min(100, w.used) + '%' }} className={w.used >= 90 ? 'crit' : w.used >= 70 ? 'warn' : 'ok'} />
+                </div>
+                {back && <small>{w.used >= 100 ? 'esgotado · volta ' : 'reinicia '}{back}</small>}
+              </div>
+            )
+          })}
+          <footer className={usage.stale ? 'stale' : ''}>{freshness(usage)}</footer>
+        </div>
+      )}
+    </div>
   )
 }
 function Station({
@@ -133,6 +317,49 @@ function Station({
     [receipt, setReceipt] = useState(''),
     [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState(drafts.get(person?.id || '') || '')
+  // "/" suggestions: the installed skills (loaded on the first "/"), the highlighted
+  // row, and the draft at which the user pressed Esc (the list stays shut until it changes).
+  const [skills, setSkills] = useState<Skill[] | null>(null),
+    [pick, setPick] = useState(0),
+    [shut, setShut] = useState<string | null>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
+  const listId = useId()
+  const query = person ? skillQuery(draft, person) : null
+  useEffect(() => {
+    if (query === null || skills) return
+    let alive = true
+    void loadSkills().then((list) => alive && setSkills(list))
+    return () => {
+      alive = false
+    }
+  }, [query !== null, skills])
+  const options = query !== null && skills && person ? suggest(skills, person.provider, query) : []
+  const listOpen = query !== null && skills !== null && shut !== draft
+  useEffect(() => setPick(0), [query])
+  const write = (text: string) => {
+    setDraft(text)
+    if (person) drafts.set(person.id, text)
+  }
+  const choose = (skill: Skill) => {
+    if (!person) return
+    const text = invokePrefix(person.provider) + skill.name + ' '
+    write(text)
+    requestAnimationFrame(() => {
+      field.current?.focus()
+      field.current?.setSelectionRange(text.length, text.length)
+    })
+  }
+  const keys = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!listOpen) return
+    if (e.key === 'Escape') setShut(draft)
+    else if (!options.length) return
+    else if (e.key === 'ArrowDown') setPick((pick + 1) % options.length)
+    else if (e.key === 'ArrowUp') setPick((pick - 1 + options.length) % options.length)
+    else if (e.key === 'Enter' || e.key === 'Tab') choose(options[pick])
+    else return
+    e.preventDefault()
+    e.stopPropagation()
+  }
   const bottom = useRef<HTMLDivElement>(null)
   const mounted = useRef(true)
   useEffect(() => {
@@ -275,17 +502,56 @@ function Station({
               ? 'Mensagem ao agente'
               : 'Continuar conversa'}
           </label>
-          <textarea
-            id="message"
-            maxLength={16000}
-            value={draft}
-            disabled={busy}
-            onChange={(e) => {
-              setDraft(e.target.value)
-              drafts.set(person.id, e.target.value)
-            }}
-            placeholder="Escreva uma mensagem…"
-          />
+          <div className="composer">
+            {listOpen && (
+              <ul className="skill-list" id={listId} role="listbox" aria-label="Skills do agente">
+                {options.length ? (
+                  options.map((skill, i) => (
+                    <li
+                      key={skill.name}
+                      id={listId + '-' + i}
+                      role="option"
+                      aria-selected={i === pick}
+                      ref={i === pick ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
+                      onMouseEnter={() => setPick(i)}
+                      onMouseDown={(e) => {
+                        e.preventDefault()
+                        choose(skill)
+                      }}
+                    >
+                      <b>
+                        {invokePrefix(person.provider)}
+                        {skill.name}
+                      </b>
+                      {skill.description && <span>{skill.description}</span>}
+                    </li>
+                  ))
+                ) : (
+                  <li className="empty" role="presentation">
+                    Nenhuma skill encontrada para {person.provider}.
+                  </li>
+                )}
+              </ul>
+            )}
+            <textarea
+              id="message"
+              ref={field}
+              maxLength={16000}
+              value={draft}
+              disabled={busy}
+              onChange={(e) => write(e.target.value)}
+              onKeyDown={keys}
+              aria-autocomplete={person.kind === 'chat' ? 'list' : undefined}
+              aria-controls={listOpen ? listId : undefined}
+              aria-expanded={person.kind === 'chat' ? listOpen : undefined}
+              aria-activedescendant={listOpen && options.length ? listId + '-' + pick : undefined}
+              placeholder={
+                person.kind === 'chat'
+                  ? 'Escreva uma mensagem… ("/" para skills)'
+                  : 'Escreva uma mensagem…'
+              }
+            />
+          </div>
           <button
             disabled={
               busy ||
@@ -400,8 +666,10 @@ function NavPad({ beside }: { beside: boolean }) {
 function Office() {
   const { snap, online, notices, read } = useOffice(),
     look = useOrcaTheme(),
+    usage = useUsage(),
     [selection, setSelection] = useState<Selection>(null),
     [query, setQuery] = useState(''),
+    [menu, setMenu] = useState<string | null>(null),
     [expanded, setExpanded] = useState<Record<string, boolean>>(() => saved('expanded', {})),
     [view, setView] = useState(0),
     [list, setList] = useState(
@@ -410,6 +678,14 @@ function Office() {
   const stage = useRef<HTMLElement>(null),
     { full, focus, toggle } = useFullscreen(stage)
   useDriveKeys()
+  useEffect(() => {
+    if (!menu) return
+    const away = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest?.('.chip')) setMenu(null)
+    }
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [menu])
   const narrow = () => window.matchMedia('(max-width: 650px)').matches
   const choose = (s: Selection) => {
     setSelection(s)
@@ -451,12 +727,81 @@ function Office() {
     waiting = scope.filter((p) => p.state === 'attention').length
   const live = online && snap.at > 0 && !snap.error
   const time = snap.at ? new Date(snap.at).toLocaleTimeString('pt-BR') : '—'
-  const stats: [string, string, number][] = [
-    ...(room ? [] : [['rooms', 'salas', snap.projects.length] as [string, string, number]]),
-    ['person', 'agentes', scope.length],
-    ['activity', 'trabalhando', active],
-    ['terminal', 'terminais', room ? snap.screens.filter((t) => t.project === room.id).length : snap.screens.length],
+  const roomName = (id: string) => snap.projects.find((r) => r.id === id)?.name || ''
+  const agentEntry = (p: Person): MenuEntry => ({
+    key: p.id,
+    label: nameOf(p.id),
+    sub: (room ? '' : roomName(p.project) + ' · ') + p.title + ' · ' + labels[p.state],
+    person: p,
+    current: agent?.id === p.id,
+    pick: () => choose({ type: 'agent', id: p.id }),
+  })
+  const screensIn = room ? snap.screens.filter((t) => t.project === room.id) : snap.screens
+  const stats: Stat[] = [
+    {
+      id: 'rooms',
+      icon: 'rooms',
+      text: 'salas',
+      value: snap.projects.length,
+      empty: 'Nenhuma sala',
+      entries: snap.projects.map((r) => {
+        const inside = snap.people.filter((p) => p.project === r.id)
+        const ask = inside.filter((p) => p.state === 'attention').length,
+          work = inside.filter((p) => p.state === 'working').length
+        return {
+          key: r.id,
+          label: r.name,
+          sub:
+            inside.length + (inside.length === 1 ? ' agente' : ' agentes') +
+            (work ? ' · ' + work + ' trabalhando' : '') +
+            (ask ? ' · ' + ask + ' aguardando' : ''),
+          lamp: ask ? 'attention' : work ? 'active' : '',
+          current: room?.id === r.id,
+          pick: () => choose({ type: 'project', id: r.id }),
+        }
+      }),
+    },
+    {
+      id: 'people',
+      icon: 'person',
+      text: 'agentes',
+      value: scope.length,
+      empty: 'Nenhum agente nesta sala',
+      entries: scope.map(agentEntry),
+    },
+    {
+      id: 'working',
+      icon: 'activity',
+      text: 'trabalhando',
+      value: active,
+      empty: 'Ninguém trabalhando agora',
+      entries: scope.filter((p) => p.state === 'working').map(agentEntry),
+    },
+    {
+      id: 'screens',
+      icon: 'terminal',
+      text: 'terminais',
+      value: screensIn.length,
+      empty: 'Nenhum terminal',
+      entries: screensIn.map((t) => ({
+        key: t.id,
+        label: t.title,
+        sub: (room ? '' : roomName(t.project) + ' · ') + (t.live ? 'ao vivo' : 'desconectado'),
+        lamp: t.live ? 'active' : '',
+        current: screen?.id === t.id,
+        pick: () => choose({ type: 'screen', id: t.id }),
+      })),
+    },
   ]
+  if (waiting > 0)
+    stats.push({
+      id: 'ask',
+      text: 'aguardando',
+      tone: 'ask',
+      value: waiting,
+      empty: '',
+      entries: scope.filter((p) => p.state === 'attention').map(agentEntry),
+    })
   return (
     <main className={list ? 'app' : 'app collapsed'}>
       <header>
@@ -578,17 +923,17 @@ function Office() {
               </>
             )}
             <div className="chips">
-              {stats.map(([icon, text, val]) => (
-                <span key={icon} title={text}>
-                  <Icon name={icon} size={13} />
-                  <b>{val}</b> {text}
-                </span>
+              {stats.map((stat) => (
+                <StatChip key={stat.id} stat={stat} open={menu === stat.id} setOpen={setMenu} />
               ))}
-              {waiting > 0 && (
-                <span className="ask">
-                  <b>{waiting}</b> aguardando
-                </span>
-              )}
+              {usage?.providers.map((p) => (
+                <UsageChip
+                  key={p.provider}
+                  usage={p}
+                  open={menu === 'usage:' + p.provider}
+                  setOpen={setMenu}
+                />
+              ))}
             </div>
           </div>
           <div className="tools">
@@ -637,7 +982,7 @@ function Office() {
                       className={p.state === 'attention' ? 'attention' : ''}
                       onClick={() => choose({ type: 'agent', id: p.id })}
                     >
-                      <Bust person={p} size={24} />
+                      <Bust person={p} size={24} notice={!!notices[p.id]} />
                       {nameOf(p.id)}{' '}
                       <small>
                         {p.title} · {p.provider} · {labels[p.state]}{' '}

@@ -36,12 +36,31 @@ export function applyPacket(old: Packet, p: Packet): Packet {
   }
   return next
 }
+// Unread turn completions, keyed by agent id. Kept until the user selects the agent.
+export type Notices = Record<string, { text: string; time: number }>
+// Applies a packet's turn notes and drops highlights that no longer apply: the agent
+// resumed work, or a full (non-partial) base no longer lists it. Returns `old` when
+// nothing changed so callers can skip re-renders and storage writes.
+export function pruneNotices(old: Notices, p: Packet, snap: Packet, now = Date.now()): Notices {
+  let next = old
+  const edit = () => (next === old ? (next = { ...old }) : next)
+  for (const n of p.notes) edit()[n.id] = { text: n.text, time: now }
+  const people = new Map(snap.people.map((x) => [x.id, x]))
+  for (const id of Object.keys(next)) {
+    const person = people.get(id)
+    if (
+      person?.state === 'working' ||
+      (!person && (p.base ? !p.partial : p.removed.people?.includes(id)))
+    )
+      delete edit()[id]
+  }
+  return next
+}
 export function useOffice() {
   const [snap, setSnap] = useState(initial),
     [online, setOnline] = useState(false)
-  const [notices, setNotices] = useState<
-    Record<string, { text: string; time: number }>
-  >({})
+  const [notices, setNotices] = useState<Notices>(() => saved('notices', {}))
+  useEffect(() => save('notices', notices), [notices])
   useEffect(() => {
     let state = initial,
       connection: EventSource
@@ -57,13 +76,8 @@ export function useOffice() {
         state = applyPacket(state, p)
         setSnap(state)
         setOnline(true)
-        if (p.notes.length)
-          setNotices((old) => ({
-            ...old,
-            ...Object.fromEntries(
-              p.notes.map((n) => [n.id, { text: n.text, time: Date.now() }]),
-            ),
-          }))
+        const snap = state
+        setNotices((old) => pruneNotices(old, p, snap))
       }
       connection.onerror = () => setOnline(false)
     }

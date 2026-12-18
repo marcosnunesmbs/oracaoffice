@@ -7,8 +7,10 @@ import path from 'node:path'
 
 const execute = promisify(execFile)
 export type Row = Record<string, any>
-export type Call = (args: string[]) => Promise<Row>
-export const call: Call = async (args) => {
+// `host: true` drops `--environment local`: host-only commands such as
+// `account list` refuse it ("does not retarget") and always read this machine.
+export type Call = (args: string[], options?: { host?: boolean }) => Promise<Row>
+export const call: Call = async (args, options = {}) => {
   const installed = path.join(
     process.env.LOCALAPPDATA || '',
     'Programs/orca/resources/bin/orca.exe',
@@ -23,7 +25,7 @@ export const call: Call = async (args) => {
   let output: string
   try {
     output = (
-      await execute(binary, [...args, '--environment', 'local', '--json'], {
+      await execute(binary, [...args, ...(options.host ? [] : ['--environment', 'local']), '--json'], {
         timeout: 25000,
         maxBuffer: 32 * 1024 * 1024,
         windowsHide: true,
@@ -105,6 +107,8 @@ export function normalize(repos: Row, trees: Row, agents: Row, terminals: Row) {
       return {
         id: String(a.orcaSessionId),
         lastSeen: 0,
+        // first complete read that no longer listed this session (0 while listed)
+        missing: 0,
         project: project(a.worktreeId),
         workspace: String(a.workspace || a.worktreeId || ''),
         provider: String(a.agent || 'Agente'),
@@ -138,7 +142,7 @@ export async function inventory(invoke: Call = call) {
       ['worktree', 'list', '--limit', '10000'],
       ['agent', 'list'],
       ['terminal', 'list', '--limit', '10000'],
-    ].map(invoke),
+    ].map((args) => invoke(args)),
   )
   if (agents.truncated && trees.worktrees.length) {
     const byId = new Map(

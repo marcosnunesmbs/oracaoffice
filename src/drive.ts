@@ -67,7 +67,7 @@ function typing(target: EventTarget | null) {
   if (!el?.closest) return false
   return (
     el.isContentEditable ||
-    !!el.closest('input, textarea, select, .station, .sidebar, [role="dialog"]')
+    !!el.closest('input, textarea, select, .station, .sidebar, [role="dialog"], [role="menu"]')
   )
 }
 

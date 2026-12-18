@@ -80,6 +80,9 @@ export type World = {
 }
 
 export const POD = 5.4
+const ROW = 3.2 // distance between two rows of desks
+const DESK_AT = 2.35 // first desk row, measured from the band edge (centred in a one-row pod)
+const MIN_DEPTH = 4.7
 export const BLOCK = POD * 2
 export const BAND = 4
 const END = 2.6
@@ -140,10 +143,9 @@ function podDepth(snap: Packet, seats: Seats, id: string) {
     (Math.max(0, ...Object.values(seats[id] || {})) + 1) / 4,
   )
   const screens = snap.screens.filter((t) => t.project === id).length
-  return Math.max(
-    6.4,
-    4 + 3.2 * rows + Math.max(0, Math.ceil(screens / 4) - 1) * 0.9,
-  )
+  // Rows of desks are centred in the pod; the extra strip at the back holds the shared-screen desks.
+  const strip = screens ? 1.05 + (Math.ceil(screens / 4) - 1) * 0.9 : 0
+  return Math.max(MIN_DEPTH, 1.5 + ROW * rows + strip)
 }
 
 export function seatPos(r: Room, slot: number): Point {
@@ -152,7 +154,7 @@ export function seatPos(r: Room, slot: number): Point {
   return [
     r.x + (slot % 2 ? 1 : -1) * 0.82,
     0,
-    r.front + r.dir * (2.15 + row * 3.2 + across * 1.05),
+    r.front + r.dir * (DESK_AT + row * ROW + across * 1.05),
   ]
 }
 // +1 when the desk is towards +Z from the seat.
@@ -163,18 +165,18 @@ export function seatFace(r: Room, slot: number) {
   return seatToward(r, slot) > 0 ? 0 : Math.PI
 }
 export function deskRow(r: Room, row: number) {
-  return r.front + r.dir * (2.15 + row * 3.2)
+  return r.front + r.dir * (DESK_AT + row * ROW)
 }
 
 export function buildWorld(snap: Packet, seats: Seats): World {
   const projects = snap.projects
   const blocks = Math.max(1, Math.ceil(projects.length / 4))
   const top = Math.max(
-    6.4,
+    MIN_DEPTH,
     ...projects.filter((_, i) => i % 4 < 2).map((p) => podDepth(snap, seats, p.id)),
   )
   const bottom = Math.max(
-    6.4,
+    MIN_DEPTH,
     ...projects.filter((_, i) => i % 4 >= 2).map((p) => podDepth(snap, seats, p.id)),
   )
   const x0 = -(blocks * BLOCK) / 2 - END,

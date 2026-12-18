@@ -106,3 +106,21 @@ test('agentes ociosos saem da mesa, trocam de lugar em até 1 min e às vezes co
   const spots = all.map((m) => life.goal(m.id)!.spot?.id).filter(Boolean)
   assert.equal(new Set(spots).size, spots.length)
 })
+
+test('agente com resposta não lida fica à mesa e só sai um tempo depois de lida', () => {
+  const { world, members } = office(1, 2)
+  const life = new Life(world, seeded(3))
+  let mode: Mode = 'wait'
+  const all = () => members((i) => (i === 0 ? mode : 'free'))
+  for (let t = 0; t <= 300; t += 0.5) {
+    life.update(all(), t)
+    assert.equal(life.goal('a0')!.key, 'desk:relax')
+  }
+  mode = 'free'
+  let left = -1
+  for (let t = 300; t <= 400 && left < 0; t += 0.5) {
+    life.update(all(), t)
+    if (!life.goal('a0')!.key.startsWith('desk:')) left = t
+  }
+  assert.ok(left >= 308 && left <= 321, 'saiu da mesa em ' + left)
+})
