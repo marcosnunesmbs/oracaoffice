@@ -10,6 +10,7 @@ Incluído:
 - Aparência variada e estável de cada personagem
 - Nome aleatório e estável de cada agente
 - Retrato (busto) do próprio personagem nas listas e na estação
+- Logo do provedor (motor) do agente
 
 Fora do escopo:
 - Identificação da sessão no Orca (ID, provedor, worktree) — ver `office-presence`
@@ -67,3 +68,20 @@ The office SHALL show a head-and-shoulders portrait rendered from the agent's ow
 
 - **WHEN** o retrato ainda está sendo gerado
 - **THEN** as iniciais do nome aparecem no lugar até a imagem ficar pronta.
+
+### Requirement: Provider logo
+
+The office SHALL show the logo of the agent's provider (Claude, Codex, Antigravity, Copilot, Gemini, including their known aliases) next to the agent's name in the tag above the character, in the directory row and in the station heading, and next to the usage chips. When the provider is not recognized, its name SHALL appear as text instead.
+
+#### Scenario: Provedor conhecido
+
+- **GIVEN** um agente Claude
+- **WHEN** ele aparece no cenário e no diretório
+- **THEN** a etiqueta sobre o personagem mostra o logo do Claude ao lado do primeiro nome
+- **AND** a linha do diretório mostra o mesmo logo.
+
+#### Scenario: Provedor desconhecido
+
+- **GIVEN** um agente de um provedor que o escritório não conhece
+- **WHEN** ele aparece no cenário e no diretório
+- **THEN** o nome do provedor aparece em texto no lugar do logo.

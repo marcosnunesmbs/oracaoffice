@@ -12,6 +12,7 @@ import {
   deskRow,
   hash,
   POD,
+  roomTagMetrics,
   seatFace,
   seatPos,
   seatToward,
@@ -21,11 +22,16 @@ import {
   type Room,
   type World,
 } from './world'
-import { Life, routeTo, stepPerson, vantage, type Desk, type Goal, type Member } from './life'
+import { Life, Nav, routeTo, stepPerson, vantage, type Desk, type Goal, type Member } from './life'
 import { build, firstName, loadPeople, persona } from './characters'
 import { angleDamp, animate, BONES, gaze, pulse, type Bones, type Body } from './motion'
 import { drive, type View } from './drive'
 import { ProviderLogo, providerKey } from './provider'
+import { City } from './city'
+import { cityEntrance, cityWalkingArea, DOOR_HEIGHT, DOOR_WIDTH, streetFloor } from './city-layout'
+import { CitySky, HorizonClouds } from './city-sky'
+import type { CityTimeMode } from './sky-time'
+import { OcclusionProvider, useOccluder, useOcclusion } from './occlusion.tsx'
 
 type Select = (s: Selection) => void
 type Notices = Record<string, { text: string; time: number }>
@@ -140,6 +146,67 @@ function Tag({
           {children}
         </div>
       )}
+    </Html>
+  )
+}
+
+function RoomTag({
+  at,
+  width,
+  title,
+  children,
+}: {
+  at: Point
+  width: number
+  title: string
+  children: React.ReactNode
+}) {
+  const inPerson = useContext(InPerson)
+  const el = useRef<HTMLDivElement>(null)
+  const last = useRef({ scale: -1, opacity: -1 })
+  const pts = useMemo(
+    () => ({
+      left: new THREE.Vector3(),
+      right: new THREE.Vector3(),
+      forward: new THREE.Vector3(),
+      delta: new THREE.Vector3(),
+    }),
+    [],
+  )
+  useFrame(({ camera, size }) => {
+    const node = el.current
+    if (!node) return
+    let scale = 1
+    let opacity = 1
+    if (!inPerson) {
+      pts.left.set(at[0] - width / 2, at[1], at[2])
+      pts.right.set(at[0] + width / 2, at[1], at[2])
+      camera.getWorldDirection(pts.forward)
+      const leftInFront = pts.delta.subVectors(pts.left, camera.position).dot(pts.forward) > 0.1
+      const rightInFront = pts.delta.subVectors(pts.right, camera.position).dot(pts.forward) > 0.1
+      if (leftInFront && rightInFront) {
+        pts.left.project(camera)
+        pts.right.project(camera)
+        const dx = ((pts.right.x - pts.left.x) * size.width) / 2
+        const dy = ((pts.right.y - pts.left.y) * size.height) / 2
+        ;({ scale, opacity } = roomTagMetrics(dx, dy))
+      }
+    }
+    if (Math.abs(scale - last.current.scale) > 0.005) {
+      last.current.scale = scale
+      node.style.transform = `scale(${scale.toFixed(3)})`
+    }
+    if (Math.abs(opacity - last.current.opacity) > 0.01) {
+      last.current.opacity = opacity
+      node.style.opacity = opacity.toFixed(3)
+      node.style.visibility = opacity < 0.02 ? 'hidden' : ''
+    }
+  })
+  return (
+    <Html position={at} center style={{ pointerEvents: 'none' }} zIndexRange={[8, 1]}>
+      <div ref={el} className="map-tag room" title={title}>
+        {children}
+      </div>
     </Html>
   )
 }
@@ -525,15 +592,49 @@ function IslandView({ island, life, select }: { island: Island; life: Life; sele
   )
 }
 
-function Building({ world }: { world: World }) {
+function EntranceDoor({ x, z }: { x: number; z: number }) {
+  const { scene } = useGLTF('/kit/arched-entry-door.glb')
+  const model = useMemo(() => scene.clone(), [scene])
+  const left = model.getObjectByName('door-leaf')
+  // The export names the first hinge. Its mirrored sibling is at positive X.
+  const right = left?.parent?.children.find((leaf) => leaf.position.x > 0)
+  useFrame((_, dt) => {
+    if (!left || !right) return
+    const near = me.on && Math.abs(me.eye.x - x) < 1.35 && Math.abs(me.eye.z - z) < 1.9
+    left.rotation.y = THREE.MathUtils.damp(left.rotation.y, near ? -Math.PI / 2 : 0, 12, dt)
+    right.rotation.y = -left.rotation.y
+  })
+  return <primitive object={model} position={[x, 0, z]} rotation-y={Math.PI} />
+}
+
+function Building({ world, city }: { world: World; city: boolean }) {
   const [x0, z0, x1, z1] = world.bounds
   const w = x1 - x0,
     d = z1 - z0,
     cx = (x0 + x1) / 2,
     cz = (z0 + z1) / 2
   const wall = '#eeebe4'
-  const windows = []
-  for (let x = x0 + 3; x < x1 - 2; x += 3.2) windows.push(x)
+  const entrance = cityEntrance(world.bounds)
+  const windows: number[] = []
+  const windowHalf = 1.1
+  for (let x = x0 + 3; x < x1 - 2; x += 3.2) {
+    if (!city || Math.abs(x - entrance.x) > windowHalf + DOOR_WIDTH / 2 + 0.15) windows.push(x)
+  }
+  const openings = [
+    { x: entrance.x, width: DOOR_WIDTH, bottom: 0, top: DOOR_HEIGHT },
+    ...windows.map((x) => ({ x, width: windowHalf * 2, bottom: 0.95, top: 2.15 })),
+  ]
+  const wallStarts = [x0 - 0.3, ...openings.map(({ x, width }) => x + width / 2)]
+  const wallEnds = [...openings.map(({ x, width }) => x - width / 2), x1 + 0.3]
+  const backWall = useRef<THREE.Group>(null)
+  const leftWall = useRef<THREE.Group>(null)
+  const rightWall = useRef<THREE.Group>(null)
+  const frontWall = useRef<THREE.Group>(null)
+  const boundsKey = world.bounds.join(',')
+  useOccluder(backWall, [city, boundsKey])
+  useOccluder(leftWall, [boundsKey])
+  useOccluder(rightWall, [boundsKey])
+  useOccluder(frontWall, [boundsKey])
   return (
     <group>
       <Box at={[cx, -0.1, cz]} size={[w + 0.6, 0.2, d + 0.6]} color="#c99d6e" />
@@ -545,14 +646,54 @@ function Building({ world }: { world: World }) {
           color="#b8885b"
         />
       ))}
-      <Box at={[cx, 1.3, z0 - 0.15]} size={[w + 0.6, 2.6, 0.3]} color={wall} />
-      {windows.map((x) => (
-        <Box key={x} at={[x, 1.55, z0 + 0.005]} size={[2.2, 1.2, 0.02]} color="#a9cde0" opacity={0.85} />
-      ))}
-      <Model name="wall-clock" at={[cx, 0, z0 + 0.05]} />
-      <Box at={[x0 - 0.15, 1.3, cz]} size={[0.3, 2.6, d + 0.6]} color={wall} />
-      <Box at={[x1 + 0.15, 1.3, cz]} size={[0.3, 2.6, d + 0.6]} color={wall} />
-      <Box at={[cx, 0.2, z1 + 0.15]} size={[w + 0.6, 0.4, 0.3]} color={wall} />
+      <group ref={backWall}>
+        {city ? (
+          <>
+            {wallStarts.map((start, i) => (
+              <Box
+                key={start}
+                at={[(start + wallEnds[i]) / 2, 1.3, entrance.z]}
+                size={[wallEnds[i] - start, 2.6, 0.3]}
+                color={wall}
+              />
+            ))}
+            {openings.map(({ x, width, bottom, top }) => (
+              <group key={x}>
+                {bottom > 0 && <Box at={[x, bottom / 2, entrance.z]} size={[width, bottom, 0.3]} color={wall} />}
+                <Box at={[x, (2.6 + top) / 2, entrance.z]} size={[width, 2.6 - top, 0.3]} color={wall} />
+              </group>
+            ))}
+            <EntranceDoor x={entrance.x} z={entrance.z} />
+          </>
+        ) : (
+          <Box at={[cx, 1.3, z0 - 0.15]} size={[w + 0.6, 2.6, 0.3]} color={wall} />
+        )}
+        {windows.map((x) => (
+          <Box
+            key={x}
+            at={[x, 1.55, z0 + 0.005]}
+            size={[windowHalf * 2, 1.2, 0.02]}
+            color="#a9cde0"
+            opacity={city ? 0.14 : 0.85}
+          />
+        ))}
+        {windows.slice(1).map((x, i) => {
+          const gap = (windows[i] + x) / 2
+          return i % 2 === 0 && Math.abs(gap - cx) > 0.65 ? (
+            <Model key={x} name="framed-wall-art" at={[gap, 0, z0 + 0.031]} />
+          ) : null
+        })}
+        <Model name="wall-clock" at={[cx, 0, z0 + 0.05]} />
+      </group>
+      <group ref={leftWall}>
+        <Box at={[x0 - 0.15, 1.3, cz]} size={[0.3, 2.6, d + 0.6]} color={wall} />
+      </group>
+      <group ref={rightWall}>
+        <Box at={[x1 + 0.15, 1.3, cz]} size={[0.3, 2.6, d + 0.6]} color={wall} />
+      </group>
+      <group ref={frontWall}>
+        <Box at={[cx, 0.2, z1 + 0.15]} size={[w + 0.6, 0.4, 0.3]} color={wall} />
+      </group>
       {world.decor.map((it, i) => (
         <ItemView key={i} item={it} life={null!} />
       ))}
@@ -609,14 +750,29 @@ function RoomView({
         ))}
         <Model name="potted-olive-tree" at={[r.x - 2.15, 0, r.back - r.dir * 0.6]} />
         <Model name="tambour-cupboard" at={[r.x + 2.15, 0, r.back - r.dir * 0.3]} rotation={inward} />
+        <Model
+          name={r.hue % 2 === 0 ? 'table-lamp' : 'table-herb-pot'}
+          at={[r.x + 2.28, 1.6, r.back - r.dir * 0.3]}
+          rotation={inward}
+        />
         <Model name="whiteboard" at={[r.x - 0.1, 0, r.back - r.dir * 0.08]} rotation={inward} />
-        <Tag at={[r.x, 2.35, r.back]} fixed>
+        <RoomTag
+          at={[r.x, 2.35, r.back]}
+          width={r.width}
+          title={
+            r.name +
+            ' · ' +
+            active +
+            ' em atividade' +
+            (attention ? ' · ' + attention + ' aguardando' : '')
+          }
+        >
           {r.name}{' '}
           <b>
             {active} em atividade
             {attention ? ' · ' + attention + ' aguardando' : ''}
           </b>
-        </Tag>
+        </RoomTag>
       </group>
       {Array.from({ length: rows }, (_, row) =>
         [0, 1].map((col) => {
@@ -686,7 +842,7 @@ function RoomView({
             }}
           >
             {i % 2 === 0 && <Model name="sit-stand-desk" at={[x + 0.4, 0, z]} rotation={inward} />}
-            <Model name="laptop" at={[x, 0.72, z]} rotation={inward + Math.PI} />
+            <Model name="laptop" at={[x, 0.72, z]} rotation={inward} />
           </group>
         )
       })}
@@ -698,7 +854,8 @@ function RoomView({
 
 type Pose = { x: number; z: number; yaw: number; pitch: number }
 const PITCH = [-60 * (Math.PI / 180), 35 * (Math.PI / 180)] as const
-const tilt = (p: number) => Math.min(PITCH[1], Math.max(PITCH[0], p))
+const STREET_PITCH = 75 * (Math.PI / 180)
+const tilt = (p: number, outdoors = false) => Math.min(outdoors ? STREET_PITCH : PITCH[1], Math.max(PITCH[0], p))
 const WALK = 2.2 // m/s
 
 function Camera({
@@ -709,6 +866,7 @@ function Camera({
   seats,
   view,
   mode,
+  city,
 }: {
   world: World
   life: Life
@@ -717,9 +875,11 @@ function Camera({
   seats: Seats
   view: number
   mode: View
+  city: boolean
 }) {
   const controls = useRef<any>(null)
   const { camera, size, gl, invalidate } = useThree()
+  const occlusion = useOcclusion()
   const initial = useRef(saved<{ eye: Point; at: Point } | null>('camera2', null)),
     started = useRef(false)
   const wanted = useRef<{ eye: THREE.Vector3; target: THREE.Vector3 } | null>(null)
@@ -734,12 +894,23 @@ function Camera({
   const room = world.rooms.find((r) => r.id === project)
   const island = selection?.type === 'island' ? world.islands[Number(selection.id)] : undefined
   const [x0, z0, x1, z1] = world.bounds
+  const entrance = cityEntrance(world.bounds)
+  const personNav = useMemo(() => {
+    if (!city) return life.nav
+    const { bounds, obstacles } = cityWalkingArea(world)
+    return new Nav(bounds, obstacles)
+  }, [city, life, world])
   const frame = () => {
     const aspect = Math.max(0.4, size.width / size.height)
     const tanV = Math.tan(THREE.MathUtils.degToRad(20))
     let target = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2 + 0.6)
     let dist = Math.max(((x1 - x0) / 2 + 1) / (tanV * aspect), ((z1 - z0) / 2 + 1) * 0.85 / tanV)
     let from = new THREE.Vector3(0.08, 0.82, 0.57).normalize()
+    if (city && !selection) {
+      target.setY(4).setZ(z0 - 5)
+      dist = Math.max(68, dist * 1.45 + 12)
+      from = new THREE.Vector3(0.18, 0.5, 0.85).normalize()
+    }
     if (island) {
       target = new THREE.Vector3(island.x, 0, 0)
       dist = 11
@@ -841,6 +1012,7 @@ function Camera({
       agents: Object.fromEntries([...where].map(([id, o]) => [id, [o.position.x, o.position.z]])),
       obstacles: world.obstacles,
       target: me.target,
+      occluded: occlusion ? [...occlusion.units].filter((u) => u.factor < 1).length : 0,
       faces: Object.fromEntries([...where].map(([id, o]) => [id, o.rotation.y])),
       // pixel position of an agent's chest on the canvas
       screenOf: (id: string) => {
@@ -859,6 +1031,7 @@ function Camera({
     modeWas.current = mode
     if (was === null || was === mode || !controls.current) return
     if (person) {
+      occlusion?.reset()
       // remember the orbit framing, to come back to it
       save('camera2', { eye: camera.position.toArray(), at: controls.current.target.toArray() })
       wanted.current = null
@@ -890,7 +1063,7 @@ function Camera({
       if (!last || !p) return
       // as in games, the gaze follows the pointer: left looks left, up looks up
       p.yaw -= (e.clientX - last[0]) * 0.0045
-      p.pitch = tilt(p.pitch - (e.clientY - last[1]) * 0.0045)
+      p.pitch = tilt(p.pitch - (e.clientY - last[1]) * 0.0045, city && p.z < z0)
       last = [e.clientX, e.clientY]
       invalidate()
     }
@@ -909,14 +1082,28 @@ function Camera({
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
     }
-  }, [person, gl])
+  }, [person, gl, city, z0])
   const layout =
     world.rooms.map((r) => `${r.id}:${r.x}:${r.z}`).join('|') + '|' + world.bounds.join(',')
   const loaded = snap.at > 0
   const lastLayout = useRef(layout)
+  const lastView = useRef(view)
+  const lastCity = useRef(city)
+  useEffect(() => {
+    if (lastCity.current === city) return
+    lastCity.current = city
+    if (!person && !selection) frame()
+    if (!city && pose.current && pose.current.z < z0) {
+      const [x, z] = life.nav.snap([entrance.x, z0 + 0.6])
+      pose.current = { x, z, yaw: 0, pitch: 0 }
+      keepPose()
+    }
+  }, [city, person, selection])
   useEffect(() => {
     const rebuilt = lastLayout.current !== layout
+    const reframed = lastView.current !== view
     lastLayout.current = layout
+    lastView.current = view
     if (!world.rooms.length && !started.current && !loaded) return
     if (person) {
       // teleport when the selection (or the reframe button) or world layout changes
@@ -925,6 +1112,8 @@ function Camera({
       placed.current = selectionKey
       started.current = true
       if (first && pose.current) return // reload: keep the saved position
+      // Closing a room/conversation keeps the user standing where they are.
+      if (!selection && !reframed && !first) return
       arrive(!first)
       return
     }
@@ -939,15 +1128,31 @@ function Camera({
       started.current = true
       return
     }
+    // Closing a conversation, room details, or hiding a project keeps the camera
+    // right where it is unless an explicit reframe (home) was requested.
+    if (started.current && !selection && !reframed) {
+      wanted.current = null
+      follow.current = null
+      if (controls.current) remember()
+      return
+    }
     started.current = true
     frame()
   }, [selection?.type, selection?.id, view, layout, size.width, size.height, person, loaded])
   const remember = () =>
     save('camera2', { eye: camera.position.toArray(), at: controls.current.target.toArray() })
   const driving = useRef(false)
+  const outside = useRef(false)
+  const stage = gl.domElement.closest('.stage')
+  useEffect(() => () => stage?.classList.remove('outside-office'), [stage])
   useFrame((_, dt) => {
     const c = controls.current
     if (!c) return
+    const onSidewalk = person && city && !!pose.current && pose.current.z < z0 - 0.15
+    if (outside.current !== onSidewalk) {
+      outside.current = onSidewalk
+      stage?.classList.toggle('outside-office', onSidewalk)
+    }
     const a = drive.axes()
     if (person) {
       const p = pose.current
@@ -958,16 +1163,18 @@ function Camera({
         const sy = Math.sin(p.yaw),
           cy = Math.cos(p.yaw),
           step = WALK * Math.min(dt, 0.25)
-        ;[p.x, p.z] = stepPerson(life.nav, [p.x, p.z], [(sy * a.z - cy * a.x) * step, (cy * a.z + sy * a.x) * step])
+        ;[p.x, p.z] = stepPerson(personNav, [p.x, p.z], [(sy * a.z - cy * a.x) * step, (cy * a.z + sy * a.x) * step])
       }
       if (a.turn || a.x || a.z) driving.current = true
       else if (driving.current) {
         driving.current = false
         keepPose()
       }
+      p.pitch = tilt(p.pitch, city && p.z < z0)
       const cp = Math.cos(p.pitch)
-      camera.position.set(p.x, EYE, p.z)
-      camera.lookAt(p.x + Math.sin(p.yaw) * cp, EYE + Math.sin(p.pitch), p.z + Math.cos(p.yaw) * cp)
+      const eye = EYE + (city ? streetFloor(p.z, entrance.z, entrance.sidewalk) : 0)
+      camera.position.set(p.x, eye, p.z)
+      camera.lookAt(p.x + Math.sin(p.yaw) * cp, eye + Math.sin(p.pitch), p.z + Math.cos(p.yaw) * cp)
       me.eye.copy(camera.position)
       return
     }
@@ -982,8 +1189,10 @@ function Camera({
       const fx = -offset.x / flat,
         fz = -offset.z / flat
       const step = Math.max(2.5, dist * 0.5) * dt
-      c.target.x = Math.min(x1 + 2, Math.max(x0 - 2, c.target.x + (fx * a.z - fz * a.x) * step))
-      c.target.z = Math.min(z1 + 2, Math.max(z0 - 2, c.target.z + (fz * a.z + fx * a.x) * step))
+      const explore = city && !selection
+      const margin = explore ? 200 : 2
+      c.target.x = THREE.MathUtils.clamp(c.target.x + (fx * a.z - fz * a.x) * step, x0 - margin, x1 + margin)
+      c.target.z = THREE.MathUtils.clamp(c.target.z + (fz * a.z + fx * a.x) * step, z0 - margin, z1 + margin)
       if (a.turn) offset.applyAxisAngle(THREE.Object3D.DEFAULT_UP, a.turn * 1.1 * dt)
       if (a.zoom) offset.setLength(Math.min(400, Math.max(2.5, dist * Math.exp(-a.zoom * 1.1 * dt))))
       camera.position.copy(c.target).add(offset)
@@ -1019,6 +1228,11 @@ function Camera({
     c.target.lerp(target, k)
     if (camera.position.distanceTo(eye) < 0.015) wanted.current = null
     c.update()
+  })
+  useFrame((_, dt) => {
+    const c = controls.current
+    if (!c || !occlusion) return
+    occlusion.update(camera.position, c.target, dt, !person)
   })
   return (
     <OrbitControls
@@ -1077,6 +1291,8 @@ export function OfficeScene({
   view,
   look,
   mode,
+  city,
+  cityTime,
 }: {
   snap: Packet
   seats?: Seats
@@ -1086,6 +1302,8 @@ export function OfficeScene({
   view: number
   look: Look
   mode: View
+  city: boolean
+  cityTime: CityTimeMode
 }) {
   const t = look.tokens
   const ownSeats = useMemo(
@@ -1137,21 +1355,33 @@ export function OfficeScene({
       gl={{ antialias: true }}
     >
       <InPerson value={mode === 'person'}>
-        <AnimationClock />
+        <OcclusionProvider>
+          <AnimationClock />
         <Director life={life} members={members} />
-        <color attach="background" args={[t['--background']]} />
-        <hemisphereLight
-          intensity={look.dark ? 1.35 : 1.7}
-          args={look.dark ? ['#dfe6ff', '#3a3f4b'] : ['#fffbee', '#a6b5a2']}
-        />
-        <directionalLight position={[8, 18, 10]} intensity={look.dark ? 1.5 : 1.8} />
-        <gridHelper
-          key={t['--border'] + t['--muted']}
-          args={[260, 130, t['--border'], t['--muted']]}
-          position-y={-0.25}
-        />
+        {city ? <CitySky officeBounds={world.bounds} timeMode={cityTime} /> : (
+          <>
+            <color attach="background" args={[t['--background']]} />
+            <hemisphereLight
+              intensity={look.dark ? 1.35 : 1.7}
+              args={look.dark ? ['#dfe6ff', '#3a3f4b'] : ['#fffbee', '#a6b5a2']}
+            />
+            <directionalLight position={[8, 18, 10]} intensity={look.dark ? 1.5 : 1.8} />
+          </>
+        )}
+        {city ? (
+          <Suspense fallback={null}>
+            <City bounds={world.bounds} dark={look.dark} timeMode={cityTime} />
+            <HorizonClouds />
+          </Suspense>
+        ) : (
+          <gridHelper
+            key={t['--border'] + t['--muted']}
+            args={[260, 130, t['--border'], t['--muted']]}
+            position-y={-0.25}
+          />
+        )}
         <Suspense fallback={null}>
-          <Building world={world} />
+          <Building world={world} city={city} />
           {world.islands.map((i) => (
             <IslandView key={i.index} island={i} life={life} select={select} />
           ))}
@@ -1175,15 +1405,17 @@ export function OfficeScene({
             ) : null
           })}
         </Suspense>
-        <Camera
-          world={world}
-          life={life}
-          selection={selection}
-          snap={snap}
-          seats={seats}
-          view={view}
-          mode={mode}
-        />
+          <Camera
+            world={world}
+            life={life}
+            selection={selection}
+            snap={snap}
+            seats={seats}
+            view={view}
+            mode={mode}
+            city={city}
+          />
+        </OcclusionProvider>
       </InPerson>
     </Canvas>
   )

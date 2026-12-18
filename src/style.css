@@ -454,7 +454,7 @@ header {
 .hud {
   top: 8px;
   left: 8px;
-  right: 90px;
+  right: 140px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -463,6 +463,9 @@ header {
 }
 .hud > * {
   pointer-events: auto;
+}
+.city-visible .hud {
+  right: 172px;
 }
 .crumb,
 .hud h1,
@@ -690,6 +693,9 @@ header {
 }
 
 /* Labels drawn over the 3D scene */
+.outside-office .map-tag {
+  visibility: hidden;
+}
 .map-tag {
   white-space: nowrap;
   max-width: 230px;
@@ -709,6 +715,19 @@ header {
   font:
     10px var(--mono);
   color: var(--muted-foreground);
+}
+.map-tag.room {
+  max-width: 132px;
+  padding: 3px 7px;
+  font-size: 12px;
+  line-height: 1.25;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+.map-tag.room b {
+  font-size: 9.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .map-tag.small {
   background: var(--glass);
@@ -872,9 +891,17 @@ h2 {
   overflow-wrap: anywhere;
 }
 .meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
   font-size: 12px;
   color: var(--muted-foreground);
   margin: 6px 0;
+}
+.meta-provider {
+  display: inline-flex;
+  align-items: center;
 }
 .tabs {
   display: flex;
@@ -925,28 +952,113 @@ h2 {
 .msg small {
   margin: 0 6px 3px;
 }
-.msg p {
+.msg .bubble {
   max-width: 85%;
   margin: 0;
   padding: 7px 11px;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
-  line-height: 1.4;
+  line-height: 1.45;
   border-radius: 14px;
   background: var(--accent);
   color: var(--accent-foreground, var(--foreground));
   border: 1px solid var(--border);
 }
-.msg.agent.first p {
+.msg .bubble.plain {
+  white-space: pre-wrap;
+}
+.msg.agent .bubble.md {
+  max-width: 92%;
+  white-space: normal;
+}
+.msg.agent.first .bubble {
   border-top-left-radius: 4px;
 }
-.msg.me p {
+.msg.me .bubble {
   background: var(--primary);
   color: var(--primary-foreground);
   border-color: transparent;
 }
-.msg.me.first p {
+.msg.me.first .bubble {
   border-top-right-radius: 4px;
+}
+.msg .bubble.md > :first-child {
+  margin-top: 0;
+}
+.msg .bubble.md > :last-child {
+  margin-bottom: 0;
+}
+.msg .bubble.md p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.msg .bubble.md h1,
+.msg .bubble.md h2,
+.msg .bubble.md h3,
+.msg .bubble.md h4 {
+  margin: 10px 0 4px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.msg .bubble.md h1 {
+  font-size: 1.08em;
+}
+.msg .bubble.md h2 {
+  font-size: 1.04em;
+}
+.msg .bubble.md h3,
+.msg .bubble.md h4 {
+  font-size: 0.98em;
+}
+.msg .bubble.md ul,
+.msg .bubble.md ol {
+  margin: 4px 0 6px;
+  padding-left: 18px;
+}
+.msg .bubble.md li {
+  margin: 2px 0;
+}
+.msg .bubble.md code {
+  font: 0.9em/1.35 var(--mono);
+  background: var(--editor-surface, var(--card));
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.msg .bubble.md pre {
+  margin: 6px 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font: 12px/1.4 var(--mono);
+  background: var(--editor-surface, var(--card));
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.msg .bubble.md pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+.msg .bubble.md blockquote {
+  margin: 6px 0;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--border);
+  color: var(--muted-foreground);
+}
+.msg .bubble.md hr {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.msg .bubble.md a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.msg .bubble.md .md-file {
+  text-decoration: underline dotted var(--muted-foreground);
+  text-underline-offset: 2px;
+  cursor: help;
 }
 .station label {
   font-size: 12px;
@@ -1104,6 +1216,58 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+/* Login screen */
+.login-screen {
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.login-card {
+  width: min(100%, 340px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+.login-card p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.login-card label {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.login-card input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+}
+.login-card .login-error {
+  color: var(--crit);
+  font-size: 12px;
+}
+.login-card button {
+  margin-top: 6px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
 @media (max-width: 650px) {
   .sidebar {
     position: absolute;
@@ -1111,9 +1275,6 @@ h2 {
     bottom: 0;
     z-index: 25;
     box-shadow: 4px 0 20px #0004;
-  }
-  .hud {
-    right: 70px;
   }
   .map-help,
   .navpad.beside {
@@ -1169,10 +1330,21 @@ h2 {
 }
 .usage-panel header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   font-size: 13px;
+}
+.usage-panel header b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip.usage .provider-logo,
+.usage-panel header .provider-logo {
+  flex: none;
+  display: block;
+  color: var(--foreground);
 }
 .usage-panel header span,
 .usage-panel footer,

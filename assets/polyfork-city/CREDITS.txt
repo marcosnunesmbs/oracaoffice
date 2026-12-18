@@ -1,0 +1,41 @@
+Polyfork New York City models used in Orca Office
+https://polyfork.dev/kit/nyc-city-kit-fbca88
+
+Brownstone Row House by Polyfork (https://polyfork.dev/asset/brownstone-row-house-1b84fd), CC BY 4.0
+Office Tower by Polyfork (https://polyfork.dev/asset/office-tower-1538cc), CC BY 4.0
+Street Diner by Polyfork (https://polyfork.dev/asset/street-diner-40fc87), CC BY 4.0
+Brick Tenement by Polyfork (https://polyfork.dev/asset/brick-tenement-7d2014), CC BY 4.0
+Art Deco Setback Tower by Polyfork (https://polyfork.dev/asset/art-deco-setback-tower-b3a788), CC BY 4.0
+Auto Repair Garage by Polyfork (https://polyfork.dev/asset/auto-repair-garage-b91464), CC BY 4.0
+Classical Bank by Polyfork (https://polyfork.dev/asset/classical-bank-04954e), CC BY 4.0
+Grand Central Terminal, New York by Polyfork (https://polyfork.dev/asset/beaux-arts-rail-terminal-c901c5), CC BY 4.0
+Brick Church by Polyfork (https://polyfork.dev/asset/brick-church-322885), CC BY 4.0
+Corner Shop by Polyfork (https://polyfork.dev/asset/corner-shop-5aec8c), CC BY 4.0
+Corner Tenement by Polyfork (https://polyfork.dev/asset/corner-tenement-92fb62), CC BY 4.0
+Department Store by Polyfork (https://polyfork.dev/asset/department-store-ffbd58), CC BY 4.0
+Fire Station by Polyfork (https://polyfork.dev/asset/fire-station-e2b756), CC BY 4.0
+Cast Iron Loft by Polyfork (https://polyfork.dev/asset/cast-iron-loft-b04b5a), CC BY 4.0
+Movie Theater by Polyfork (https://polyfork.dev/asset/movie-theater-40eeef), CC BY 4.0
+Parking Garage by Polyfork (https://polyfork.dev/asset/parking-garage-6e4f2c), CC BY 4.0
+Postwar Apartment Slab by Polyfork (https://polyfork.dev/asset/postwar-apartment-slab-cee5f9), CC BY 4.0
+Prewar Apartment House by Polyfork (https://polyfork.dev/asset/prewar-apartment-house-1081a6), CC BY 4.0
+Public School by Polyfork (https://polyfork.dev/asset/public-school-19ade5), CC BY 4.0
+One-Storey Shop Row by Polyfork (https://polyfork.dev/asset/one-storey-shop-row-83c958), CC BY 4.0
+Subway Entrance by Polyfork (https://polyfork.dev/asset/subway-entrance-9ccc8b), CC BY 4.0
+Narrow Walk-Up by Polyfork (https://polyfork.dev/asset/narrow-walk-up-41f10c), CC BY 4.0
+Flatiron Building, New York by Polyfork (https://polyfork.dev/asset/narrow-triangular-limestone-office-38e31c), CC BY 4.0
+Newsstand by Polyfork (https://polyfork.dev/asset/newsstand-6dfd65), CC BY 4.0
+Street Tile by Polyfork (https://polyfork.dev/asset/street-tile-c7e3cf), CC BY 4.0
+Sidewalk Tile by Polyfork (https://polyfork.dev/asset/sidewalk-tile-4dfa7b), CC BY 4.0
+Street Tree by Polyfork (https://polyfork.dev/asset/street-tree-0d33f3), CC BY 4.0
+Park Bench by Polyfork (https://polyfork.dev/asset/park-bench-dc8b62), CC BY 4.0
+Street Lamp by Polyfork (https://polyfork.dev/asset/street-lamp-136745), CC BY 4.0
+Yellow Cab by Polyfork (https://polyfork.dev/asset/yellow-cab-8df4a0), CC BY 4.0
+City Bus by Polyfork (https://polyfork.dev/asset/city-bus-49fd97), CC BY 4.0
+Door Set by Polyfork (https://polyfork.dev/asset/door-set-single-04e5f0), CC BY 4.0
+Low-poly cloud by Polyfork (https://polyfork.dev/asset/towering-cloud-2e00f1), CC BY 4.0
+
+Street Tile uses the Polyfork export with lane markings enabled.
+Door Set uses the 1890 double-leaf export. Low-poly cloud uses the high-haze palette and a flatter cloud shape.
+
+https://creativecommons.org/licenses/by/4.0/

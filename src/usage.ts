@@ -53,16 +53,16 @@ export function resetText(w: UsageWindow, now = Date.now()): string | null {
   return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + time
 }
 
-/** "claude 20% · 51%", "copilot mês 5%" or "codex esgotado · volta 16:47". */
+/** "20% · 51%", "mês 5%" or "esgotado · volta 16:47". */
 export function chipLabel(p: ProviderUsage, now = Date.now()): string {
   const full = p.windows.find((w) => w.used >= 100)
   if (full) {
     const back = resetText(full, now)
-    return p.provider + ' esgotado' + (back ? ' · volta ' + back : '')
+    return 'esgotado' + (back ? ' · volta ' + back : '')
   }
   const short = p.windows.filter((w) => w.kind !== 'month')
-  if (short.length) return p.provider + ' ' + short.map((w) => percent(w.used)).join(' · ')
-  return p.provider + ' mês ' + percent(Math.max(...p.windows.map((w) => w.used)))
+  if (short.length) return short.map((w) => percent(w.used)).join(' · ')
+  return 'mês ' + percent(Math.max(...p.windows.map((w) => w.used)))
 }
 
 /** "atualizado há 3 min" / "desatualizado desde 15:30". */

@@ -4,10 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#122927" />
+    <meta name="description" content="Escritório virtual 3D das sessões de agentes do Orca." />
     <title>Orca Office</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Orca Office" />
+    <meta name="mobile-web-app-capable" content="yes" />
   </head>
   <body style="margin: 0">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator && window.isSecureContext)
+        addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
+    </script>
   </body>
 </html>

@@ -81,6 +81,21 @@ export type World = {
 }
 
 export const POD = 5.4
+export const ROOM_TAG_WIDTH = 132
+export const ROOM_TAG_HEIGHT = 34
+
+/**
+ * Computes scale and opacity for a room sign from the screen-space offset
+ * `(dx, dy)` across one pod width. Caps scale at 1 in close-ups, shrinks on
+ * zoom-out so neighbouring labels never overlap, and fades out at far range.
+ */
+export function roomTagMetrics(dx: number, dy: number) {
+  const sx = Math.max(0, (Math.abs(dx) - 6) / ROOM_TAG_WIDTH)
+  const sy = Math.max(0, (Math.abs(dy) - 4) / ROOM_TAG_HEIGHT)
+  const scale = Math.min(1, Math.max(sx, sy))
+  const opacity = scale >= 0.42 ? 1 : scale <= 0.22 ? 0 : (scale - 0.22) / 0.2
+  return { scale, opacity }
+}
 const ROW = 3.2 // distance between two rows of desks
 const DESK_AT = 2.35 // first desk row, measured from the band edge (centred in a one-row pod)
 const MIN_DEPTH = 4.7
@@ -102,6 +117,8 @@ const SIZE: Record<string, [number, number]> = {
   'meeting-chair': [0.4, 0.48],
   'wire-shelving-rack': [1.24, 0.54],
   'potted-olive-tree': [0.6, 0.6],
+  'floor-houseplant': [0.82, 0.76],
+  'arc-floor-lamp': [0.49, 0.49],
   'tambour-cupboard': [0.8, 0.45],
   'sit-stand-desk': [1.6, 0.8],
   'back-bar-shelf-unit': [2, 0.66],
@@ -130,6 +147,7 @@ const SIZE: Record<string, [number, number]> = {
 const TALL = new Set([
   'wire-shelving-rack',
   'potted-olive-tree',
+  'arc-floor-lamp',
   'tambour-cupboard',
   'back-bar-shelf-unit',
   'drinks-fridge',
@@ -311,6 +329,7 @@ function makeIsland(index: number, kind: IslandKind, cx: number): Island {
   if (kind === 'lounge') {
     box(0, 0.01, 0, [7.4, 0.02, 5.2], '#b9805a')
     box(0, 0.025, 0, [6.6, 0.01, 4.4], '#d9b48f')
+    m('wool-rug', 0, 0, E, 0.031)
     for (const sx of [-1.7, 1.7]) {
       m('breakout-sofa', sx, -2.15)
       box(sx, 0.19, -1.15, [0.5, 0.38, 0.6], '#7a5236')
@@ -319,8 +338,9 @@ function makeIsland(index: number, kind: IslandKind, cx: number): Island {
         spot(sx + dx, -1.9, 0, 'sit', 'relax', [sx + dx, -0.45], { nap: true })
     }
     box(0, 0.28, -2.2, [0.6, 0.56, 0.5], '#7a5236')
-    m('table-candle-lantern', 0, -2.2, 0, 0.56)
+    m('table-lamp', -0.09, -2.2, 0, 0.56)
     m('office-mug', 0.15, -2.1, 0, 0.56)
+    m('arc-floor-lamp', 3, -2, 0, 0.03)
     m('potted-olive-tree', -3.7, -2.25)
     m('potted-olive-tree', 3.7, -2.25)
     for (const sx of [-1.6, -0.6]) {
@@ -331,12 +351,13 @@ function makeIsland(index: number, kind: IslandKind, cx: number): Island {
     m('table-candle-lantern', -2.45, 2.1, 0, 0.56)
     m('wire-shelving-rack', 2.4, 2.55, R)
     spot(2.4, 1.85, R, 'stand', 'read', [2.4, 0.6])
-    m('potted-olive-tree', 3.75, 2.35)
+    m('floor-houseplant', 3.75, 2.35)
   } else if (kind === 'games') {
     box(0, 0.01, -0.8, [6.4, 0.02, 4], '#34506e')
     box(0, 0.25, -2.55, [2.2, 0.5, 0.5], '#2a2a2e')
     m('wall-display', 0, -2.62)
     box(0.65, 0.535, -2.5, [0.34, 0.07, 0.24], '#ececec')
+    m('table-lamp', -0.8, -2.5, 0, 0.5)
     for (const sx of [-1.4, 1.4]) box(sx, 0.45, -2.55, [0.24, 0.9, 0.24], '#1d1d22')
     const beans = ['#f4c430', '#3a86ff', '#8ac926', '#ff595e']
     ;[-1.5, -0.5, 0.5, 1.5].forEach((sx, i) => {
@@ -353,7 +374,7 @@ function makeIsland(index: number, kind: IslandKind, cx: number): Island {
     spot(-3.5, 1.7, R, 'stand', 'coffee', [-3.5, 1])
     m('waste-sorting-station', -2.4, 2.6, R)
     m('potted-olive-tree', -3.7, -2.3)
-    m('potted-olive-tree', 3.7, -2.3)
+    m('floor-houseplant', 3.7, -2.3, E)
   } else if (kind === 'cafe') {
     for (let gx = -3; gx <= 3; gx += 2)
       for (const gz of [-2, 0]) m('cafe-encaustic-floor-tile', gx, gz)
@@ -376,6 +397,7 @@ function makeIsland(index: number, kind: IslandKind, cx: number): Island {
       const group = 'pt' + index + tx
       m('poseur-table', tx, 1.7)
       m('takeaway-cup', tx + 0.08, 1.68, 0, 1.05)
+      m('table-menu-holder', tx - 0.11, 1.75, 0, 1.05)
       spot(tx - 0.45, 1.7, E, 'stand', 'coffee', [tx - 0.45, 0.6], { group })
       spot(tx + 0.45, 1.7, -E, 'stand', 'coffee', [tx + 0.45, 0.6], { group })
     }
@@ -403,6 +425,8 @@ function makeIsland(index: number, kind: IslandKind, cx: number): Island {
     m('potted-olive-tree', 3.6, -2.4)
     const group = 'gt' + index
     m('bistro-table', -1.6, 1.95)
+    m('table-herb-pot', -1.73, 1.9, 0, 0.75)
+    m('table-candle-lantern', -1.48, 2, 0, 0.75)
     m('bistro-chair', -2.15, 1.95, E)
     m('bistro-chair', -1.05, 1.95, -E)
     spot(-2.15, 1.95, E, 'sit', 'coffee', [-2.15, 0.75], { group })
@@ -410,7 +434,7 @@ function makeIsland(index: number, kind: IslandKind, cx: number): Island {
     m('flipchart-easel', 1.3, 2.45, R)
     spot(1.3, 1.7, R, 'stand', 'write', [1.3, 0.8])
     m('planter-trough-divider', 2.9, 2.75)
-    m('potted-olive-tree', 3.65, 1.9)
+    m('floor-houseplant', 3.65, 1.9, -E)
     for (const [px, pz] of [[2.4, 2.4], [3.2, 2.2], [-3.4, 2.5]])
       m('landscape-pebble', px, pz, px)
   }
@@ -422,6 +446,13 @@ function endDecor([x0, z0, x1, z1]: Rect): Item[] {
   const m = (name: string, x: number, z: number, rot = 0, y?: number) =>
     out.push({ kind: 'model', name, x, z, rot, y })
   const E = Math.PI / 2
+  // The frames are built at wall height, with the back 3 cm behind their origin.
+  for (const z of [-3, -4]) {
+    m('framed-wall-art', x0 + 0.031, z, E)
+    m('framed-wall-art', x1 - 0.031, z, -E)
+  }
+  m('floor-houseplant', x0 + 0.5, -4, E)
+  m('floor-houseplant', x1 - 0.5, -4, -E)
   for (const dz of [-0.55, -0.15, 0.25]) m('locker-bank', x0 + 0.35, dz, E)
   m('coat-rack', x0 + 0.5, 1.2)
   m('multifunction-printer', x0 + 0.55, 2.6, E)

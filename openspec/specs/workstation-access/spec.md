@@ -199,3 +199,32 @@ The station SHALL replace the message field with a notice when the agent waits f
 
 - **WHEN** o agente deixa o estado "Aguardando você"
 - **THEN** o aviso some e o campo volta ao comportamento correspondente ao novo estado.
+
+### Requirement: Formatted agent replies
+
+The station history SHALL render the agent's messages as formatted text (headings, emphasis, code, quotes, lists, separators and links) and SHALL show the user's own messages exactly as typed. Only web and e-mail links SHALL be followable, in a new tab. Raw HTML in a message MUST be shown as text, never interpreted.
+
+#### Scenario: Resposta com código e lista
+
+- **WHEN** o agente responde com uma lista e um bloco de código
+- **THEN** a estação mostra a lista com marcadores e o código em bloco monoespaçado, preservando os espaços.
+
+#### Scenario: Link da web
+
+- **WHEN** a resposta contém um link https
+- **THEN** ele abre numa nova aba, sem dar à página aberta acesso ao escritório.
+
+#### Scenario: Link para arquivo local
+
+- **WHEN** a resposta contém um link `file://`
+- **THEN** aparece só o texto do link, com o caminho ao passar o mouse, sem navegação.
+
+#### Scenario: Mensagem do usuário
+
+- **WHEN** o usuário envia texto com asteriscos ou crases
+- **THEN** a mensagem dele aparece no histórico exatamente como foi digitada.
+
+#### Scenario: HTML na resposta
+
+- **WHEN** a resposta contém marcação HTML
+- **THEN** a marcação aparece como texto, sem executar nada.

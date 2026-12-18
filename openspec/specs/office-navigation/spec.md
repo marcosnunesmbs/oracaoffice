@@ -12,10 +12,14 @@ Incluído:
 - Tela cheia do cenário
 - Contadores do topo com listas de seleção
 - Diretório lateral expansível e busca
+- Ocultar projetos do cenário
+- Primeira pessoa (andar, olhar, teletransporte até a seleção)
+- Paredes que ficam translúcidas quando tapam a vista
 
 Fora do escopo:
 - Conteúdo do painel da estação — ver `workstation-access`
 - Nomes e retratos — ver `agent-identity`
+- Cidade em volta do escritório e saída pela porta — ver `city-surroundings`
 
 ## Requirements
 
@@ -135,6 +139,32 @@ The sidebar SHALL list every project with its agent count and activity indicator
 - **WHEN** a busca corresponde apenas a agentes de um projeto
 - **THEN** o projeto aparece expandido mostrando só os agentes encontrados.
 
+### Requirement: Hide projects from the scene
+
+Each project in the directory SHALL have an eye button that hides it from the 3D office or shows it again, remembered across reloads. A hidden project SHALL disappear from the scene and from the counters with its agents and terminals, SHALL stay listed (dimmed) in the directory, and SHALL keep the seats of its agents for when it returns.
+
+#### Scenario: Ocultar um projeto
+
+- **WHEN** o usuário clica no olho de um projeto no diretório
+- **THEN** a sala, os agentes e os terminais desse projeto somem do cenário e dos contadores
+- **AND** o projeto continua no diretório, esmaecido, com o botão "Mostrar no cenário".
+
+#### Scenario: Seleção dentro do projeto ocultado
+
+- **GIVEN** um agente, terminal, a sala desse projeto ou uma ilha está selecionado
+- **WHEN** o usuário oculta o projeto
+- **THEN** a seleção é desfeita.
+
+#### Scenario: Escolher algo de um projeto oculto
+
+- **WHEN** o usuário escolhe no diretório um agente de um projeto oculto
+- **THEN** o projeto volta a aparecer e o agente é selecionado.
+
+#### Scenario: Mostrar de novo
+
+- **WHEN** o usuário volta a mostrar um projeto
+- **THEN** os agentes reaparecem nas mesmas mesas de antes.
+
 ### Requirement: First-person mode
 
 The office SHALL offer a first-person mode, toggled from the scene toolbar, that places the user's eye about 1.6 m above the floor inside the office. It SHALL keep the counters, station panel, sidebar, alerts and movement buttons usable, and SHALL restore the mode, position and gaze on reload.
@@ -239,3 +269,23 @@ In first-person mode, selecting an agent, room or leisure island by any means SH
 - **WHEN** o agente sai caminhando
 - **THEN** o usuário permanece onde está
 - **AND** selecioná-lo de novo, ou pressionar Home, o leva de volta até ele.
+
+### Requirement: Walls fade when blocking the view
+
+In the orbit view, an outer wall of the office that stands between the camera and the point it looks at SHALL fade smoothly to a faint translucency and SHALL return to solid when it no longer blocks the view. In first person the walls SHALL stay solid.
+
+#### Scenario: Câmera atrás de uma parede
+
+- **GIVEN** a vista aérea com a câmera baixa, do lado de fora do escritório
+- **WHEN** uma parede externa fica entre a câmera e o agente ou sala em foco
+- **THEN** essa parede fica quase transparente e o foco continua visível.
+
+#### Scenario: Parede sai da frente
+
+- **WHEN** o usuário gira a câmera e a parede deixa de tapar a vista
+- **THEN** ela volta a ficar opaca de forma gradual.
+
+#### Scenario: Primeira pessoa
+
+- **WHEN** o usuário está em primeira pessoa
+- **THEN** todas as paredes ficam opacas.

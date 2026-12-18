@@ -1,5 +1,7 @@
 import express from 'express'
+import os from 'node:os'
 import path from 'node:path'
+import { Auth, clientKey, isSecureRequest, parseCookies, SESSION_COOKIE } from './auth.ts'
 import { Feed } from './feed.ts'
 import { call, deliverMessage } from './orca.ts'
 import { currentTheme } from './theme.ts'
@@ -7,22 +9,80 @@ import { UsageReader } from './usage.ts'
 import { SkillReader } from './skills.ts'
 import { historyView, revealWorktree } from './history.ts'
 
+try {
+  process.loadEnvFile(path.resolve('.env'))
+} catch (e) {
+  if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e
+}
+
 const app = express()
 const port = Number(process.env.PORT || 4317)
+const host = process.env.HOST || '0.0.0.0'
+const openHost = host === '0.0.0.0' || host === '::'
+const auth = new Auth(process.env.ADMIN_PASSWORD || '', process.env.SESSION_SECRET || undefined)
 const feed = new Feed()
 const usage = new UsageReader()
 const skills = new SkillReader()
 const dev = process.argv.includes('--dev')
-const origins = new Set(
-  ['127.0.0.1', 'localhost'].map((host) => 'http://' + host + ':' + port),
-)
+function networkHosts() {
+  const names = new Set(['127.0.0.1', 'localhost'])
+  if (!openHost) {
+    names.add(host)
+    return names
+  }
+  names.add('0.0.0.0')
+  const pc = os.hostname().toLowerCase()
+  if (pc) {
+    names.add(pc)
+    names.add(pc + '.local')
+  }
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const addr of list || []) {
+      if (addr.family === 'IPv4' || addr.family === 'IPv6') {
+        names.add(addr.family === 'IPv6' ? '[' + addr.address + ']' : addr.address)
+      }
+    }
+  }
+  return names
+}
+const allowedHosts = networkHosts()
+const extraOrigins = new Map<string, Set<string>>()
+const extraHostnames = new Set<string>()
+for (const entry of (process.env.ALLOWED_ORIGINS || '').split(',')) {
+  const raw = entry.trim()
+  if (!raw) continue
+  const url = new URL(raw)
+  if ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.origin === 'null') {
+    throw new Error('ALLOWED_ORIGINS inválido: ' + raw)
+  }
+  const reqHost = url.host.toLowerCase()
+  let set = extraOrigins.get(reqHost)
+  if (!set) {
+    set = new Set()
+    extraOrigins.set(reqHost, set)
+  }
+  set.add(url.origin.toLowerCase())
+  extraHostnames.add(url.hostname.toLowerCase())
+}
+const allowedOrigins = (reqHost: string | undefined): Set<string> | null => {
+  if (!reqHost) return null
+  const lower = reqHost.toLowerCase()
+  const extra = extraOrigins.get(lower)
+  if (extra) return extra
+  if (!allowedHosts.has(lower.replace(/:\d+$/, ''))) {
+    // Re-check interfaces in case a VPN/LAN IP changed after startup.
+    for (const h of networkHosts()) allowedHosts.add(h)
+  }
+  const suffix = ':' + port
+  const bare = lower.endsWith(suffix) ? lower.slice(0, -suffix.length) : ''
+  if (!bare || !allowedHosts.has(bare)) return null
+  return new Set(['http://' + lower])
+}
 app.disable('x-powered-by')
 app.use((req, res, next) => {
-  if (
-    !origins.has('http://' + req.headers.host) ||
-    (req.headers.origin && !origins.has(req.headers.origin)) ||
-    (req.method === 'POST' && !origins.has(req.headers.origin || ''))
-  ) {
+  const expected = allowedOrigins(req.headers.host)
+  const origin = req.headers.origin?.toLowerCase()
+  if (!expected || (origin && !expected.has(origin)) || (req.method === 'POST' && (!origin || !expected.has(origin)))) {
     res.status(403).end()
     return
   }
@@ -30,6 +90,41 @@ app.use((req, res, next) => {
 })
 app.use('/api', express.json({ limit: '64kb' }), (req, res, next) => {
   res.set('Cache-Control', 'no-store')
+  next()
+})
+app.get('/api/auth/status', (req, res) => {
+  res.json({ authenticated: auth.isAuthenticated(req.headers.cookie) })
+})
+app.post('/api/auth/login', (req, res) => {
+  const key = clientKey(req)
+  const retry = auth.rateLimitRetry(key)
+  if (retry > 0) {
+    res.set('Retry-After', String(retry))
+    res.status(429).json({ error: `Muitas tentativas. Aguarde ${retry} s.` })
+    return
+  }
+  const password = req.body?.password
+  if (!auth.verifyPassword(password)) {
+    auth.recordFailure(key)
+    res.status(401).json({ error: 'Senha inválida.' })
+    return
+  }
+  auth.clearFailures(key)
+  const token = auth.createToken()
+  res.set('Set-Cookie', auth.cookieHeader(token, isSecureRequest(req)))
+  res.json({ ok: true })
+})
+app.post('/api/auth/logout', (req, res) => {
+  const token = parseCookies(req.headers.cookie)[SESSION_COOKIE]
+  auth.revoke(token)
+  res.set('Set-Cookie', auth.clearCookieHeader(isSecureRequest(req)))
+  res.json({ ok: true })
+})
+app.use('/api', (req, res, next) => {
+  if (!auth.isAuthenticated(req.headers.cookie)) {
+    res.status(401).json({ error: 'Autenticação necessária.' })
+    return
+  }
   next()
 })
 app.get('/api/events', (req, res) => {
@@ -148,12 +243,24 @@ app.post('/api/message/:id', async (req, res) => {
   res.json(await receipt.job)
 })
 app.use('/api', (_req, res) => res.sendStatus(404))
-for (const kit of ['kit-office', 'kit-modern-restaurant-cafe'])
+app.use('/kit', (req, res, next) => {
+  if (!auth.isAuthenticated(req.headers.cookie)) {
+    res.status(401).end()
+    return
+  }
+  next()
+})
+for (const kit of ['kit-office', 'kit-modern-restaurant-cafe', 'polyfork-decor', 'polyfork-city'])
   app.use('/kit', express.static(path.resolve('assets', kit), { index: false }))
 if (dev) {
   const { createServer } = await import('vite')
   const vite = await createServer({
-    server: { middlewareMode: true, hmr: false, fs: { strict: true } },
+    server: {
+      middlewareMode: true,
+      hmr: false,
+      fs: { strict: true },
+      allowedHosts: openHost ? true : [...allowedHosts, ...extraHostnames],
+    },
     appType: 'spa',
   })
   app.use(vite.middlewares)
@@ -168,6 +275,17 @@ app.use(
     res.status(502).json({ error: e.message })
   },
 )
-app.listen(port, '127.0.0.1', () =>
-  console.log('Orca Office · http://127.0.0.1:' + port),
-)
+app.listen(port, host, () => {
+  const urls = ['http://127.0.0.1:' + port]
+  if (openHost) {
+    for (const list of Object.values(os.networkInterfaces())) {
+      for (const addr of list || []) {
+        if (addr.family === 'IPv4' && !addr.internal) urls.push('http://' + addr.address + ':' + port)
+      }
+    }
+  }
+  for (const origins of extraOrigins.values()) {
+    for (const origin of origins) urls.push(origin)
+  }
+  console.log('Orca Office · ' + urls.join(' · '))
+})

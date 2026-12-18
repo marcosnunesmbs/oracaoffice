@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Feed, empty, reconcile } from '../server/feed.ts'
 import { normalize, messageArgs } from '../server/orca.ts'
 import { allocate, applyPacket, initial, pruneNotices, visibleSnapshot } from '../src/data.ts'
-import { buildWorld } from '../src/world.ts'
+import { buildWorld, ROOM_TAG_HEIGHT, ROOM_TAG_WIDTH, roomTagMetrics } from '../src/world.ts'
 
 const trees = {
   worktrees: [
@@ -237,4 +237,24 @@ test('ocultar projetos remove salas, agentes e terminais do cenário e restaura 
   assert.deepEqual(emptySnap.people, [])
   assert.deepEqual(emptySnap.screens, [])
   assert.equal(buildWorld(emptySnap, seats).rooms.length, 0)
+})
+
+test('placas de sala respeitam o espaço da baia ao afastar o zoom sem crescer de perto', () => {
+  // Close-up: nunca cresce acima da escala natural.
+  assert.deepEqual(roomTagMetrics(320, 0), { scale: 1, opacity: 1 })
+  // Visão distante com várias salas lado a lado: largura escalada cabe na baia com folga.
+  const mid = roomTagMetrics(72, 10)
+  assert.ok(mid.scale > 0.45 && mid.scale < 0.6)
+  assert.ok(mid.scale * ROOM_TAG_WIDTH <= 72 - 6 + 1e-6)
+  assert.equal(mid.opacity, 1)
+  // Vista lateral (salas empilhadas na vertical): usa o espaçamento vertical.
+  const side = roomTagMetrics(6, 44)
+  assert.equal(side.scale, 1)
+  assert.equal(side.opacity, 1)
+  const sideFar = roomTagMetrics(4, 24)
+  assert.ok(sideFar.scale * ROOM_TAG_HEIGHT <= 24 - 4 + 1e-6)
+  // Muito distante: reduz opacidade suavemente até ocultar.
+  const far = roomTagMetrics(42, 4)
+  assert.ok(far.opacity > 0 && far.opacity < 1)
+  assert.equal(roomTagMetrics(20, 2).opacity, 0)
 })

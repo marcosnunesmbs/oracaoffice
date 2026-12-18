@@ -112,6 +112,7 @@ const usage = {
     { provider: 'antigravity', plan: null, updatedAt: new Date(2026, 0, 1, 14, 5).getTime(), stale: true, windows: [win('5h', '5 horas', 0), win('week', 'Semana', 4)] },
   ],
 }
+await page.route('**/api/auth/status', (route) => route.fulfill({ json: { authenticated: true } }))
 await page.route('**/api/usage', (route) => route.fulfill({ json: usage }))
 await page.route('**/api/skills', (route) =>
   route.fulfill({
@@ -132,24 +133,24 @@ try {
   const chips = page.locator('.chip.usage')
   await chips.first().waitFor()
   assert.deepEqual(await chips.locator('.chip-btn').allInnerTexts(), [
-    'claude 20% · 51%',
-    'codex esgotado · volta 16:47',
-    'copilot mês 4,9%',
-    'antigravity 0% · 4%',
+    '20% · 51%',
+    'esgotado · volta 16:47',
+    'mês 4,9%',
+    '0% · 4%',
   ])
   assert.deepEqual(
     await chips.evaluateAll((els) => els.map((e) => [...e.classList].filter((c) => ['ok', 'warn', 'crit', 'stale'].includes(c)).join(' '))),
     ['ok', 'crit', 'ok', 'ok stale'],
   )
   assert.equal(await page.locator('.chip.usage', { hasText: 'gemini' }).count(), 0)
-  await chips.filter({ hasText: 'claude' }).locator('.chip-btn').click()
+  await chips.locator('.chip-btn[aria-label^="Claude:"]').click()
   const panel = page.getByRole('dialog', { name: 'Limites de uso · Claude' })
   await panel.getByText('plano pro').waitFor()
   await panel.getByText('reinicia ter. 0:00').waitFor()
   await panel.getByText('atualizado há 2 min').waitFor()
   await page.keyboard.press('Escape')
   await panel.waitFor({ state: 'detached' })
-  await chips.filter({ hasText: 'antigravity' }).locator('.chip-btn').click()
+  await chips.locator('.chip-btn[aria-label^="Antigravity:"]').click()
   await page.getByText('desatualizado desde 14:05').waitFor()
   await page.mouse.click(700, 600)
   await page.getByRole('dialog').waitFor({ state: 'detached' })

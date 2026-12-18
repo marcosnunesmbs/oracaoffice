@@ -1,0 +1,12 @@
+Polyfork Open Plan models used in Orca Office
+https://polyfork.dev/kit/open-plan-b2ebd3
+
+Framed Wall Art by Polyfork (https://polyfork.dev/asset/framed-wall-art-d2c8a2), CC BY 4.0
+Wool Rug by Polyfork (https://polyfork.dev/asset/wool-rug-ab2bd1), CC BY 4.0
+Arc Floor Lamp by Polyfork (https://polyfork.dev/asset/arc-floor-lamp-fa0b5f), CC BY 4.0
+Table Lamp by Polyfork (https://polyfork.dev/asset/table-lamp-e25998), CC BY 4.0
+Floor Houseplant by Polyfork (https://polyfork.dev/asset/floor-houseplant-8fad17), CC BY 4.0
+
+Framed Wall Art and Table Lamp use the Polyfork export with lived_in set to 0.
+
+https://creativecommons.org/licenses/by/4.0/

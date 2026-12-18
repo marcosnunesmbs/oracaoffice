@@ -3,10 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { OfficeScene } from './scene'
 import { allocate, labels, save, saved, useOffice, visibleSnapshot, type Seats, type Selection } from './data'
 import { useOrcaTheme } from './theme'
+import { fallback } from '../server/palette'
 import { drive, useDriveKeys, useView, type Axis } from './drive'
 import { nameOf } from './characters'
 import { usePortrait } from './portrait'
 import { ProviderLogo, providerKey } from './provider'
+import { Markdown } from './markdown.tsx'
+import type { CityTimeMode } from './sky-time'
 import { invokePrefix, loadSkills, skillQuery, suggest } from './skills'
 import type { Skill } from '../server/skills'
 import {
@@ -22,11 +25,22 @@ import {
 import type { Person } from '../server/orca'
 import './style.css'
 
+const cityTimeModes = {
+  clock: { icon: 'clock', label: 'Horário local', next: 'night' },
+  night: { icon: 'moon', label: 'Noite fixa', next: 'day' },
+  day: { icon: 'sun', label: 'Dia fixo', next: 'clock' },
+} as const satisfies Record<CityTimeMode, { icon: string; label: string; next: CityTimeMode }>
+
 function Icon({ name, size = 18 }: { name: string; size?: number }) {
   const paths: Record<string, string> = {
     rooms: 'M3 5h18v14H3z M9 5v14 M9 12h12',
     map: 'M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z M9 4v13 M15 7v13',
     person: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2a8 8 0 0 1 16 0v2',
+    logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
+    city: 'M2 21h20 M4 21V10h5 M9 21V3h6v18 M15 9h5v12 M11.5 7h1 M11.5 11h1 M11.5 15h1 M17.5 13h1 M17.5 17h1 M6 14h1 M6 17h1',
+    moon: 'M20.9 13.4A9 9 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z',
+    sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',
+    clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M12 7v5l3 2',
     search: 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M15 15l6 6',
     terminal: 'M3 5h18v14H3z M6 9l3 3-3 3 M12 15h5',
     back: 'M14 6l-6 6 6 6',
@@ -67,6 +81,10 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
 }
 async function api(path: string, options?: RequestInit) {
   const response = await fetch('/api/' + path, options)
+  if (response.status === 401) {
+    window.dispatchEvent(new Event('orca-office:unauthorized'))
+    throw Error('Sessão expirada. Faça login novamente.')
+  }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}))
     throw Error(data.error || 'Destino indisponível no Orca.')
@@ -255,6 +273,8 @@ function UsageChip({
     if (open) panel.current?.focus()
   }, [open])
   const label = chipLabel(usage)
+  const name = providerName(usage.provider)
+  const hasLogo = providerKey(usage.provider) !== null
   return (
     <div
       className={'chip usage ' + severity(usage) + (usage.stale ? ' stale' : '') + (open ? ' open' : '')}
@@ -269,10 +289,13 @@ function UsageChip({
         className="chip-btn"
         aria-haspopup="dialog"
         aria-expanded={open}
-        title={'Limites de uso: ' + providerName(usage.provider) + (usage.stale ? ' (desatualizado)' : '')}
+        aria-label={name + ': ' + label}
+        title={'Limites de uso: ' + name + (usage.stale ? ' (desatualizado)' : '')}
         onClick={() => setOpen(open ? null : id)}
       >
         <i className="gauge" aria-hidden />
+        <ProviderLogo provider={usage.provider} size={13} />
+        {!hasLogo && usage.provider + ' '}
         {label}
         <Icon name="down" size={11} />
       </button>
@@ -285,7 +308,10 @@ function UsageChip({
           ref={panel}
         >
           <header>
-            <b>{providerName(usage.provider)}</b>
+            <b>
+              <ProviderLogo provider={usage.provider} size={14} />
+              {providerName(usage.provider)}
+            </b>
             {usage.plan && <span>plano {usage.plan}</span>}
           </header>
           {usage.windows.map((w, i) => {
@@ -483,11 +509,19 @@ function Station({
       </div>
       {person && (
         <p className="meta">
-          {person.provider} · {person.workspace} · {labels[person.state]}
-          {person.lastSeen
-            ? ' · Visto às ' +
-              new Date(person.lastSeen).toLocaleTimeString('pt-BR')
-            : ''}
+          {providerKey(person.provider) ? (
+            <span className="meta-provider" title={person.provider} aria-label={person.provider}>
+              <ProviderLogo provider={person.provider} size={13} />
+            </span>
+          ) : (
+            person.provider
+          )}
+          <span>· {person.workspace} · {labels[person.state]}
+            {person.lastSeen
+              ? ' · Visto às ' +
+                new Date(person.lastSeen).toLocaleTimeString('pt-BR')
+              : ''}
+          </span>
         </p>
       )}
       <div className="tabs">
@@ -523,7 +557,13 @@ function Station({
               return (
                 <article key={i} className={'msg ' + (mine ? 'me' : 'agent') + (first ? ' first' : '')}>
                   {first && <small>{mine ? 'Você' : person?.provider}</small>}
-                  <p>{m.text}</p>
+                  {mine ? (
+                    <div className="bubble plain">{m.text}</div>
+                  ) : (
+                    <div className="bubble md">
+                      <Markdown text={String(m.text ?? '')} />
+                    </div>
+                  )}
                 </article>
               )
             })}
@@ -759,7 +799,7 @@ function Fade() {
   }, [])
   return <div ref={el} className="fade" aria-hidden="true" />
 }
-function Office() {
+function Office({ onLogout }: { onLogout: () => void }) {
   const { snap, online, notices, read } = useOffice(),
     look = useOrcaTheme(),
     usage = useUsage(),
@@ -770,11 +810,17 @@ function Office() {
     [hidden, setHidden] = useState<Record<string, boolean>>(() => saved('hidden', {})),
     [view, setView] = useState(0),
     [mode, setMode] = useView(),
+    [city, setCity] = useState(() => saved<boolean>('show-city', false) === true),
+    [cityTime, setCityTime] = useState<CityTimeMode>(() => {
+      const stored = saved<string>('city-time-mode', 'clock')
+      return stored === 'day' || stored === 'night' ? stored : 'clock'
+    }),
     [list, setList] = useState(
       () => !window.matchMedia('(max-width: 650px)').matches && saved('sidebar', true),
     )
   const stage = useRef<HTMLElement>(null),
     { full, focus, toggle } = useFullscreen(stage)
+  const cityClock = cityTimeModes[cityTime]
   useDriveKeys()
   useEffect(() => {
     if (!menu) return
@@ -825,6 +871,7 @@ function Office() {
     }
     if (narrow()) setList(false)
   }
+  const close = () => choose(null)
   const home = () => {
     choose(null)
     setView((v) => v + 1)
@@ -955,6 +1002,14 @@ function Office() {
           {live ? 'Conectado' : snap.at ? 'Reconectando' : 'Conectando'}
           <time>{time}</time>
         </div>
+        <button
+          className="icon ghost"
+          aria-label="Sair"
+          title="Sair"
+          onClick={onLogout}
+        >
+          <Icon name="logout" size={15} />
+        </button>
       </header>
       <div className="shell">
         <aside className="sidebar">
@@ -1040,7 +1095,7 @@ function Office() {
         </aside>
         <section
           ref={stage}
-          className={'stage' + (focus ? ' focus' : '') + (full ? ' full' : '')}
+          className={'stage' + (focus ? ' focus' : '') + (full ? ' full' : '') + (city ? ' city-visible' : '')}
         >
           <OfficeScene
             snap={visible}
@@ -1051,6 +1106,8 @@ function Office() {
             view={view}
             look={look}
             mode={mode}
+            city={city}
+            cityTime={cityTime}
           />
           <Fade />
           <div className="hud">
@@ -1102,6 +1159,31 @@ function Office() {
               <Icon name="person" size={16} />
             </button>
             <button
+              className={'icon' + (city ? ' on' : '')}
+              aria-label="Cenário externo"
+              aria-pressed={city}
+              title={city ? 'Ocultar cidade' : 'Mostrar cidade'}
+              onClick={() => {
+                save('show-city', !city)
+                setCity(!city)
+              }}
+            >
+              <Icon name="city" size={16} />
+            </button>
+            {city && (
+              <button
+                className="icon"
+                aria-label={'Hora da cidade (' + cityClock.label + ')'}
+                title={cityClock.label + ' · Próximo modo ' + cityTimeModes[cityClock.next].label.toLowerCase()}
+                onClick={() => {
+                  save('city-time-mode', cityClock.next)
+                  setCityTime(cityClock.next)
+                }}
+              >
+                <Icon name={cityClock.icon} size={16} />
+              </button>
+            )}
+            <button
               className="icon"
               aria-label={full ? 'Sair da tela cheia' : 'Tela cheia'}
               title={full ? 'Sair da tela cheia (Esc)' : 'Tela cheia'}
@@ -1127,7 +1209,7 @@ function Office() {
             <div className="roster">
               <div className="roster-head">
                 <h2>Estações</h2>
-                <button className="icon ghost" aria-label="Fechar" onClick={home}>
+                <button className="icon ghost" aria-label="Fechar" onClick={close}>
                   ×
                 </button>
               </div>
@@ -1171,7 +1253,7 @@ function Office() {
               key={selection!.id}
               person={agent}
               screen={screen?.id}
-              back={home}
+              back={close}
             />
           )}
         </section>
@@ -1179,4 +1261,105 @@ function Office() {
     </main>
   )
 }
-createRoot(document.getElementById('root')!).render(<Office />)
+function applyFallbackTheme() {
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+  const root = document.documentElement
+  for (const [k, v] of Object.entries(fallback[dark ? 'dark' : 'light'].tokens)) {
+    root.style.setProperty(k, v)
+  }
+  root.dataset.scheme = dark ? 'dark' : 'light'
+  root.style.colorScheme = dark ? 'dark' : 'light'
+}
+
+function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!password || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        setError(data.error || 'Senha inválida.')
+        return
+      }
+      setPassword('')
+      onAuthenticated()
+    } catch {
+      setError('Não foi possível conectar ao servidor.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <main className="login-screen">
+      <form className="login-card" onSubmit={submit}>
+        <div className="brand">
+          <span className="logo">
+            <i />
+            <i />
+            <i />
+          </span>
+          Orca <strong>Office</strong>
+        </div>
+        <p>Acesso protegido. Digite a senha para entrar no escritório.</p>
+        <label htmlFor="admin-password">Senha</label>
+        <input
+          id="admin-password"
+          type="password"
+          autoComplete="current-password"
+          autoFocus
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          disabled={busy}
+          placeholder="••••••••"
+        />
+        {error && (
+          <p className="login-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={busy || !password}>
+          {busy ? 'Verificando…' : 'Entrar'}
+        </button>
+      </form>
+    </main>
+  )
+}
+
+function AuthGate() {
+  const [state, setState] = useState<'checking' | 'locked' | 'open'>('checking')
+  useEffect(() => {
+    applyFallbackTheme()
+    let alive = true
+    const check = () =>
+      fetch('/api/auth/status')
+        .then((r) => (r.ok ? r.json() : { authenticated: false }))
+        .then((d) => alive && setState(d?.authenticated ? 'open' : 'locked'))
+        .catch(() => alive && setState('locked'))
+    void check()
+    const onUnauthorized = () => setState('locked')
+    window.addEventListener('orca-office:unauthorized', onUnauthorized)
+    return () => {
+      alive = false
+      window.removeEventListener('orca-office:unauthorized', onUnauthorized)
+    }
+  }, [])
+  const logout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
+    setState('locked')
+  }
+  if (state === 'checking') return <main className="login-screen" aria-busy="true" />
+  if (state === 'locked') return <LoginScreen onAuthenticated={() => setState('open')} />
+  return <Office onLogout={logout} />
+}
+
+createRoot(document.getElementById('root')!).render(<AuthGate />)

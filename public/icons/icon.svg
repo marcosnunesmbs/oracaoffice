@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="128" fill="#18181b"/>
+  <g fill="#fafafa"><rect x="89.59999999999997" y="153.6" width="76.80000000000001" height="204.8" rx="25.6"
+        transform="translate(127.99999999999997 256) skewY(-22) translate(-127.99999999999997 -256)"/><rect x="217.59999999999997" y="102.39999999999998" width="76.80000000000001" height="307.20000000000005" rx="25.6"
+        transform="translate(255.99999999999997 256) skewY(-22) translate(-255.99999999999997 -256)"/><rect x="345.59999999999997" y="153.6" width="76.80000000000001" height="204.8" rx="25.6"
+        transform="translate(384 256) skewY(-22) translate(-384 -256)"/></g>
+</svg>

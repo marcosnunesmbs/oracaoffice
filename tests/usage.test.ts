@@ -194,10 +194,10 @@ const provider = (windows: [kind: '5h' | 'week' | 'month', used: number, reset?:
 })
 
 test('chips de uso: rótulos de 5 h · semana, mensal e esgotado', () => {
-  assert.equal(chipLabel(provider([['5h', 20], ['week', 51]])), 'claude 20% · 51%')
-  assert.equal(chipLabel(provider([['month', 0], ['month', 4.9]], { provider: 'copilot' })), 'copilot mês 4,9%')
-  assert.equal(chipLabel(provider([['5h', 100, '16:47'], ['week', 16]], { provider: 'codex' })), 'codex esgotado · volta 16:47')
-  assert.equal(chipLabel(provider([['5h', 100], ['week', 16]], { provider: 'codex' })), 'codex esgotado')
+  assert.equal(chipLabel(provider([['5h', 20], ['week', 51]])), '20% · 51%')
+  assert.equal(chipLabel(provider([['month', 0], ['month', 4.9]], { provider: 'copilot' })), 'mês 4,9%')
+  assert.equal(chipLabel(provider([['5h', 100, '16:47'], ['week', 16]], { provider: 'codex' })), 'esgotado · volta 16:47')
+  assert.equal(chipLabel(provider([['5h', 100], ['week', 16]], { provider: 'codex' })), 'esgotado')
 })
 
 test('chips de uso: severidade pela janela mais consumida', () => {
