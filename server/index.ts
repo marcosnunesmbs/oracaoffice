@@ -2,6 +2,7 @@ import express from 'express'
 import path from 'node:path'
 import { Feed } from './feed.ts'
 import { call, deliverMessage } from './orca.ts'
+import { currentTheme } from './theme.ts'
 
 const app = express()
 const port = Number(process.env.PORT || 4317)
@@ -43,6 +44,7 @@ app.get('/api/events', (req, res) => {
   })
 })
 app.get('/api/snapshot', (req, res) => res.json(feed.base()))
+app.get('/api/theme', async (_req, res) => res.json(await currentTheme()))
 app.get('/api/history/:id', async (req, res) => {
   const p = feed.data.people.find((p) => p.id === req.params.id)
   if (!p) {
@@ -116,10 +118,8 @@ app.post('/api/message/:id', async (req, res) => {
   res.json(await receipt.job)
 })
 app.use('/api', (_req, res) => res.sendStatus(404))
-app.use(
-  '/kit',
-  express.static(path.resolve('assets/kit-office'), { index: false }),
-)
+for (const kit of ['kit-office', 'kit-modern-restaurant-cafe'])
+  app.use('/kit', express.static(path.resolve('assets', kit), { index: false }))
 if (dev) {
   const { createServer } = await import('vite')
   const vite = await createServer({

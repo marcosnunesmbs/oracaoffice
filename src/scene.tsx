@@ -1,78 +1,57 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, use, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, Html, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { Packet } from '../server/feed'
 import type { Person } from '../server/orca'
+import type { Look } from './theme'
+import { allocate, labels, saved, save, type Selection, type Seats } from './data'
 import {
-  allocate,
-  labels,
-  saved,
-  save,
-  type Selection,
-  type Seats,
-} from './data'
+  buildWorld,
+  deskRow,
+  hash,
+  POD,
+  seatFace,
+  seatPos,
+  seatToward,
+  type Island,
+  type Item,
+  type Point,
+  type Room,
+  type World,
+} from './world'
+import { Life, type Desk, type Goal, type Member } from './life'
+import { build, firstName, loadPeople, persona } from './characters'
+import { angleDamp, animate, BONES, pulse, type Bones, type Body } from './motion'
+import { drive } from './drive'
 
-type Point = [number, number, number]
 type Select = (s: Selection) => void
 type Notices = Record<string, { text: string; time: number }>
-type Room = {
-  id: string
-  name: string
-  x: number
-  z: number
-  depth: number
-  side: number
-}
-export function layout(snap: Packet, seats: Seats): Room[] {
-  let z = 0
-  const result: Room[] = []
-  for (let i = 0; i < snap.projects.length; i += 2) {
-    const pair = snap.projects.slice(i, i + 2)
-    const depth = Math.max(
-      6,
-      ...pair.map(
-        (p) =>
-          4 +
-          3.2 *
-            Math.ceil(
-              (Math.max(0, ...Object.values(seats[p.id] || {})) + 1) / 4,
-            ),
-      ),
-      ...pair.map(
-        (p) => 2 + snap.screens.filter((t) => t.project === p.id).length * 1.0,
-      ),
-    )
-    pair.forEach((p, j) =>
-      result.push({
-        ...p,
-        x: j ? 5.6 : -5.6,
-        z: z + depth / 2,
-        side: j ? 1 : -1,
-        depth,
-      }),
-    )
-    z += depth + 0.8
-  }
-  return result
-}
-function seatPos(r: Room, slot: number): Point {
-  return [
-    r.x + (slot % 2 ? 1 : -1) * 0.82,
-    0,
-    r.z -
-      r.depth / 2 +
-      2.15 +
-      Math.floor(slot / 4) * 3.2 +
-      (Math.floor(slot / 2) % 2 ? 1 : -1) * 1.05,
-  ]
-}
-function Box({ at, size, color }: { at: Point; size: Point; color: string }) {
+const ATTENTION = '#ff8a1c'
+const now = () => performance.now() / 1000
+// Last known position of every avatar, so the camera can frame people who roam.
+const where = new Map<string, THREE.Vector3>()
+
+function Box({
+  at,
+  size,
+  color,
+  opacity,
+}: {
+  at: Point
+  size: Point
+  color: string
+  opacity?: number
+}) {
   return (
     <mesh position={at} receiveShadow>
       <boxGeometry args={size} />
-      <meshStandardMaterial color={color} />
+      <meshStandardMaterial
+        color={color}
+        transparent={opacity !== undefined}
+        opacity={opacity ?? 1}
+      />
     </mesh>
   )
 }
@@ -86,8 +65,30 @@ function Model({
   rotation?: number
 }) {
   const { scene } = useGLTF('/kit/' + name + '.glb')
-  const model = useMemo(() => scene.clone(true), [scene])
+  // SkeletonUtils keeps skinned parts (e.g. a parasol valance) bound to their own copy
+  const model = useMemo(() => cloneRig(scene), [scene])
   return <primitive object={model} position={at} rotation-y={rotation} />
+}
+// Pulsing floor highlight under a station whose session waits for the user.
+function AttentionPad({ at }: { at: Point }) {
+  const material = useRef<THREE.MeshBasicMaterial>(null)
+  useFrame(({ clock }) => {
+    if (material.current)
+      material.current.opacity =
+        0.45 + ((Math.sin(clock.elapsedTime * 3) + 1) / 2) * 0.45
+  })
+  return (
+    <mesh position={at} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[1.6, 2.6]} />
+      <meshBasicMaterial
+        ref={material}
+        color={ATTENTION}
+        toneMapped={false}
+        transparent
+        depthWrite={false}
+      />
+    </mesh>
+  )
 }
 function Tag({
   at,
@@ -95,148 +96,174 @@ function Tag({
   small = false,
   action,
   name,
+  tone,
+  fixed = false,
 }: {
   at: Point
   children: React.ReactNode
   small?: boolean
+  /** Constant pixel size: room signs must not grow over the desks in close-ups. */
+  fixed?: boolean
   action?: () => void
   name?: string
+  tone?: 'attention'
 }) {
+  const className = ['map-tag', small && 'small', tone].filter(Boolean).join(' ')
   return (
     <Html
       position={at}
       center
-      distanceFactor={small ? 9 : 14}
+      distanceFactor={fixed ? undefined : small ? 9 : 14}
       style={{ pointerEvents: action ? 'auto' : 'none' }}
       zIndexRange={[8, 1]}
     >
       {action ? (
-        <button
-          className={small ? 'map-tag small' : 'map-tag'}
-          aria-label={name}
-          onClick={action}
-        >
+        <button className={className} aria-label={name} onClick={action}>
           {children}
         </button>
       ) : (
-        <div className={small ? 'map-tag small' : 'map-tag'}>{children}</div>
+        <div className={className}>{children}</div>
       )}
     </Html>
   )
 }
+
+// ---------- people ----------
+
+function useBones(model: THREE.Object3D) {
+  return useMemo(
+    () => Object.fromEntries(BONES.map((n) => [n, model.getObjectByName(n)!])),
+    [model],
+  ) as Bones
+}
+// Small things people hold: a cup, a game controller, a paddle.
+function useProps(model: THREE.Object3D) {
+  const { scene: cupScene } = useGLTF('/kit/takeaway-cup.glb')
+  return useMemo(() => {
+    const hand = model.getObjectByName('attach-righthand') || model
+    const cup = cupScene.clone(true)
+    cup.rotation.x = Math.PI / 2
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.03, 0.08),
+      new THREE.MeshStandardMaterial({ color: '#202024' }),
+    )
+    const paddle = new THREE.Group()
+    const blade = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.075, 0.015, 18),
+      new THREE.MeshStandardMaterial({ color: '#c0262d' }),
+    )
+    blade.rotation.z = Math.PI / 2
+    blade.position.y = -0.1
+    paddle.add(blade)
+    const props = { cup, pad, paddle }
+    for (const p of Object.values(props)) {
+      p.visible = false
+      hand.add(p)
+    }
+    return props
+  }, [model, cupScene])
+}
+
 function Avatar({
   person,
   room,
-  slot,
+  desk,
+  life,
   select,
+  note,
 }: {
   person: Person
   room: Room
-  slot: number
+  desk: Desk
+  life: Life
   select: Select
+  note?: { text: string; time: number }
 }) {
-  const { scene } = useGLTF('/kit/seated-worker.glb')
-  const model = useMemo(() => cloneRig(scene), [scene])
-  const bones = useMemo(
-    () =>
-      Object.fromEntries(
-        [
-          'Hips',
-          'Head',
-          ...['Left', 'Right'].flatMap((s) =>
-            ['Arm', 'ForeArm', 'UpLeg', 'Leg'].map((b) => s + b),
-          ),
-        ].map((n) => [n, model.getObjectByName(n)!]),
-      ),
-    [model],
-  )
+  const makers = use(loadPeople())
+  const seed = hash(person.id)
+  const model = useMemo(() => build(makers, persona(person.id)), [makers, person.id])
+  const bones = useBones(model)
+  const props = useProps(model)
   const ref = useRef<THREE.Group>(null!)
-  const home = seatPos(room, slot),
-    face = Math.floor(slot / 2) % 2 ? Math.PI : 0
-  const phase = useRef(0),
-    pose = useRef(1),
-    pause = useRef(2 + (slot % 3)),
-    stationed = useRef(false)
-  const returning = useRef(false)
-  const restTime = useRef(0)
-  useEffect(() => {
-    if (person.state === 'idle' || person.state === 'done')
-      pause.current = 2 + (slot % 3)
-  }, [person.state, slot])
-  const seed = person.id
-    .split('')
-    .reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0)
-  const aisle = home[2] + (face ? 1 : -1) * 0.45
-  const points: Point[] = [
-    home,
-    [home[0], 0, aisle],
-    [room.x - room.side * 2.55, 0, aisle],
-    [room.x - room.side * 2.55, 0, room.z],
-    [room.side * 0.65, 0, room.z],
-    [room.side * 0.65, 0, -1.8 - (seed % 4) * 0.45],
-    [((seed % 7) - 3) * 0.72, 0, -2.4 - (seed % 4) * 0.55],
-  ]
-  useFrame((s, dt) => {
-    const g = ref.current
-    if (!stationed.current) {
-      g.position.set(...home)
-      stationed.current = true
+  const nav = useRef({
+    key: '',
+    path: [] as [number, number][],
+    body: { sit: 1, low: 0, walk: 0 },
+    placed: false,
+    arrivedAt: 0,
+  })
+  useEffect(() => () => void where.delete(person.id), [person.id])
+  useFrame((s, delta) => {
+    const g = ref.current,
+      st = nav.current,
+      dt = Math.min(delta, 0.1),
+      t = now()
+    if (!st.placed) {
+      g.position.set(desk.x, 0, desk.z)
+      g.rotation.y = desk.face
+      st.placed = true
     }
-    if (person.state === 'unknown') return
-    const roaming = ['done', 'idle', 'sleeping'].includes(person.state)
-    const here = g.position
-    let i = phase.current
-    if (!roaming && !returning.current && i > 0) {
-      returning.current = true
-      i--
+    where.set(person.id, g.position)
+    const goal = life.goal(person.id)
+    if (!goal) return
+    if (goal.key !== st.key) {
+      st.key = goal.key
+      const target: [number, number] = [goal.x, goal.z]
+      const via = goal.approach ?? target
+      st.path = life.nav.path([g.position.x, g.position.z], via)
+      if (goal.approach) st.path.push(target)
+      st.arrivedAt = 0
     }
-    pause.current -= dt
-    if (pause.current <= 0 && i === 0 && roaming && !returning.current) i = 1
-    const target = points[i],
-      dx = target[0] - here.x,
-      dz = target[2] - here.z,
-      dist = Math.hypot(dx, dz)
-    const moving = dist > 0.04
-    if (moving) {
-      const step = Math.min(dist, Math.min(0.08, dt) * 1.35)
-      here.x += (dx / dist) * step
-      here.z += (dz / dist) * step
-      g.rotation.y = Math.atan2(dx, dz)
-    } else if (returning.current && i > 0) {
-      i--
-    } else if (returning.current) {
-      returning.current = false
-      pause.current = 5 + seed % 8
-    } else if (roaming && i > 0 && i < points.length - 1) {
-      i++
-    } else if (roaming && i === points.length - 1) {
-      restTime.current += dt
-      if (restTime.current > (person.state === 'sleeping' ? 60 : 15) + seed % 16) {
-        restTime.current = 0
-        returning.current = true
-        i--
+    const pos = g.position
+    let moving = false
+    if (st.path.length) {
+      const [tx, tz] = st.path[0]
+      const dx = tx - pos.x,
+        dz = tz - pos.z,
+        dist = Math.hypot(dx, dz)
+      // stand up before walking off
+      if (st.body.sit > 0.15 || st.body.low > 0.15) {
+        moving = false
+      } else if (dist < 0.05) {
+        st.path.shift()
+      } else {
+        moving = true
+        const step = Math.min(dist, dt * 1.25)
+        pos.x += (dx / dist) * step
+        pos.z += (dz / dist) * step
+        const heading = Math.atan2(dx, dz)
+        g.rotation.y = angleDamp(g.rotation.y, heading, 12, dt)
+      }
+      if (!st.path.length) st.arrivedAt = t
+    } else {
+      g.rotation.y = angleDamp(g.rotation.y, goal.face, 8, dt)
+    }
+    const arrived = !st.path.length
+    const b = st.body
+    b.walk = THREE.MathUtils.damp(b.walk, moving ? 1 : 0, 10, dt)
+    b.sit = THREE.MathUtils.damp(b.sit, arrived && goal.pose !== 'stand' ? 1 : 0, 6, dt)
+    b.low = THREE.MathUtils.damp(b.low, arrived && goal.pose === 'low' ? 1 : 0, 6, dt)
+    let social = null
+    if (arrived) {
+      const mates = goal.spot ? life.mates(goal.spot, person.id) : []
+      const partner = goal.partner ? life.goal(goal.partner) : undefined
+      const together = (partner?.partner === person.id && partner.key === goal.key) || mates.length > 0
+      if (together) {
+        const pairSeed = goal.partner ? hash(goal.key) : hash(goal.spot?.group || '')
+        const turnLen = 3 + (pairSeed % 3)
+        const lead = goal.lead ?? (hash(person.id) % 2 === 0)
+        const talking = Math.floor((t + (pairSeed % 7)) / turnLen) % 2 === (lead ? 0 : 1)
+        social = {
+          talking,
+          laughing: pulse(t, 15 + (pairSeed % 6), 1.8, pairSeed % 11),
+          waving: goal.act === 'chat' && t - st.arrivedAt < 2.2,
+        }
       }
     }
-    phase.current = i
-    const seated = i === 0 && !moving
-    if (seated) g.rotation.y = face
-    pose.current = THREE.MathUtils.damp(pose.current, seated ? 1 : 0, 9, dt)
-    const sit = pose.current,
-      beat = s.clock.elapsedTime * 8 + (seed % 12)
-    bones.Hips.position.y = 0.95 - 0.43 * sit
-    for (const [side, sign] of [
-      ['Left', 1],
-      ['Right', -1],
-    ] as const) {
-      const swing = moving ? Math.sin(beat) * sign * 0.52 : 0
-      bones[side + 'UpLeg'].rotation.x = -1.48 * sit + swing * (1 - sit)
-      bones[side + 'Leg'].rotation.x = 1.48 * sit + Math.max(0, -swing)
-      bones[side + 'Arm'].rotation.z = -sign * 1.28
-      bones[side + 'Arm'].rotation.x = -0.52 * sit - swing * 0.65
-      bones[side + 'ForeArm'].rotation.x = -0.72 * sit
-    }
-    bones.Head.rotation.y =
-      Math.sin(s.clock.elapsedTime * 0.7 + (seed % 10)) * 0.09
+    animate(bones, b, moving ? 'walk' : arrived ? goal.act : 'watch', t, dt, seed, social)
+    props.cup.visible = arrived && (goal.act === 'coffee' || goal.act === 'order')
+    props.pad.visible = arrived && goal.act === 'game'
+    props.paddle.visible = arrived && goal.act === 'pingpong'
   })
   const open = () => select({ type: 'agent', id: person.id })
   return (
@@ -248,17 +275,146 @@ function Avatar({
       }}
     >
       <primitive object={model} />
+      <Tag at={[0, 1.95, 0]} small action={open} name={'Abrir agente ' + person.title}>
+        {firstName(person.id)} · {person.provider}
+      </Tag>
+      {note && Date.now() - note.time < 12000 && (
+        <Tag at={[0, 2.45, 0]}>{note.text}</Tag>
+      )}
+    </group>
+  )
+}
+// Café staff: not an agent, just lives behind the counter.
+function Npc({ item }: { item: Extract<Item, { kind: 'npc' }> }) {
+  const makers = use(loadPeople())
+  const model = useMemo(
+    () => build(makers, persona(item.seed, item.look)),
+    [makers, item.seed, item.look],
+  )
+  const bones = useBones(model)
+  const body = useRef<Body>({ sit: 0, low: 0, walk: 0 })
+  useFrame((_, dt) => {
+    const t = now()
+    animate(bones, body.current, pulse(t, 8, 3) ? 'order' : 'watch', t, Math.min(dt, 0.1), 7, null)
+  })
+  return <primitive object={model} position={[item.x, 0, item.z]} rotation-y={item.rot} />
+}
+
+// ---------- places ----------
+
+function Bean({ x, z, color }: { x: number; z: number; color: string }) {
+  return (
+    <mesh position={[x, 0.24, z]} scale={[1, 0.6, 1]} castShadow receiveShadow>
+      <sphereGeometry args={[0.42, 24, 16]} />
+      <meshStandardMaterial color={color} roughness={0.95} />
+    </mesh>
+  )
+}
+function PingPong({ x, z, group, life }: { x: number; z: number; group: string; life: Life }) {
+  const ball = useRef<THREE.Mesh>(null!)
+  useFrame(() => {
+    const playing = life.occupied(group) >= 2
+    ball.current.visible = playing
+    if (!playing) return
+    const p = (now() * 0.54) % 1,
+      dirn = Math.floor(now() * 0.54) % 2 ? -1 : 1
+    const u = dirn > 0 ? p : 1 - p
+    ball.current.position.set(-1.15 + u * 2.3, 0.82 + Math.abs(Math.sin(p * Math.PI * 2)) * 0.28, Math.sin(now() * 1.3) * 0.25)
+  })
+  return (
+    <group position={[x, 0, z]}>
+      <Box at={[0, 0.74, 0]} size={[2.2, 0.05, 1.2]} color="#1f5fa8" />
+      <Box at={[0, 0.767, 0]} size={[2.2, 0.004, 0.025]} color="#f5f5f5" />
+      <Box at={[0, 0.84, 0]} size={[0.02, 0.15, 1.3]} color="#e9e9e9" opacity={0.85} />
+      {[
+        [-0.95, -0.5],
+        [0.95, -0.5],
+        [-0.95, 0.5],
+        [0.95, 0.5],
+      ].map(([lx, lz]) => (
+        <Box key={lx + ':' + lz} at={[lx, 0.36, lz]} size={[0.06, 0.72, 0.06]} color="#2b2b2b" />
+      ))}
+      <mesh ref={ball}>
+        <sphereGeometry args={[0.035, 12, 8]} />
+        <meshStandardMaterial color="#ffffff" />
+      </mesh>
+    </group>
+  )
+}
+function ItemView({ item, life }: { item: Item; life: Life }) {
+  switch (item.kind) {
+    case 'model':
+      return <Model name={item.name} at={[item.x, item.y ?? 0, item.z]} rotation={item.rot} />
+    case 'box':
+      return (
+        <Box
+          at={[item.x, item.y, item.z]}
+          size={item.size}
+          color={item.color}
+          opacity={item.opacity}
+        />
+      )
+    case 'bean':
+      return <Bean x={item.x} z={item.z} color={item.color} />
+    case 'pingpong':
+      return <PingPong x={item.x} z={item.z} group={item.group} life={life} />
+    case 'npc':
+      return <Npc item={item} />
+  }
+}
+function IslandView({ island, life, select }: { island: Island; life: Life; select: Select }) {
+  const icon = { lounge: '🛋️', games: '🎮', cafe: '☕', garden: '🌿' }[island.kind]
+  return (
+    <group>
+      {island.items.map((it, i) => (
+        <ItemView key={i} item={it} life={life} />
+      ))}
       <Tag
-        at={[0, 1.95, 0]}
-        small
-        action={open}
-        name={'Abrir agente ' + person.title}
+        at={[island.x, 2.9, -2.6]}
+        action={() => select({ type: 'island', id: String(island.index) })}
+        name={'Ver ' + island.label}
       >
-        {person.provider} · {room.name}
+        {icon} {island.label}
       </Tag>
     </group>
   )
 }
+
+function Building({ world }: { world: World }) {
+  const [x0, z0, x1, z1] = world.bounds
+  const w = x1 - x0,
+    d = z1 - z0,
+    cx = (x0 + x1) / 2,
+    cz = (z0 + z1) / 2
+  const wall = '#eeebe4'
+  const windows = []
+  for (let x = x0 + 3; x < x1 - 2; x += 3.2) windows.push(x)
+  return (
+    <group>
+      <Box at={[cx, -0.1, cz]} size={[w + 0.6, 0.2, d + 0.6]} color="#c99d6e" />
+      {Array.from({ length: Math.floor(d / 0.9) }, (_, i) => (
+        <Box
+          key={i}
+          at={[cx, 0.001, z0 + 0.45 + i * 0.9]}
+          size={[w, 0.001, 0.02]}
+          color="#b8885b"
+        />
+      ))}
+      <Box at={[cx, 1.3, z0 - 0.15]} size={[w + 0.6, 2.6, 0.3]} color={wall} />
+      {windows.map((x) => (
+        <Box key={x} at={[x, 1.55, z0 + 0.005]} size={[2.2, 1.2, 0.02]} color="#a9cde0" opacity={0.85} />
+      ))}
+      <Model name="wall-clock" at={[cx, 0, z0 + 0.05]} />
+      <Box at={[x0 - 0.15, 1.3, cz]} size={[0.3, 2.6, d + 0.6]} color={wall} />
+      <Box at={[x1 + 0.15, 1.3, cz]} size={[0.3, 2.6, d + 0.6]} color={wall} />
+      <Box at={[cx, 0.2, z1 + 0.15]} size={[w + 0.6, 0.4, 0.3]} color={wall} />
+      {world.decor.map((it, i) => (
+        <ItemView key={i} item={it} life={null!} />
+      ))}
+    </group>
+  )
+}
+
 function RoomView({
   room: r,
   snap,
@@ -276,9 +432,15 @@ function RoomView({
   const screens = snap.screens.filter(
     (t) => t.project === r.id && !people.some((p) => p.screen === t.id),
   )
-  const max = Math.max(1, ...Object.values(seats[r.id] || {}))
+  const max = Math.max(0, ...Object.values(seats[r.id] || {}))
+  const rows = Math.ceil((max + 1) / 4)
   const active = people.filter((p) => p.state === 'working').length,
     attention = people.filter((p) => p.state === 'attention').length
+  const inward = r.dir < 0 ? 0 : Math.PI
+  const openEnd = r.front + r.dir * 1.2
+  const sideLen = Math.abs(r.back - openEnd),
+    sideZ = (r.back + openEnd) / 2
+  const carpetFrom = r.front + r.dir * 0.9
   return (
     <group>
       <group
@@ -288,49 +450,23 @@ function RoomView({
         }}
       >
         <Box
-          at={[r.x, -0.19, r.z]}
-          size={[8.6, 0.36, r.depth]}
-          color="#b9c2b0"
+          at={[r.x, 0.012, (carpetFrom + r.back) / 2]}
+          size={[POD - 0.5, 0.02, Math.abs(r.back - carpetFrom) - 0.3]}
+          color={`hsl(${r.hue} 32% 64%)`}
         />
-        <Box
-          at={[r.x + r.side * 4.22, 0.5, r.z]}
-          size={[0.15, 1, r.depth]}
-          color="#e3dfce"
-        />
-        <Box
-          at={[r.x, 0.5, r.z - r.depth / 2]}
-          size={[8.6, 1, 0.16]}
-          color="#dad8c8"
-        />
-        <Box
-          at={[r.x - r.side * 4.22, 0.32, r.z - r.depth * 0.32]}
-          size={[0.14, 0.64, r.depth * 0.34]}
-          color="#829b8c"
-        />
-        <Model
-          name="planter-divider"
-          at={[r.x + r.side * 2.8, 0, r.z - r.depth / 2 + 0.65]}
-        />
-        <Model
-          name="glazed-partition-run"
-          at={[r.x - r.side * 4.2, 0, r.z - r.depth * 0.31]}
-          rotation={Math.PI / 2}
-        />
-        <Model
-          name="tambour-cupboard"
-          at={[r.x + r.side * 3.65, 0, r.z + r.depth / 2 - 0.9]}
-          rotation={(-r.side * Math.PI) / 2}
-        />
-        <Model
-          name="whiteboard"
-          at={[r.x - r.side * 1.7, 0, r.z - r.depth / 2 + 0.12]}
-        />
-        <Box
-          at={[r.x, -0.012, r.z - r.depth / 2 + 2.15]}
-          size={[4.5, 0.04, 3.8]}
-          color={r.side > 0 ? '#8caa91' : '#91a7a5'}
-        />
-        <Tag at={[r.x, 1.25, r.z - r.depth / 2]}>
+        <Box at={[r.x, 0.55, r.back]} size={[POD, 1.1, 0.12]} color="#f2efe9" />
+        {[-1, 1].map((s) => (
+          <Box
+            key={s}
+            at={[r.x + (s * POD) / 2, 0.55, sideZ]}
+            size={[0.12, 1.1, sideLen]}
+            color="#f2efe9"
+          />
+        ))}
+        <Model name="potted-olive-tree" at={[r.x - 2.15, 0, r.back - r.dir * 0.6]} />
+        <Model name="tambour-cupboard" at={[r.x + 2.15, 0, r.back - r.dir * 0.3]} rotation={inward} />
+        <Model name="whiteboard" at={[r.x - 0.1, 0, r.back - r.dir * 0.08]} rotation={inward} />
+        <Tag at={[r.x, 2.35, r.back]} fixed>
           {r.name}{' '}
           <b>
             {active} em atividade
@@ -338,30 +474,23 @@ function RoomView({
           </b>
         </Tag>
       </group>
-      {Array.from({ length: Math.ceil((max + 1) / 4) }, (_, row) =>
+      {Array.from({ length: rows }, (_, row) =>
         [0, 1].map((col) => {
-          const center = r.z - r.depth / 2 + 2.15 + row * 3.2
+          const center = deskRow(r, row)
           return (
             <group
               key={row + '-' + col}
               onClick={(e) => {
                 e.stopPropagation()
                 const slots = [row * 4 + col, row * 4 + col + 2]
-                const preferred = slots[Number(e.point.z > center)]
+                const preferred = slots[Number((e.point.z - center) * r.dir > 0)]
                 const occupant =
                   people.find((p) => seats[r.id][p.id] === preferred) ||
                   people.find((p) => slots.includes(seats[r.id][p.id]))
-                select(
-                  occupant
-                    ? { type: 'agent', id: occupant.id }
-                    : { type: 'project', id: r.id },
-                )
+                select(occupant ? { type: 'agent', id: occupant.id } : { type: 'project', id: r.id })
               }}
             >
-              <Model
-                name="bench-desk"
-                at={[r.x + (col ? 1 : -1) * 0.82, 0, center]}
-              />
+              <Model name="bench-desk" at={[r.x + (col ? 1 : -1) * 0.82, 0, center]} />
             </group>
           )
         }),
@@ -369,76 +498,70 @@ function RoomView({
       {people.map((p) => {
         const slot = seats[r.id][p.id],
           home = seatPos(r, slot),
-          direction = Math.floor(slot / 2) % 2 ? -1 : 1
-        const tap = () => select({ type: 'agent', id: p.id })
-        const note = notices[p.id]
+          toward = seatToward(r, slot)
+        const note = notices[p.id],
+          seedN = hash(p.id)
         return (
-          <group key={p.id}>
-            <group
-              onClick={(e) => {
-                e.stopPropagation()
-                tap()
-              }}
+          <group
+            key={p.id}
+            onClick={(e) => {
+              e.stopPropagation()
+              select({ type: 'agent', id: p.id })
+            }}
+          >
+            <Model name="monitor-arm" at={[home[0] + 0.38, 0, home[2] + toward * 1.05]} rotation={toward === 1 ? Math.PI : 0} />
+            <Model name="task-chair" at={home} rotation={toward === 1 ? 0 : Math.PI} />
+            <Model name="laptop" at={[home[0], 0.72, home[2] + toward * 0.7]} rotation={toward === 1 ? Math.PI : 0} />
+            {seedN % 3 === 0 && <Model name="office-mug" at={[home[0] - 0.42, 0.72, home[2] + toward * 0.62]} />}
+            {seedN % 4 === 1 && <Model name="paper-stack" at={[home[0] - 0.45, 0.72, home[2] + toward * 0.75]} />}
+            <mesh position={[home[0], 0.74, home[2] + toward * 0.65]}>
+              <boxGeometry args={[1.45, 0.07, 0.68]} />
+              <meshStandardMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+            {p.state === 'attention' && <AttentionPad at={[home[0], 0.025, home[2] + toward * 0.15]} />}
+            <Tag
+              at={[home[0], 1.25, home[2] + toward * 0.55]}
+              small
+              tone={p.state === 'attention' ? 'attention' : undefined}
             >
-              <Model
-                name="monitor-arm"
-                at={[home[0] + 0.38, 0, home[2] + direction * 1.05]}
-                rotation={direction === 1 ? Math.PI : 0}
-              />
-              <Model
-                name="task-chair"
-                at={home}
-                rotation={direction === 1 ? 0 : Math.PI}
-              />
-              <Model
-                name="laptop"
-                at={[home[0], 0.72, home[2] + direction * 0.7]}
-                rotation={direction === 1 ? Math.PI : 0}
-              />
-              <mesh position={[home[0], 0.74, home[2] + direction * 0.65]}>
-                <boxGeometry args={[1.45, 0.07, 0.68]} />
-                <meshStandardMaterial
-                  transparent
-                  opacity={0}
-                  depthWrite={false}
-                />
-              </mesh>
-              <Tag at={[home[0], 1.25, home[2] + direction * 0.55]} small>
-                {labels[p.state]}
-                {note ? ' ●' : ''}
-              </Tag>
-              {note && Date.now() - note.time < 12000 && (
-                <Tag at={[home[0], 2.5, home[2]]}>{note.text}</Tag>
-              )}
-            </group>
-            <Avatar person={p} room={r} slot={slot} select={select} />
+              {labels[p.state]}
+              {note ? ' ●' : ''}
+            </Tag>
           </group>
         )
       })}
-      {screens.map((t, i) => (
-        <group
-          key={t.id}
-          position={[r.x + r.side * 3.1, 0, r.z - r.depth / 2 + 1 + i]}
-          onClick={(e) => {
-            e.stopPropagation()
-            select({ type: 'screen', id: t.id })
-          }}
-        >
-          <Box at={[0, 0.36, 0]} size={[0.95, 0.72, 0.8]} color="#807664" />
-          <Model name="laptop" at={[0, 0.72, 0]} />
-        </group>
-      ))}
+      {screens.map((t, i) => {
+        const desk = Math.floor(i / 2),
+          row = Math.floor(desk / 2),
+          x = r.x + (desk % 2 ? 0.8 : -1) + (i % 2 ? 0.4 : -0.4),
+          z = r.back - r.dir * (0.55 + row * 0.9)
+        return (
+          <group
+            key={t.id}
+            onClick={(e) => {
+              e.stopPropagation()
+              select({ type: 'screen', id: t.id })
+            }}
+          >
+            {i % 2 === 0 && <Model name="sit-stand-desk" at={[x + 0.4, 0, z]} rotation={inward} />}
+            <Model name="laptop" at={[x, 0.72, z]} rotation={inward + Math.PI} />
+          </group>
+        )
+      })}
     </group>
   )
 }
+
+// ---------- camera ----------
+
 function Camera({
-  rooms,
+  world,
   selection,
   snap,
   seats,
   view,
 }: {
-  rooms: Room[]
+  world: World
   selection: Selection
   snap: Packet
   seats: Seats
@@ -446,91 +569,141 @@ function Camera({
 }) {
   const controls = useRef<any>(null)
   const { camera, size } = useThree()
-  const initialCam = useRef(
-      saved<{ eye: Point; at: Point } | null>('camera', null),
-    ),
+  const initial = useRef(saved<{ eye: Point; at: Point } | null>('camera2', null)),
     started = useRef(false)
-  const wanted = useRef<{ eye: THREE.Vector3; target: THREE.Vector3 } | null>(
-    null,
-  )
-  const person = snap.people.find(
-    (p) => selection?.type === 'agent' && p.id === selection.id,
-  )
+  const wanted = useRef<{ eye: THREE.Vector3; target: THREE.Vector3 } | null>(null)
+  const person = snap.people.find((p) => selection?.type === 'agent' && p.id === selection.id)
   const project =
     person?.project ||
     (selection?.type === 'screen'
       ? snap.screens.find((t) => t.id === selection.id)?.project
       : selection?.id)
-  const room = rooms.find((r) => r.id === project),
-    last = rooms.at(-1)
+  const room = world.rooms.find((r) => r.id === project)
+  const island = selection?.type === 'island' ? world.islands[Number(selection.id)] : undefined
+  const [x0, z0, x1, z1] = world.bounds
+  const frame = () => {
+    const aspect = Math.max(0.4, size.width / size.height)
+    const tanV = Math.tan(THREE.MathUtils.degToRad(20))
+    let target = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2 + 0.6)
+    let dist = Math.max(((x1 - x0) / 2 + 1) / (tanV * aspect), ((z1 - z0) / 2 + 1) * 0.85 / tanV)
+    let from = new THREE.Vector3(0.08, 0.82, 0.57).normalize()
+    if (island) {
+      target = new THREE.Vector3(island.x, 0, 0)
+      dist = 11
+    } else if (room) {
+      target = new THREE.Vector3(room.x, 0, room.z)
+      dist = 10.5
+      from = new THREE.Vector3(0.25, 0.8, -room.dir * 0.62).normalize()
+    }
+    if (room && person) {
+      const live = where.get(person.id)
+      const slot = seats[room.id]?.[person.id] ?? 0
+      const seat = seatPos(room, slot)
+      target = live ? live.clone().setY(0) : new THREE.Vector3(seat[0], 0, seat[2])
+      dist = 6.2
+      if (live && Math.abs(live.z) < world.band) from = new THREE.Vector3(0.25, 0.8, 0.62).normalize()
+    }
+    wanted.current = { target, eye: target.clone().add(from.multiplyScalar(dist)) }
+  }
+  const frameNow = useRef(frame)
+  frameNow.current = frame
   useEffect(() => {
-    if (!rooms.length) return
-    if (!started.current && initialCam.current && !selection) {
-      camera.position.set(...initialCam.current.eye)
-      controls.current.target.set(...initialCam.current.at)
+    drive.reframe = () => frameNow.current()
+    return () => {
+      drive.reframe = null
+    }
+  }, [])
+  useEffect(() => {
+    if (!world.rooms.length) return
+    if (!started.current && initial.current && !selection) {
+      camera.position.set(...initial.current.eye)
+      controls.current.target.set(...initial.current.at)
       started.current = true
       return
     }
     started.current = true
-    const center = last!.z / 2
-    const target = new THREE.Vector3(0, 0, center)
-    let scale = Math.max(
-      13,
-      (center + 6) * 1.1,
-      12 / Math.max(0.4, size.width / size.height),
-    )
-    if (room) {
-      target.set(room.x, 0, room.z)
-      scale = 7.2
-    }
-    if (room && person) {
-      target.set(...seatPos(room, seats[room.id][person.id]))
-      scale = 4.5
-    }
-    const offset = room
-      ? new THREE.Vector3(scale * 0.75, scale * 1.4, scale * 1.55)
-      : new THREE.Vector3(
-          scale * 1.55,
-          scale * 1.4,
-          scale * 0.65,
-        ).multiplyScalar(Math.max(0.76, 1.25 / (size.width / size.height)))
-    wanted.current = { target, eye: target.clone().add(offset) }
-  }, [selection?.type, selection?.id, view, last?.z, size.width, size.height])
+    frame()
+  }, [selection?.type, selection?.id, view, x0, x1, z0, z1, size.width, size.height])
+  const remember = () =>
+    save('camera2', { eye: camera.position.toArray(), at: controls.current.target.toArray() })
+  const driving = useRef(false)
   useFrame((_, dt) => {
-    if (!wanted.current || !controls.current) return
+    const c = controls.current
+    if (!c) return
+    const a = drive.axes()
+    if (a.x || a.z || a.turn || a.zoom) {
+      // pad / keyboard: move along the floor relative to where the camera looks
+      wanted.current = null
+      driving.current = true
+      const offset = camera.position.clone().sub(c.target)
+      const dist = offset.length()
+      const flat = Math.hypot(offset.x, offset.z) || 1
+      const fx = -offset.x / flat,
+        fz = -offset.z / flat
+      const step = Math.max(2.5, dist * 0.5) * dt
+      c.target.x = Math.min(x1 + 2, Math.max(x0 - 2, c.target.x + (fx * a.z - fz * a.x) * step))
+      c.target.z = Math.min(z1 + 2, Math.max(z0 - 2, c.target.z + (fz * a.z + fx * a.x) * step))
+      if (a.turn) offset.applyAxisAngle(THREE.Object3D.DEFAULT_UP, a.turn * 1.1 * dt)
+      if (a.zoom) offset.setLength(Math.min(400, Math.max(2.5, dist * Math.exp(-a.zoom * 1.1 * dt))))
+      camera.position.copy(c.target).add(offset)
+      c.update()
+      return
+    }
+    if (driving.current) {
+      driving.current = false
+      remember()
+    }
+    if (!wanted.current) return
     const { eye, target } = wanted.current,
-      k = 1 - Math.exp(-dt * 7)
+      k = 1 - Math.exp(-dt * 6)
     camera.position.lerp(eye, k)
-    controls.current.target.lerp(target, k)
+    c.target.lerp(target, k)
     if (camera.position.distanceTo(eye) < 0.015) wanted.current = null
-    controls.current.update()
+    c.update()
   })
   return (
     <OrbitControls
       ref={controls}
       makeDefault
       maxPolarAngle={Math.PI * 0.46}
-      minDistance={3}
+      minDistance={2.5}
       maxDistance={400}
       onStart={() => {
         wanted.current = null
       }}
-      onEnd={() =>
-        save('camera', {
-          eye: camera.position.toArray(),
-          at: controls.current.target.toArray(),
-        })
-      }
+      onEnd={remember}
     />
   )
 }
 function AnimationClock() {
-  const invalidate=useThree(state=>state.invalidate)
-  useEffect(()=>{
-    const timer=setInterval(()=>{if(!document.hidden)invalidate()},1000/24)
-    return ()=>clearInterval(timer)
-  },[invalidate])
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) invalidate()
+    }, 1000 / 30)
+    return () => clearInterval(timer)
+  }, [invalidate])
   return null
+}
+
+// Feeds the agents' states into the director twice a second.
+function Director({ life, members }: { life: Life; members: Member[] }) {
+  const last = useRef(-1)
+  useFrame(() => {
+    const t = now()
+    if (t - last.current < 0.5) return
+    last.current = t
+    life.update(members, t)
+  })
+  return null
+}
+const MODES: Record<string, Member['mode']> = {
+  working: 'desk',
+  attention: 'ask',
+  done: 'free',
+  idle: 'free',
+  sleeping: 'sleep',
+  unknown: 'frozen',
 }
 
 export function OfficeScene({
@@ -539,63 +712,95 @@ export function OfficeScene({
   select,
   notices,
   view,
+  look,
 }: {
   snap: Packet
   selection: Selection
   select: Select
   notices: Notices
   view: number
+  look: Look
 }) {
-  const seats = useMemo(
-    () => allocate(saved('seats', {}), snap.people),
-    [snap.people],
-  )
+  const t = look.tokens
+  const seats = useMemo(() => allocate(saved('seats', {}), snap.people), [snap.people])
   useEffect(() => {
     if (snap.at) save('seats', seats)
   }, [seats, snap.at])
-  const rooms = layout(snap, seats),
-    end = rooms.at(-1)
+  const shape = JSON.stringify([
+    snap.projects.map((p) => [p.id, p.name]),
+    seats,
+    snap.screens.map((s) => s.project),
+  ])
+  const world = useMemo(() => buildWorld(snap, seats), [shape])
+  const life = useMemo(() => new Life(world), [world])
+  const desks = useMemo(() => {
+    const out = new Map<string, { desk: Desk; room: Room }>()
+    for (const p of snap.people) {
+      const room = world.rooms.find((r) => r.id === p.project)
+      const slot = seats[p.project]?.[p.id]
+      if (!room || slot === undefined) continue
+      const [x, , z] = seatPos(room, slot),
+        toward = seatToward(room, slot)
+      out.set(p.id, {
+        room,
+        desk: { x, z, face: seatFace(room, slot), approach: [x, z - toward * 0.6], block: room.block },
+      })
+    }
+    return out
+  }, [snap.people, world, seats])
+  const members = useMemo(
+    () =>
+      snap.people
+        .filter((p) => desks.has(p.id))
+        .map((p) => ({ id: p.id, mode: MODES[p.state] || 'frozen', desk: desks.get(p.id)!.desk })),
+    [snap.people, desks],
+  )
   return (
     <Canvas
-      camera={{ position: [16, 22, 27], fov: 40, near: 0.1, far: 600 }}
+      camera={{ position: [4, 30, 26], fov: 40, near: 0.1, far: 700 }}
       dpr={[1, 1.5]}
       frameloop="demand"
       gl={{ antialias: true }}
     >
-      <AnimationClock/>
-      <color attach="background" args={['#dce1d9']} />
-      <hemisphereLight intensity={1.7} args={['#fffbee', '#a6b5a2']} />
-      <directionalLight position={[8, 18, 6]} intensity={1.8} />
-      <gridHelper args={[220, 110, '#b7c3b7', '#cbd3c8']} position-y={-0.45} />
+      <AnimationClock />
+      <Director life={life} members={members} />
+      <color attach="background" args={[t['--background']]} />
+      <hemisphereLight
+        intensity={look.dark ? 1.35 : 1.7}
+        args={look.dark ? ['#dfe6ff', '#3a3f4b'] : ['#fffbee', '#a6b5a2']}
+      />
+      <directionalLight position={[8, 18, 10]} intensity={look.dark ? 1.5 : 1.8} />
+      <gridHelper
+        key={t['--border'] + t['--muted']}
+        args={[260, 130, t['--border'], t['--muted']]}
+        position-y={-0.25}
+      />
       <Suspense fallback={null}>
-        <Box
-          at={[0, -0.2, (end?.z || 5) / 2]}
-          size={[2.6, 0.32, (end?.z || 5) + 9]}
-          color="#ded4b9"
-        />
-        <Box at={[0, -0.15, -3]} size={[10, 0.28, 6]} color="#c9bca6" />
-        <Model name="breakout-sofa" at={[-2, 0, -4.7]} />
-        <Model name="tea-point-counter" at={[2, 0, -4.8]} />
-        <Model name="coffee-machine" at={[2, 0.91, -4.8]} />
-        <Tag at={[-1, 1.35, -5]}>Café</Tag>
-        {rooms.map((r) => (
-          <RoomView
-            key={r.id}
-            room={r}
-            snap={snap}
-            seats={seats}
-            select={select}
-            notices={notices}
-          />
+        <Building world={world} />
+        {world.islands.map((i) => (
+          <IslandView key={i.index} island={i} life={life} select={select} />
+        ))}
+        {world.rooms.map((r) => (
+          <RoomView key={r.id} room={r} snap={snap} seats={seats} select={select} notices={notices} />
         ))}
       </Suspense>
-      <Camera
-        rooms={rooms}
-        selection={selection}
-        snap={snap}
-        seats={seats}
-        view={view}
-      />
+      <Suspense fallback={null}>
+        {snap.people.map((p) => {
+          const d = desks.get(p.id)
+          return d ? (
+            <Avatar
+              key={p.id}
+              person={p}
+              room={d.room}
+              desk={d.desk}
+              life={life}
+              select={select}
+              note={notices[p.id]}
+            />
+          ) : null
+        })}
+      </Suspense>
+      <Camera world={world} selection={selection} snap={snap} seats={seats} view={view} />
     </Canvas>
   )
 }

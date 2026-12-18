@@ -116,6 +116,6 @@ export function allocate(previous: Seats, people: Person[]): Seats {
   return result
 }
 export type Selection = {
-  type: 'project' | 'agent' | 'screen'
+  type: 'project' | 'agent' | 'screen' | 'island'
   id: string
 } | null

@@ -17,6 +17,7 @@ npm run build      # tsc --noEmit + vite build → dist/
 npm start          # serve dist/ (build first)
 npm test           # unit tests: tsx --test tests/*.test.ts
 npx tsx --test --test-name-pattern "assentos" tests/office.test.ts   # single test by name
+# dev only: http://127.0.0.1:4317/tests/pose.html?pulses=1 (with npm run dev) shows every gesture/pose side by side
 node tests/browser.mjs   # UI walkthrough in headless Edge; needs the server running; inventory/history/screen/message are mocked via page.route
 node tests/live-chat.mjs --create-test-session          # REAL: launches an Orca agent session and sends 2 messages — only with user consent
 node tests/live-chat.mjs --resume-test-session <uuid>   # REAL: reuse an existing test session
@@ -28,7 +29,7 @@ There is no lint script and no vite config file. Vite runs with defaults in midd
 
 ## Architecture
 
-**Single process, single origin.** `server/index.ts` (Express) serves the API, the GLB models at `/kit` (from `assets/kit-office`), and the client (Vite middleware with `--dev`, `dist/` otherwise). It binds only to `127.0.0.1` and rejects requests whose `Host`/`Origin` is not this loopback origin, and any POST without a matching `Origin`. Keep that check when you add routes.
+**Single process, single origin.** `server/index.ts` (Express) serves the API, the GLB models at `/kit` (from both `assets/kit-office` and `assets/kit-modern-restaurant-cafe`, merged under one prefix), and the client (Vite middleware with `--dev`, `dist/` otherwise). It binds only to `127.0.0.1` and rejects requests whose `Host`/`Origin` is not this loopback origin, and any POST without a matching `Origin`. Keep that check when you add routes.
 
 **Orca bridge (`server/orca.ts`).** Every Orca call goes through `call(args)`. It runs `execFile` on the Orca CLI with `--environment local --json` and returns `envelope.result`. There's a 25 s timeout, and errors are mapped to pt-BR messages. `inventory()` runs `repo list`, `worktree list`, `agent list` and `terminal list` in parallel. If `agent list` is truncated, it re-pages by worktree. `normalize()` then turns that into `{projects, people, screens, partial}`:
 - A room belongs to a repo id, and a person's id is the `orcaSessionId`.
@@ -51,14 +52,25 @@ There is no lint script and no vite config file. Vite runs with defaults in midd
 - `/api/screen/:id`: `terminal read --screen`, only for live screens.
 - `POST /api/message/:id`: send a message. Each POST carries a client-generated UUID `action` that serves as an idempotency key. Receipts are kept for 1 h, so a retry reuses the same job instead of sending twice. The endpoint returns 409 when the inventory is stale (more than 60 s old or in error).
 
-**Client.** `src/main.tsx` holds the HUD, the room directory and the `Station` panel (history, send form with a per-session draft and one pending send per session, terminal mirror). The mirror is polled only while the panel is open, and a late response is discarded via `AbortController` when the selection changes. `src/scene.tsx` is the React Three Fiber scene:
-- `RoomView` builds each room from kit models.
-- `Avatar` walks between the desk, café and sofa when idle.
-- `Camera` framing is persisted.
+**Client.** `src/main.tsx` holds the HUD, the room directory (projects expand to list their agents with bust, name, title, provider and time since `stamp`; expansion persisted under `expanded`; search matches project, agent name, title or provider) and the `Station` panel (history, send form with a per-session draft and one pending send per session, terminal mirror). The mirror is polled only while the panel is open, and a late response is discarded via `AbortController` when the selection changes. The 3D office is split into pure modules (testable in Node, see `tests/life.test.ts`) and the R3F scene:
+- `src/world.ts` — `buildWorld(snap, seats)` lays out the open-plan floor: blocks of 4 project pods (2 above, 2 below a central band, `dir` = ∓1) and one fun island per block in the band, cycling lounge → games → café → garden. It returns rooms, islands (`items` to render + `spots` where agents can sit/stand, each with an `approach` point), end-wall decor, obstacle rects and bounds. Front of every kit model is +Z at rotation 0.
+- `src/life.ts` — `Nav` (0.2 m grid A* with line-of-sight smoothing) and `Life`, the director: `working`→desk (type), `attention`→desk (raised hand), `sleeping`→a free sofa (else desk), `done`/`idle`→linger, then every 20–60 s a free island spot (own block weighted ×2) or a chat with another idle agent in the band. Spots are exclusive.
+- `src/characters.ts` — loads the 5 kit character makers (`.mjs` via `import.meta.glob`) and derives a deterministic `persona(id)` (model, figure, age, build, expression, skin/hair/clothes) so each agent looks different but stable. It also draws a stable random pt-BR name matching the figure (`nameOf`/`firstName`), drawn *last* so names never change anyone's looks — keep new draws at the end of `persona()`.
+- `src/portrait.ts` — `usePortrait(id)`: renders each agent's head-and-shoulders once with one hidden WebGL renderer and caches a data URL (sidebar `AgentLink`, `Station` heading, roster). Don't add per-row canvases; browsers cap WebGL contexts.
+- `src/motion.ts` — bone animation for every `Act` plus chat gestures (talk, nod, laugh, wave). Rig: arm down is `Arm.z = -sign*1.28`; raise with negative `Arm.x` (not Z).
+- `src/drive.ts` — camera driving shared by the on-screen pad (`NavPad` in `main.tsx`, hold to keep moving) and the keyboard (`useDriveKeys`: arrows/WASD move, Shift+←/→ or Q/E turn, Shift+↑/↓, +/− or PageUp/Down zoom, Home reframes). UI only presses/releases axes; `Camera` applies them per frame. Keys are ignored while typing in inputs, the `Station` or the sidebar.
+- `src/scene.tsx` — `RoomView`, `IslandView`, `Avatar` (follows `life.goal` along `life.nav.path`, sits/stands, props in `attach-righthand`), `Director` (ticks `Life` twice a second), `Camera` (framing persisted under `camera2`). Skinned models must be cloned with SkeletonUtils (`cloneRig`), not `scene.clone()`.
 
 Seat indexes come from `allocate()` and are persisted in `localStorage` (`orca-office:*` keys), so existing sessions keep their desks when others join. Server types (`Packet`, `Person`, `Inventory`) are imported directly by the client from `server/*.ts`.
 
-**Assets.** `assets/kit-office` is a Polyfork kit (`KIT.md`, `API.md`, `LAYOUT.json`, `PARTS.json`, `LICENSE.txt`/`CREDITS.txt`). Models are loaded by name with `useGLTF('/kit/<name>.glb')`. `assets/kit-modern-restaurant-cafe` exists but is not served or used yet.
+**Layout and theme.** The 3D stage (`section.stage`) fills everything except a 38px top bar and a collapsible sidebar. The HUD, tools, roster and `Station` are absolutely positioned *inside* the stage, so the fullscreen button keeps them visible. Fullscreen uses the Fullscreen API on the stage and falls back to a CSS `.focus` overlay (Esc exits). The colors follow the Orca theme that is currently active:
+- `server/theme.ts` reads Orca's settings read-only from `<userData>/orca/profiles/local-default/profile-state.db` (`node:sqlite`, `settings` document). It uses the fields `theme` (`system|dark|light`) and `pluginAppThemeDark`/`pluginAppThemeLight`/`pluginAppTheme`.
+- A plugin theme reference has the form `plugin:<publisher.plugin>/<themeId>`. It is resolved through `plugins/<id>/current`, then `orca-plugin.json`, then the theme JSON's `tokens`.
+- `/api/theme` serves the result. `src/theme.ts` polls it, resolves `system` with `prefers-color-scheme`, and writes the tokens (`--background`, `--card`, `--popover`, `--border`, `--primary`, `--muted-foreground`, `--sidebar*`…) as CSS variables.
+- `style.css` must use only those variables, plus the fixed `--ok`/`--ask` status colors. The scene's background, grid and lights take the theme from the `look` prop.
+- `server/palette.ts` holds the types and fallback palettes without Node imports, because the client imports it.
+
+**Assets.** `assets/kit-office` is a Polyfork kit (`KIT.md`, `API.md`, `LAYOUT.json`, `PARTS.json`, `LICENSE.txt`/`CREDITS.txt`). Models are loaded by name with `useGLTF('/kit/<name>.glb')`. `assets/kit-modern-restaurant-cafe` provides the café/lounge props and the character makers.
 
 ## Specs
 
