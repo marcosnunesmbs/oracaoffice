@@ -27,7 +27,7 @@ The office SHALL expand seating within a project room while retaining existing s
 #### Scenario: Ilha cheia
 
 - **WHEN** entra uma sessão e todos os lugares estão ocupados
-- **THEN** a sala recebe outro módulo ou ilha e as sessões anteriores mantêm seus lugares, inclusive ao recarregar no mesmo navegador.
+- **THEN** a sala recebe outro módulo ou ilha e as sessões anteriores mantêm seus lugares, inclusive ao abrir o escritório em outro navegador.
 
 ### Requirement: Visible activity
 
@@ -105,12 +105,18 @@ The office SHALL keep each announced turn completion highlighted until the user 
 
 ### Requirement: Unread highlight persistence
 
-The office SHALL preserve unread turn highlights across page reloads in the same browser, dropping those whose agent left the inventory or resumed work.
+The office SHALL preserve unread turn highlights across reloads and signed-in browsers, dropping those whose agent left the inventory or resumed work.
 
 #### Scenario: Recarregar a página
 
 - **WHEN** a página é recarregada com avisos ainda não consultados
 - **THEN** os mesmos agentes reaparecem destacados com o mesmo trecho da resposta.
+
+#### Scenario: Leitura compartilhada
+
+- **WHEN** o usuário abre um agente com um aviso em um navegador
+- **THEN** o aviso desaparece nos outros navegadores conectados
+- **AND** a confirmação de um turno anterior preserva o destaque de um turno mais recente.
 
 #### Scenario: Aviso obsoleto após recarregar
 

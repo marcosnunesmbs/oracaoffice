@@ -643,7 +643,7 @@ header {
   background: var(--primary);
   color: var(--primary-foreground);
 }
-/* first person: brief darkening while the user is teleported */
+/* third person: brief darkening while the user is teleported */
 .fade {
   position: absolute;
   inset: 0;
@@ -708,9 +708,6 @@ header {
 }
 
 /* Labels drawn over the 3D scene */
-.outside-office .map-tag {
-  visibility: hidden;
-}
 .map-tag {
   white-space: nowrap;
   max-width: 230px;
@@ -1572,4 +1569,293 @@ h2 {
   padding: 6px 8px;
   font-size: 12px;
   color: var(--crit);
+}
+
+/* Character builder (src/avatar-builder.tsx): a dialog over the stage */
+.builder {
+  position: absolute;
+  z-index: 40;
+  inset: 44px 8px 8px auto;
+  width: min(720px, calc(100% - 16px));
+  display: flex;
+  flex-direction: column;
+  background: var(--popover);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 14px 40px #0006;
+  outline: none;
+  overflow: hidden;
+}
+.builder header {
+  height: auto;
+  background: transparent;
+  color: inherit;
+  border-bottom-color: var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.builder h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.builder header p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.builder-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 1fr;
+}
+.builder-preview {
+  position: relative;
+  min-height: 260px;
+  padding-bottom: 35px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  border-right: 1px solid var(--border);
+}
+.builder-turntable {
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.builder-turntable:active {
+  cursor: grabbing;
+}
+.builder .spin {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+  color: inherit;
+  border: 1px solid var(--border);
+  background: var(--background);
+  cursor: pointer;
+}
+.builder-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  align-items: center;
+  text-align: right;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.builder-controls {
+  overflow: auto;
+  padding: 6px 14px 12px;
+}
+.builder section + section {
+  border-top: 1px solid var(--border);
+}
+.builder h3 {
+  margin: 10px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.builder-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  font-size: 12px;
+}
+.builder-row select,
+.builder-row input[type='range'] {
+  width: 100%;
+  min-width: 0;
+}
+.builder-row select {
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+}
+.builder .segmented {
+  display: flex;
+  margin: 8px 0 12px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.builder .segmented button {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.builder .segmented button:hover,
+.builder .spin:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.builder .swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.builder .swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.builder .swatch.on {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.builder input[type='color'] {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+.builder footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+.builder footer button {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.builder footer button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.builder footer button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.builder-error {
+  flex: 1;
+  margin: 0;
+  font-size: 12px;
+  color: var(--crit);
+}
+@media (max-width: 650px) {
+  .stage:has(.builder) {
+    z-index: 40;
+  }
+}
+.builder {
+  container-type: inline-size;
+}
+@container (max-width: 600px) {
+  .builder-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: min(220px, 32vh) minmax(0, 1fr);
+  }
+  .builder-preview {
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .builder-row {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  .builder .swatch {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Third-person crosshair: a dot in the middle of the stage while the mouse is captured */
+.crosshair {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.crosshair-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--foreground);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--background) 70%, transparent);
+  transition: transform 0.12s, background 0.12s;
+}
+.crosshair-dot.on {
+  transform: scale(1.5);
+  background: var(--primary);
+}
+.crosshair-label {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  top: calc(50% + 16px);
+  transform: translateX(-50%);
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--popover);
+  color: var(--foreground);
+  font-size: 12px;
+  pointer-events: none;
+}
+.crosshair-label.seat {
+  border-color: var(--ok);
+}
+.stage:has(.crosshair-hints) .map-help {
+  display: none;
+}
+.crosshair-hints {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+.crosshair-hints span {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--popover) 88%, transparent);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  white-space: nowrap;
 }

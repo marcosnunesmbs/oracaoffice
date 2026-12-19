@@ -75,7 +75,7 @@ The office SHALL occasionally pair two idle agents for a standing conversation i
 
 ### Requirement: Exclusive leisure spots
 
-The office MUST NOT assign the same leisure spot to more than one agent at a time, and shared activities SHALL only play out when enough participants are present.
+The office MUST NOT assign the same leisure spot to more than one agent at a time, nor a spot where the user is seated, and shared activities SHALL only play out when enough participants are present.
 
 #### Scenario: Lugar ocupado
 
@@ -87,6 +87,13 @@ The office MUST NOT assign the same leisure spot to more than one agent at a tim
 
 - **WHEN** apenas um jogador está na mesa de pingue-pongue
 - **THEN** a bola fica parada até o segundo jogador chegar.
+
+#### Scenario: Usuário sentado
+
+- **GIVEN** o usuário está sentado num sofá
+- **WHEN** um agente em repouso procura um sofá livre, ou um agente ocioso escolhe uma atividade
+- **THEN** o sofá do usuário não é escolhido
+- **AND** volta a poder ser escolhido quando o usuário se levanta.
 
 ### Requirement: Rest
 
@@ -123,30 +130,52 @@ Agents SHALL walk between any desk and any leisure spot along paths that do not 
 
 ### Requirement: Selected agent looks at the visitor
 
-In first-person mode, the selected agent SHALL turn its head, and its upper body if needed, towards the user's eye while the user is within about 4 m and in front of it. It MUST keep its current activity, posture and position, and SHALL return to its usual gaze when deselected, when the user moves away or when the user leaves first-person mode.
+In third-person mode, the selected agent SHALL turn its head, and its upper body if needed, towards the face of the user's character while the character is within about 4 m and in front of it. It MUST keep its current activity, posture and position, and SHALL return to its usual gaze when deselected, when the character moves away or when the user leaves third-person mode.
 
 #### Scenario: Chegar até o agente
 
-- **GIVEN** o usuário está em primeira pessoa
-- **WHEN** seleciona um agente e aparece diante dele
-- **THEN** o agente vira o rosto para o usuário e continua na mesma atividade, digitando, sentado no sofá ou segurando a xícara, por exemplo.
+- **GIVEN** o usuário está em terceira pessoa
+- **WHEN** seleciona um agente e o personagem dele aparece diante do agente
+- **THEN** o agente vira o rosto para o personagem do usuário e continua na mesma atividade, digitando, sentado no sofá ou segurando a xícara, por exemplo.
 
 #### Scenario: Usuário se move em volta
 
-- **WHEN** o usuário anda de um lado para o outro diante do agente selecionado
-- **THEN** a cabeça do agente acompanha o usuário, sem girar além do que um pescoço e um tronco girariam.
+- **WHEN** o personagem do usuário anda de um lado para o outro diante do agente selecionado
+- **THEN** a cabeça do agente acompanha o personagem, sem girar além do que um pescoço e um tronco girariam.
 
 #### Scenario: Usuário se afasta ou fica atrás
 
-- **WHEN** o usuário se afasta mais de cerca de 4 m ou passa para trás do agente
+- **WHEN** o personagem do usuário se afasta mais de cerca de 4 m ou passa para trás do agente
 - **THEN** o agente volta suavemente ao olhar habitual da atividade.
 
 #### Scenario: Outros agentes
 
-- **WHEN** o usuário passa perto de um agente que não está selecionado
-- **THEN** esse agente não reage ao usuário.
+- **WHEN** o personagem do usuário passa perto de um agente que não está selecionado
+- **THEN** esse agente não reage a ele.
 
 #### Scenario: Vista em órbita
 
 - **WHEN** o usuário está na vista em órbita
-- **THEN** nenhum agente olha para a câmera.
+- **THEN** nenhum agente olha para a câmera nem para o personagem do usuário.
+
+### Requirement: Agents give way to the user
+
+Walking agents SHALL treat the user's character as an obstacle, in both views: they SHALL route around it, and when it blocks the only way they SHALL wait close by and continue once the way is clear, without walking through the user.
+
+#### Scenario: Usuário no corredor
+
+- **GIVEN** o personagem do usuário está parado no meio da faixa central
+- **WHEN** um agente caminha da mesa até uma ilha passando por ali
+- **THEN** o agente contorna o usuário, sem atravessá-lo.
+
+#### Scenario: Passagem bloqueada
+
+- **GIVEN** o personagem do usuário está parado na única passagem entre duas mesas
+- **WHEN** um agente precisa passar por ali
+- **THEN** o agente espera a cerca de um metro, sem atravessar o usuário, e segue assim que o usuário sai.
+
+#### Scenario: Usuário na mesa do agente
+
+- **GIVEN** o personagem do usuário está de pé sobre o lugar da cadeira de um agente
+- **WHEN** o agente volta para a mesa para trabalhar
+- **THEN** ele espera ao lado até o usuário sair, e então se senta.

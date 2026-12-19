@@ -8,7 +8,6 @@ export const BONES = [
   'Spine2',
   'Neck',
   'Head',
-  'Face_Jaw',
   ...['Left', 'Right'].flatMap((s) =>
     ['Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg'].map((b) => s + b),
   ),
@@ -28,7 +27,7 @@ export function pulse(t: number, period: number, length: number, offset = 0) {
   return debug.pulses || ((t + offset) % period) < length
 }
 // Seated typing pose: arm/forearm angles that put both hands on the keyboard.
-export const TYPE = { arm: -1.25, fore: -0.55, open: 1.18, wrist: 0.1 }
+export const TYPE = { arm: -0.93, fore: -0.62, open: 1.64, wrist: 0.1 }
 // Procedural animation on the shared skeleton.
 export function animate(
   b: Bones,
@@ -44,13 +43,17 @@ export function animate(
   const sit = body.sit,
     low = body.low,
     stride = Math.sin(t * 8 + (seed % 12)) * body.walk
-  b.Hips.position.y = 0.95 - 0.43 * sit - 0.2 * low
+  const { standing, carryPose, bag, pack, spade } = b.Hips.userData
+  const free = sit < 0.15 && (act === 'walk' || act === 'watch' || act === 'chat')
+  if (bag) bag.visible = free
+  if (spade) spade.visible = free
+  if (pack) pack.visible = sit < 0.15
+  b.Hips.position.y = THREE.MathUtils.lerp(standing, 0.52, sit) - 0.2 * low
   b.Hips.rotation.z = act === 'watch' ? Math.sin(t * 0.7 + seed) * 0.03 : 0
   let spine = 0,
     spineY = 0,
     headX = 0,
-    headY = Math.sin(t * 0.6 + (seed % 10)) * 0.12,
-    jaw = 0
+    headY = Math.sin(t * 0.6 + (seed % 10)) * 0.12
   // hx: wrist tilt, only driven while typing (null leaves the bind pose alone)
   const arms: Record<'Left' | 'Right', { z: number; x: number; fx: number; hx: number | null }> = {
     Left: { z: -1.28, x: -0.05 - stride * 0.5, fx: -0.15, hx: null },
@@ -128,7 +131,6 @@ export function animate(
       if (win) {
         armsUp()
         spine = -0.15
-        jaw = 0.25
       }
       break
     }
@@ -152,6 +154,19 @@ export function animate(
       arms.Left.fx = -0.9
       spineY = hit * 0.22
       spine = 0.12
+      break
+    }
+    case 'pool': {
+      // Lean over the rail, steady the bridge hand, and stroke the cue smoothly.
+      const cycle = (t * 0.45 + (seed % 2) * 0.5) % 1
+      const stroke = cycle < 0.55 ? Math.sin((cycle / 0.55) * Math.PI * 2) * 0.22 : Math.sin(((cycle - 0.55) / 0.45) * Math.PI) * 0.45
+      arms.Right.x = -0.55 - stroke * 0.65
+      arms.Right.fx = -1.05 + stroke * 0.55
+      arms.Left.x = -0.85
+      arms.Left.fx = -0.65
+      spine = 0.26 + Math.max(0, stroke) * 0.08
+      spineY = -0.28
+      headX = 0.14
       break
     }
     case 'read':
@@ -180,7 +195,6 @@ export function animate(
         arms.Right.fx = -1.2 + Math.sin(t * 2.9 + 2) * 0.35
         arms.Right.z = 1.15 + Math.sin(t * 1.9 + 1) * 0.15
       }
-      jaw = Math.max(jaw, (Math.sin(t * 11) + 1) * 0.09)
       headY = Math.sin(t * 1.3 + seed) * 0.18
       headX = Math.sin(t * 2.4) * 0.05
     } else {
@@ -189,7 +203,6 @@ export function animate(
     if (social.laughing) {
       spine = -0.18 + Math.sin(t * 22) * 0.05
       headX = -0.35
-      jaw = 0.32
       arms.Left.x = -0.6
       arms.Left.fx = -1.2
     }
@@ -200,15 +213,38 @@ export function animate(
     ['Right', -1],
   ] as const) {
     const a = arms[side]
+    if (side === 'Left' && bag?.visible && sit < 0.15) {
+      // Keep a hanging bag clear of the hip, even during conversation.
+      a.x = -0.04
+      a.z = -1.35
+      a.fx = 0
+    }
+    if (carryPose && side === 'Right' && !free) {
+      // Release the fixed spade pose when sitting down.
+      turn(b.RightArm, 'y', 0, dt)
+      turn(b.RightForeArm, 'x', 0, dt)
+      turn(b.RightForeArm, 'z', 0, dt)
+      turn(b.RightHand, 'x', 0, dt)
+      turn(b.RightHand, 'z', 0, dt)
+    }
     turn(b[side + 'Arm'], 'z', a.z, dt)
     turn(b[side + 'Arm'], 'x', a.x, dt)
-    turn(b[side + 'ForeArm'], 'x', a.fx, dt)
-    if (a.hx !== null) turn(b[side + 'Hand'], 'x', a.hx, dt, 25)
+    // The forearm extends along local X in the T-pose, so elbow flexion
+    // and wrist taps rotate around mirrored Y axes, not the forearm itself.
+    turn(b[side + 'ForeArm'], 'y', sign * a.fx, dt)
+    turn(b[side + 'Hand'], 'y', sign * (a.hx ?? 0), dt, 25)
+    if (carryPose && free && side === 'Right') {
+      for (const key of ['Arm', 'ForeArm', 'Hand']) {
+        const angles = carryPose[key[0].toLowerCase() + key.slice(1)]
+        b[side + key].rotation.fromArray(angles.map(THREE.MathUtils.degToRad))
+      }
+    }
     const legSwing = stride * sign * 0.52
+    const stance = act === 'pingpong' ? 1 : act === 'pool' ? 0.75 : 0
     b[side + 'UpLeg'].rotation.x =
-      -1.48 * sit - 0.3 * low + legSwing * (1 - sit) + (act === 'pingpong' ? -0.25 : 0)
+      -1.48 * sit - 0.3 * low + legSwing * (1 - sit) - 0.25 * stance
     b[side + 'Leg'].rotation.x =
-      1.48 * sit + 0.55 * low + Math.max(0, -legSwing) + (act === 'pingpong' ? 0.4 : 0)
+      1.48 * sit + 0.55 * low + Math.max(0, -legSwing) + 0.4 * stance
   }
   if (look) {
     headY = look.yaw
@@ -219,10 +255,9 @@ export function animate(
   turn(b.Spine2, 'y', spineY, dt, 8)
   turn(b.Head, 'x', headX, dt, 8)
   turn(b.Head, 'y', headY, dt, 4)
-  if (b.Face_Jaw) turn(b.Face_Jaw, 'x', jaw, dt, 18)
 }
 
-// ---- Looking at the user (first person) ----
+// ---- Looking at the user (third person) ----
 export type Gaze = { yaw: number; pitch: number; spine: number }
 const deg = Math.PI / 180
 export const GAZE = { reach: 4, field: 100 * deg, head: 70 * deg, tilt: 25 * deg, spine: 30 * deg }

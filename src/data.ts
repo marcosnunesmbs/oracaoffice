@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { Packet } from '../server/feed'
-import type { Inventory, Person } from '../server/orca'
+import type { Inventory } from '../server/orca'
+import { readNotice, receivePreferences, usePreferences } from './preferences'
+import type { Notices } from '../server/preferences'
+export { allocate, pruneNotices, type Seats, type Notices } from '../server/preferences'
+export { save, saved } from './preferences'
 // Agent state names live in the catalogs: see stateLabel() in ./i18n.
 export const initial: Packet = {
   revision: 0,
@@ -45,36 +49,17 @@ export function visibleSnapshot(
     screens: snap.screens.filter((t) => shown.has(t.project)),
   }
 }
-// Unread turn completions, keyed by agent id. Kept until the user selects the agent.
-export type Notices = Record<string, { text: string; time: number }>
-// Applies a packet's turn notes and drops highlights that no longer apply: the agent
-// resumed work, or a full (non-partial) base no longer lists it. Returns `old` when
-// nothing changed so callers can skip re-renders and storage writes.
-export function pruneNotices(old: Notices, p: Packet, snap: Packet, now = Date.now()): Notices {
-  let next = old
-  const edit = () => (next === old ? (next = { ...old }) : next)
-  for (const n of p.notes) edit()[n.id] = { text: n.text, time: now }
-  const people = new Map(snap.people.map((x) => [x.id, x]))
-  for (const id of Object.keys(next)) {
-    const person = people.get(id)
-    if (
-      person?.state === 'working' ||
-      (!person && (p.base ? !p.partial : p.removed.people?.includes(id)))
-    )
-      delete edit()[id]
-  }
-  return next
-}
+const noNotices: Notices = {}
 export function useOffice() {
   const [snap, setSnap] = useState(initial),
     [online, setOnline] = useState(false)
-  const [notices, setNotices] = useState<Notices>(() => saved('notices', {}))
-  useEffect(() => save('notices', notices), [notices])
+  const { notices = noNotices } = usePreferences()
   useEffect(() => {
     let state = initial,
       connection: EventSource
     const connect = () => {
       connection = new EventSource('/api/events')
+      connection.addEventListener('preferences', (e) => receivePreferences(JSON.parse(e.data)))
       connection.onmessage = (e) => {
         const p: Packet = JSON.parse(e.data)
         if (!p.base && p.revision !== state.revision + 1) {
@@ -85,8 +70,6 @@ export function useOffice() {
         state = applyPacket(state, p)
         setSnap(state)
         setOnline(true)
-        const snap = state
-        setNotices((old) => pruneNotices(old, p, snap))
       }
       connection.onerror = () => setOnline(false)
     }
@@ -97,46 +80,8 @@ export function useOffice() {
     snap,
     online,
     notices,
-    read: (id: string) =>
-      setNotices((old) => {
-        const next = { ...old }
-        delete next[id]
-        return next
-      }),
+    read: readNotice,
   }
-}
-export function saved<T>(key: string, fallback: T): T {
-  try {
-    return (
-      JSON.parse(localStorage.getItem('orca-office:' + key) || 'null') ??
-      fallback
-    )
-  } catch {
-    return fallback
-  }
-}
-export function save(key: string, value: unknown) {
-  try {
-    localStorage.setItem('orca-office:' + key, JSON.stringify(value))
-  } catch {}
-}
-export type Seats = Record<string, Record<string, number>>
-export function allocate(previous: Seats, people: Person[]): Seats {
-  const result: Seats = {}
-  for (const p of people) {
-    const room = (result[p.project] ||= {})
-    const existing = previous[p.project]?.[p.id]
-    if (Number.isInteger(existing) && existing >= 0) room[p.id] = existing
-  }
-  for (const p of people) {
-    const room = result[p.project]
-    if (p.id in room) continue
-    const used = new Set(Object.values(room))
-    let i = 0
-    while (used.has(i)) i++
-    room[p.id] = i
-  }
-  return result
 }
 export type Selection = {
   type: 'project' | 'agent' | 'screen' | 'island'

@@ -89,7 +89,7 @@ function releaseSwaps(unit: OccluderUnit) {
 }
 
 /**
- * Manages raycasting between an orbit camera and its target, fading any
+ * Manages raycasting between the camera and its target, fading any
  * registered occluder units (walls, buildings) that obstruct the line of sight.
  */
 export class OcclusionSystem {
@@ -153,11 +153,14 @@ export class OcclusionSystem {
     return out
   }
 
-  update(eye: THREE.Vector3, target: THREE.Vector3, dt: number, enabled: boolean): Set<OccluderUnit> {
-    const occluded = this.findOccluded(eye, target, enabled)
+  update(eye: THREE.Vector3, target: THREE.Vector3 | THREE.Vector3[], dt: number, enabled: boolean, opacity = this.minOpacity): Set<OccluderUnit> {
+    const occluded = new Set<OccluderUnit>()
+    for (const point of Array.isArray(target) ? target : [target]) {
+      for (const hit of this.findOccluded(eye, point, enabled)) occluded.add(hit)
+    }
     const stepDt = Math.min(Math.max(dt, 0), 0.1)
     for (const unit of this.units) {
-      const goal = occluded.has(unit) ? this.minOpacity : 1
+      const goal = occluded.has(unit) ? opacity : 1
       if (unit.factor === goal) continue
       const next = stepDt > 0 ? THREE.MathUtils.damp(unit.factor, goal, this.speed, stepDt) : goal
       unit.factor = Math.abs(next - goal) < 0.002 ? goal : next

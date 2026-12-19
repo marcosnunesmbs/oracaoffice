@@ -3,7 +3,7 @@
 // kept as a data URL (many small canvases would exhaust the WebGL contexts).
 import { useEffect, useState } from 'react'
 import * as THREE from 'three'
-import { build, loadPeople, persona } from './characters'
+import { build, disposePerson, loadPeople, persona } from './characters'
 
 const SIZE = 112
 let renderer: THREE.WebGLRenderer | null = null
@@ -33,16 +33,15 @@ async function draw(id: string) {
   const scene = stage()
   scene.add(model)
   model.updateMatrixWorld(true)
-  const head = model.getObjectByName('Head')
-  const at = head ? head.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 1.55, 0)
-  at.y -= 0.06
+  const at = new THREE.Vector3().fromArray(model.userData.landmarks.head.eye)
+  at.x = 0
+  at.y -= 0.055
   const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 10)
   camera.position.set(at.x + 0.18, at.y + 0.06, at.z + 1.02)
   camera.lookAt(at)
   renderer.render(scene, camera)
   const url = renderer.domElement.toDataURL('image/png')
-  // geometry is built per persona; materials may be shared by the kit, keep them
-  model.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
+  disposePerson(model)
   return url
 }
 

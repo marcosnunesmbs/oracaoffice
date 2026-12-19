@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { Packet } from '../server/feed.ts'
 import { allocate } from '../src/data.ts'
-import { POD, buildWorld, deskRow, seatFace, seatPos, seatToward } from '../src/world.ts'
-import { Life, routeTo, seen, stepPerson, vantage, type Member, type Mode } from '../src/life.ts'
+import { CAT_MODELS, POD, buildWorld, catCount, deskRow, seatFace, seatPos, seatToward } from '../src/world.ts'
+import { giveWay, Life, Nav, newWay, routeTo, seen, segmentDistance, stepPerson, USER, vantage, type Member, type Mode } from '../src/life.ts'
 import { gaze } from '../src/motion.ts'
 
 function seeded(seed: number) {
@@ -49,6 +49,9 @@ test('uma ilha de lazer a cada quatro projetos, alternando os tipos', () => {
     ['lounge', 'games', 'cafe'],
   )
   for (const i of world.islands) assert.ok(i.spots.length > 0, i.kind + ' sem lugares')
+  const games = world.islands.find((i) => i.kind === 'games')!
+  assert.ok(games.items.some((it) => it.kind === 'pool'), 'ilha de jogos sem mesa de sinuca')
+  assert.equal(games.spots.filter((s) => s.act === 'pool').length, 2, 'sinuca deve ter dois lugares')
 })
 
 test('toda mesa alcança todos os lugares das ilhas sem atravessar móveis', () => {
@@ -126,7 +129,7 @@ test('agente com resposta não lida fica à mesa e só sai um tempo depois de li
   assert.ok(left >= 308 && left <= 321, 'saiu da mesa em ' + left)
 })
 
-test('em primeira pessoa o usuário não atravessa mesas, divisórias nem paredes', () => {
+test('em terceira pessoa o usuário não atravessa mesas, divisórias nem paredes', () => {
   const { world } = office(9, 1)
   const nav = new Life(world).nav
   const walk = (from: [number, number], dir: [number, number], metres: number) => {
@@ -249,4 +252,154 @@ test('mudar atividade na mesma mesa não faz o agente levantar nem dar volta na 
   assert.ok(away.length >= 2, 'rota de longe deve incluir approach e destino')
   assert.deepEqual(away.at(-2), base.desk.approach)
   assert.deepEqual(away.at(-1), atDesk)
+})
+
+test('o corpo do usuário para diante de um agente e desliza de lado', () => {
+  const nav = new Nav([0, 0, 10, 4], [])
+  const agent: [number, number] = [5, 2]
+  const walk = (from: [number, number], dir: [number, number], metres: number) => {
+    let at = from
+    const trail = [at]
+    for (let i = 0; i < metres / 0.05; i++)
+      trail.push((at = stepPerson(nav, at, [dir[0] * 0.05, dir[1] * 0.05], [agent])))
+    return trail
+  }
+  const gap = (p: [number, number]) => Math.hypot(p[0] - agent[0], p[1] - agent[1])
+  // de frente: para a cerca de 0,7 m
+  const ahead = walk([2, 2], [1, 0], 5)
+  assert.ok(ahead.every((p) => gap(p) >= 0.69), 'entrou no corpo do agente')
+  assert.ok(gap(ahead.at(-1)!) < 0.8, 'parou longe demais: ' + gap(ahead.at(-1)!).toFixed(2))
+  // na diagonal: desliza ao longo do corpo e segue
+  const slide = walk([4, 1.9], [Math.SQRT1_2, Math.SQRT1_2], 2.5)
+  assert.ok(slide.every((p) => gap(p) >= 0.69))
+  assert.ok(slide.at(-1)![1] > 2.8, 'não deslizou ao lado do agente')
+  // quem já está colado (o agente chegou perto) consegue se afastar
+  const out = walk([5.3, 2], [1, 0], 1)
+  assert.ok(out.at(-1)![0] > 6, 'ficou preso no corpo do agente')
+})
+
+test('o agente contorna o usuário parado no caminho', () => {
+  const nav = new Nav([0, 0, 10, 4], [])
+  const me: [number, number] = [5, 2]
+  const path = routeTo(nav, [1, 2], { x: 9, z: 2 }, { at: me, radius: 0.6 })
+  assert.ok(path && path.length >= 2, 'não achou caminho em volta')
+  assert.deepEqual(path.at(-1), [9, 2])
+  let from: [number, number] = [1, 2]
+  for (const p of path) {
+    assert.ok(segmentDistance(from, p, me) >= 0.55, 'passou por cima do usuário')
+    from = p
+  }
+  // sem bloqueio, a rota é a reta
+  assert.deepEqual(routeTo(nav, [1, 2], { x: 9, z: 2 }), [[9, 2]])
+})
+
+test('o agente espera quando o usuário bloqueia a única passagem ou o destino', () => {
+  // uma parede com uma só passagem estreita em z = 2
+  const nav = new Nav([0, 0, 10, 4], [[4.8, 0, 5.2, 1.5], [4.8, 2.5, 5.2, 4]])
+  const me: [number, number] = [5, 2]
+  assert.ok(routeTo(nav, [1, 2], { x: 9, z: 2 }), 'a passagem devia existir sem o usuário')
+  assert.equal(routeTo(nav, [1, 2], { x: 9, z: 2 }, { at: me, radius: 0.6 }), null)
+  // usuário sobre o destino (a cadeira da mesa, por exemplo)
+  const open = new Nav([0, 0, 10, 4], [])
+  assert.equal(routeTo(open, [1, 2], { x: 9, z: 2 }, { at: [9, 2.1], radius: 0.6 }), null)
+  assert.equal(
+    routeTo(open, [1, 2], { x: 9, z: 2, approach: [8, 2] }, { at: [8.9, 2], radius: 0.6 }),
+    null,
+  )
+  // giveWay: segue até ~1 m, tenta replanejar depois de 0,3 s e de novo a cada 0,5 s
+  const way = newWay()
+  const path: [number, number][] = [[9, 2]]
+  assert.equal(giveWay([1, 2], path, me, 0, way), 'go')
+  assert.equal(giveWay([1.5, 2], path, me, 0.31, way), 'replan')
+  assert.equal(giveWay([2, 2], path, me, 0.4, way), 'go')
+  assert.equal(giveWay([4.05, 2], path, me, 0.6, way), 'wait')
+  assert.equal(giveWay([4.05, 2], path, me, 0.82, way), 'replan')
+  assert.equal(giveWay([4.05, 2], path, me, 0.9, way), 'wait')
+  // o usuário andou mais de 0,4 m: nova tentativa sem esperar
+  assert.equal(giveWay([4.05, 2], path, [4.95, 2.5], 0.95, way), 'replan')
+  // o usuário saiu do caminho: retoma
+  assert.equal(giveWay([4.05, 2], path, [8, 0.5], 1, way), 'go')
+  // colado no agente: fica onde está
+  assert.equal(giveWay([4.6, 2], path, me, 2, newWay()), 'wait')
+  // sem usuário ou sem caminho: segue
+  assert.equal(giveWay([1, 2], path, null, 0, newWay()), 'go')
+  assert.equal(giveWay([1, 2], [], me, 0, newWay()), 'go')
+})
+
+test('assento reservado pelo usuário não é escolhido pelos agentes até ser liberado', () => {
+  const { world, members } = office(4, 1)
+  const sofas = world.islands.flatMap((i) => i.spots).filter((s) => s.nap)
+  assert.ok(sofas.length > 0, 'sem sofás')
+  const sofa = sofas[0]
+  const sleeper = members(() => 'sleep').slice(0, 1)
+  let took = false
+  for (let seed = 1; seed <= 40; seed++) {
+    const life = new Life(world, seeded(seed))
+    for (const s of sofas.slice(1)) life.claim(s.id, 'outro:' + s.id)
+    assert.ok(life.claim(sofa.id))
+    assert.equal(life.isFree(sofa.id), false)
+    life.update(sleeper, 0)
+    assert.notEqual(life.goal(sleeper[0].id)?.spot?.id, sofa.id, 'agente deitou no sofá reservado')
+    life.release()
+    assert.ok(life.isFree(sofa.id))
+    const again = new Life(world, seeded(seed))
+    for (const s of sofas.slice(1)) again.claim(s.id, 'outro:' + s.id)
+    again.update(sleeper, 0)
+    if (again.goal(sleeper[0].id)?.spot?.id === sofa.id) took = true
+  }
+  assert.ok(took, 'o sofá liberado nunca foi escolhido')
+  // atividade: agentes livres passando horas no escritório nunca usam o lugar reservado
+  const seat = world.islands[0].spots.find((s) => s.pose !== 'stand')!
+  const life = new Life(world, seeded(7))
+  assert.ok(life.claim(seat.id))
+  const free = members(() => 'free')
+  for (let t = 0; t < 3600; t += 0.5) {
+    life.update(free, t)
+    for (const m of free) assert.notEqual(life.goal(m.id)?.spot?.id, seat.id, 'agente usou o lugar reservado')
+  }
+  // um lugar já ocupado não pode ser reservado, e reservar outro libera o primeiro
+  const busy = world.islands.flatMap((i) => i.spots).find((s) => !life.isFree(s.id) && s.id !== seat.id)
+  if (busy) assert.equal(life.claim(busy.id), false)
+  const other = world.islands.flatMap((i) => i.spots).find((s) => life.isFree(s.id))!
+  assert.ok(life.claim(other.id, USER))
+  assert.ok(life.isFree(seat.id), 'a reserva anterior ficou presa')
+})
+
+test('gatos compõem sempre a cena (mínimo 1, 1 a cada 3 projetos) com cantinho no canto sem baia', () => {
+  assert.equal(catCount(0), 1)
+  assert.equal(catCount(1), 1)
+  assert.equal(catCount(2), 1)
+  assert.equal(catCount(3), 1)
+  assert.equal(catCount(5), 1)
+  assert.equal(catCount(6), 2)
+  assert.equal(catCount(9), 3)
+  assert.equal(catCount(12), 4)
+
+  const cornerItems = ['cat-tree', 'cat-cave-bed', 'crinkle-cat-tunnel', 'cat-grass-planter', 'cat-food-bowl']
+  for (const count of [0, 1, 6, 12]) {
+    const { world } = office(count, 1)
+    assert.equal(world.cats.length, catCount(count))
+    assert.deepEqual(
+      world.cats.map((c) => c.model),
+      Array.from({ length: catCount(count) }, (_, i) => CAT_MODELS[i % CAT_MODELS.length]),
+    )
+    const decorModels = world.decor.filter((it) => it.kind === 'model')
+    for (const item of cornerItems) {
+      const placed = decorModels.find((it) => it.name === item)
+      assert.ok(placed, `faltou ${item} com ${count} projetos`)
+      // Sempre no canto sudoeste da parede, fora da faixa das baias (x < x0 + 2.6)
+      assert.ok(placed.x < world.bounds[0] + 2.4, `${item} invadiu área de baias`)
+      assert.ok(placed.z > world.bounds[3] - 3.0, `${item} fora do canto sul`)
+    }
+    const nav = new Life(world, seeded(5)).nav
+    for (const cat of world.cats) {
+      const start = nav.snap(cat.home)
+      assert.ok(nav.free(...start), `${cat.id} começou bloqueado`)
+      for (const target of world.catSpots.slice(0, 6)) {
+        const goal = nav.snap(target)
+        const path = nav.path(start, goal)
+        assert.ok(Array.isArray(path), `${cat.id} sem rota para ponto do cantinho`)
+      }
+    }
+  }
 })

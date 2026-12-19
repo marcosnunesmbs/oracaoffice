@@ -1,0 +1,10 @@
+Polyfork — https://polyfork.dev/licensing
+Original Three.js ES modules. See each file header for its license and source.
+Used in the Orca Office scene and character editor.
+
+https://polyfork.dev/asset/man-walking-base
+https://polyfork.dev/asset/farm-worker-with-spade-base
+https://polyfork.dev/asset/office-worker-base
+https://polyfork.dev/asset/woman-with-shopping-bag-base
+https://polyfork.dev/asset/food-delivery-rider-base
+https://polyfork.dev/asset/office-worker-in-a-light-suit-base

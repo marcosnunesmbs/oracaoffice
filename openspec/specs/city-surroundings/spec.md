@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Colocar o escritório dentro de um bairro, opcionalmente, com céu que acompanha a hora do dia, iluminação noturna e tráfego, e deixar o usuário sair pela porta em primeira pessoa.
+Colocar o escritório dentro de um bairro, opcionalmente, com céu que acompanha a hora do dia, iluminação noturna e tráfego, visto de dentro pelas janelas e pela porta.
 
 ## Scope
 
@@ -10,7 +10,7 @@ Incluído:
 - Ligar e desligar o cenário externo
 - Hora da cidade (relógio local, noite fixa, dia fixo), céu, sol, lua e iluminação pública
 - Prédio do escritório com porta e janelas para a rua
-- Caminhar até a calçada em primeira pessoa
+- Porta e janelas como cenário (a terceira pessoa não sai do escritório)
 
 Fora do escopo:
 - Câmera e controles em geral — ver `office-navigation`
@@ -72,24 +72,18 @@ While the city is shown, the toolbar SHALL offer a time button that cycles "Hor�
 - **WHEN** a cidade está desligada
 - **THEN** o botão de hora não aparece.
 
-### Requirement: Leaving through the door
+### Requirement: Office door is scenery
 
-In first person with the city shown, the user SHALL be able to walk out through the office door down to the sidewalk in front of the building, with the ground sloping to street level, and SHALL be stopped by the walls everywhere else. With the city hidden, walking SHALL stay inside the office.
+With the city shown, the office door and windows SHALL remain part of the street-facing wall, but walking in third person SHALL stay inside the office: the door SHALL stop the user's character like any other wall.
 
-#### Scenario: Sair pela porta
+#### Scenario: Andar até a porta
 
-- **GIVEN** primeira pessoa com a cidade ligada
-- **WHEN** o usuário anda até a porta e continua
-- **THEN** ele desce até a calçada e pode olhar a rua
-- **AND** não atravessa as paredes fora da porta.
+- **GIVEN** terceira pessoa com a cidade ligada
+- **WHEN** o usuário anda com o personagem até a porta e continua
+- **THEN** o personagem para na porta, como em qualquer parede externa, e pode olhar a rua pelas janelas.
 
-#### Scenario: Limite da calçada
+#### Scenario: Posição salva na calçada
 
-- **WHEN** o usuário continua andando para a rua
-- **THEN** ele para pouco depois da calçada, sem atravessar a rua.
-
-#### Scenario: Cidade desligada
-
-- **GIVEN** primeira pessoa com a cidade desligada
-- **WHEN** o usuário anda contra a parede da porta
-- **THEN** ele para na parede, como em qualquer outra parede externa.
+- **GIVEN** uma posição salva na calçada por uma versão anterior
+- **WHEN** o escritório abre em terceira pessoa
+- **THEN** o personagem do usuário aparece dentro do escritório, junto à porta.

@@ -17,6 +17,7 @@ export type Act =
   | 'coffee'
   | 'order'
   | 'pingpong'
+  | 'pool'
   | 'watch'
   | 'read'
   | 'write'
@@ -60,6 +61,7 @@ export type Item =
     }
   | { kind: 'bean'; x: number; z: number; color: string }
   | { kind: 'pingpong'; x: number; z: number; group: string }
+  | { kind: 'pool'; x: number; z: number; group: string }
   | { kind: 'npc'; x: number; z: number; rot: number; seed: string; look: 'barista' }
 export type IslandKind = 'lounge' | 'games' | 'cafe' | 'garden'
 export type Island = {
@@ -70,10 +72,28 @@ export type Island = {
   items: Item[]
   spots: Spot[]
 }
+export const CAT_MODELS = [
+  'siamese-cat',
+  'ragdoll-cat',
+  'arched-black-cat',
+  'tabby-cat',
+] as const
+export type CatModel = (typeof CAT_MODELS)[number]
+export type Cat = {
+  id: string
+  model: CatModel
+  home: [number, number]
+  face: number
+}
+export function catCount(projects: number) {
+  return Math.max(1, Math.floor(projects / 3))
+}
 export type World = {
   rooms: Room[]
   islands: Island[]
   decor: Item[]
+  cats: Cat[]
+  catSpots: [number, number][]
   obstacles: Rect[]
   tall: Rect[] // obstacles taller than a standing person's eye: they block the view
   bounds: Rect // inside of the perimeter walls
@@ -140,11 +160,16 @@ const SIZE: Record<string, [number, number]> = {
   'phone-booth': [0.8, 0.8],
   'huddle-booth': [1.6, 1.6],
   'fire-extinguisher': [0.24, 0.17],
+  'cat-tree': [0.61, 0.6],
+  'cat-cave-bed': [0.45, 0.42],
+  'crinkle-cat-tunnel': [0.43, 0.92],
+  'cat-grass-planter': [0.17, 0.16],
+  'cat-food-bowl': [0.16, 0.16],
 }
 
 // Parts that rise above eye height (~1.6 m). Desks, sofas, tables and the
 // pods' low walls stay below it, so one can look across them.
-const TALL = new Set([
+export const TALL = new Set([
   'wire-shelving-rack',
   'potted-olive-tree',
   'arc-floor-lamp',
@@ -282,6 +307,8 @@ export function buildWorld(snap: Packet, seats: Seats): World {
         ])
       else if (it.kind === 'pingpong')
         obstacles.push([it.x - 1.1, it.z - 0.6, it.x + 1.1, it.z + 0.6])
+      else if (it.kind === 'pool')
+        obstacles.push([it.x - 1.25, it.z - 0.75, it.x + 1.25, it.z + 0.75])
       else if (it.kind === 'npc')
         obstacles.push([it.x - 0.25, it.z - 0.25, it.x + 0.25, it.z + 0.25])
     islands.push(island)
@@ -289,7 +316,15 @@ export function buildWorld(snap: Packet, seats: Seats): World {
   const decor = endDecor(bounds)
   for (const it of decor)
     if (it.kind === 'model') solid(footprint(it.name, it.x, it.z, it.rot), it.name)
-  return { rooms, islands, decor, obstacles, tall, bounds, band: BAND }
+  const catSpots = buildCatSpots(bounds, islands, rooms)
+  const totalCats = catCount(projects.length)
+  const cats: Cat[] = Array.from({ length: totalCats }, (_, i) => ({
+    id: 'cat-' + i,
+    model: CAT_MODELS[i % CAT_MODELS.length],
+    home: catSpots[i % Math.min(catSpots.length, 5)],
+    face: (i * 1.1) % (Math.PI * 2),
+  }))
+  return { rooms, islands, decor, cats, catSpots, obstacles, tall, bounds, band: BAND }
 }
 
 function makeIsland(index: number, kind: IslandKind, cx: number): Island {
@@ -353,7 +388,7 @@ function makeIsland(index: number, kind: IslandKind, cx: number): Island {
     spot(2.4, 1.85, R, 'stand', 'read', [2.4, 0.6])
     m('floor-houseplant', 3.75, 2.35)
   } else if (kind === 'games') {
-    box(0, 0.01, -0.8, [6.4, 0.02, 4], '#34506e')
+    box(0, 0.01, -1.1, [5.6, 0.02, 3.4], '#34506e')
     box(0, 0.25, -2.55, [2.2, 0.5, 0.5], '#2a2a2e')
     m('wall-display', 0, -2.62)
     box(0.65, 0.535, -2.5, [0.34, 0.07, 0.24], '#ececec')
@@ -361,20 +396,24 @@ function makeIsland(index: number, kind: IslandKind, cx: number): Island {
     for (const sx of [-1.4, 1.4]) box(sx, 0.45, -2.55, [0.24, 0.9, 0.24], '#1d1d22')
     const beans = ['#f4c430', '#3a86ff', '#8ac926', '#ff595e']
     ;[-1.5, -0.5, 0.5, 1.5].forEach((sx, i) => {
-      const z = i === 0 || i === 3 ? -0.85 : -0.6
+      const z = i === 0 || i === 3 ? -0.95 : -0.7
       items.push({ kind: 'bean', x: cx + sx, z, color: beans[i] })
-      spot(sx, z, R, 'low', 'game', [sx, 0.55])
+      spot(sx, z, R, 'low', 'game', [sx, 0.45])
     })
-    spot(-2.6, -0.2, R - 0.35, 'stand', 'watch', [-2.6, 0.6])
+    spot(-2.35, -0.35, R - 0.35, 'stand', 'watch', [-2.35, 0.55])
+    const poolGroup = 'pool' + index
+    items.push({ kind: 'pool', x: cx - 2.15, z: 2.15, group: poolGroup })
+    spot(-3.95, 2.15, E, 'stand', 'pool', [-3.95, 0.85], { group: poolGroup })
+    spot(-0.35, 2.15, -E, 'stand', 'pool', [-0.35, 0.85], { group: poolGroup })
     const group = 'pp' + index
-    items.push({ kind: 'pingpong', x: cx + 1.2, z: 2.2, group })
-    spot(-0.45, 2.2, E, 'stand', 'pingpong', [-0.45, 1.2], { group })
-    spot(2.85, 2.2, -E, 'stand', 'pingpong', [2.85, 1.2], { group })
-    m('drinks-fridge', -3.5, 2.45, R)
-    spot(-3.5, 1.7, R, 'stand', 'coffee', [-3.5, 1])
-    m('waste-sorting-station', -2.4, 2.6, R)
-    m('potted-olive-tree', -3.7, -2.3)
-    m('floor-houseplant', 3.7, -2.3, E)
+    items.push({ kind: 'pingpong', x: cx + 2.35, z: 2.15, group })
+    spot(0.7, 2.15, E, 'stand', 'pingpong', [0.7, 0.85], { group })
+    spot(4.0, 2.15, -E, 'stand', 'pingpong', [4.0, 0.85], { group })
+    m('drinks-fridge', -4.2, -1.6, E)
+    spot(-3.35, -1.6, -E, 'stand', 'coffee', [-3.35, 0.4])
+    m('waste-sorting-station', -4.2, -0.45, E)
+    m('potted-olive-tree', -3.35, -2.65)
+    m('floor-houseplant', 3.85, -2.3, E)
   } else if (kind === 'cafe') {
     for (let gx = -3; gx <= 3; gx += 2)
       for (const gz of [-2, 0]) m('cafe-encaustic-floor-tile', gx, gz)
@@ -467,9 +506,43 @@ function endDecor([x0, z0, x1, z1]: Rect): Item[] {
   for (const [x, z] of [
     [x0 + 0.7, z0 + 0.7],
     [x1 - 0.7, z0 + 0.7],
-    [x0 + 0.7, z1 - 0.7],
     [x1 - 0.7, z1 - 0.7],
   ])
     m('potted-olive-tree', x, z)
+  // Cat corner in the bay-free southwest wall corner — always part of the office.
+  out.push({
+    kind: 'box',
+    x: x0 + 1.05,
+    y: 0.008,
+    z: z1 - 1.45,
+    size: [1.85, 0.016, 2.55],
+    color: '#d8cbb8',
+  })
+  m('cat-tree', x0 + 0.5, z1 - 0.5, Math.PI * 0.75)
+  m('cat-cave-bed', x0 + 0.42, z1 - 1.32, E)
+  m('crinkle-cat-tunnel', x0 + 0.55, z1 - 2.3, 0.16)
+  m('cat-food-bowl', x0 + 1.18, z1 - 0.34, Math.PI)
+  m('cat-grass-planter', x0 + 1.54, z1 - 0.34, Math.PI)
   return out
+}
+
+function buildCatSpots([x0, , x1, z1]: Rect, islands: Island[], rooms: Room[]): [number, number][] {
+  const spots: [number, number][] = [
+    // Around the southwest cat corner (bed, bowl, tunnel, tree, rug edge)
+    [x0 + 1.25, z1 - 1.25],
+    [x0 + 1.25, z1 - 2.25],
+    [x0 + 1.45, z1 - 0.85],
+    [x0 + 1.85, z1 - 1.65],
+    [x0 + 1.55, z1 - 3.1],
+    // Open ends of the central band
+    [x0 + 1.55, 0.2],
+    [x1 - 1.55, 0.2],
+  ]
+  for (const island of islands) {
+    spots.push([island.x - 3.4, 0.6], [island.x + 3.4, 0.6], [island.x, -3.5], [island.x, 3.5])
+  }
+  for (const room of rooms) {
+    spots.push([room.x, room.front - room.dir * 0.45])
+  }
+  return spots
 }

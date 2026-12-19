@@ -26,6 +26,14 @@ const feed = new Feed()
 const usage = new UsageReader()
 const skills = new SkillReader()
 const settings = new SettingsStore()
+feed.onInventory = (p, inventory) => {
+  try {
+    settings.observe(p, inventory)
+  } catch (error) {
+    // A disk error should not interrupt the inventory stream.
+    console.error('Cannot persist office preferences', error)
+  }
+}
 // The office language: the saved choice, else Orca's, else the machine's, else English.
 const machineLocale = Intl.DateTimeFormat().resolvedOptions().locale
 async function language() {
@@ -97,6 +105,7 @@ app.use((req, res, next) => {
   }
   next()
 })
+app.use('/api/preferences', express.json({ limit: '512kb' }))
 app.use('/api', express.json({ limit: '64kb' }), (req, res, next) => {
   res.set('Cache-Control', 'no-store')
   next()
@@ -137,6 +146,14 @@ app.use('/api', (req, res, next) => {
   }
   next()
 })
+app.get('/api/preferences', (_req, res) => res.json(settings.snapshot()))
+app.post('/api/preferences', (req, res) => {
+  if (!settings.updatePreferences(req.body)) {
+    res.status(400).json({ error: 'invalid_settings' })
+    return
+  }
+  res.json(settings.snapshot())
+})
 app.get('/api/events', (req, res) => {
   res.set({
     'Content-Type': 'text/event-stream',
@@ -144,12 +161,16 @@ app.get('/api/events', (req, res) => {
     Connection: 'keep-alive',
   })
   res.flushHeaders()
+  const stopPreferences = settings.subscribe((prefs) => {
+    res.write('event: preferences\ndata: ' + JSON.stringify(prefs) + '\n\n')
+  })
   const unsubscribe = feed.subscribe((p) =>
     res.write('data: ' + JSON.stringify(p) + '\n\n'),
   )
   const heartbeat = setInterval(() => res.write(': heartbeat\n\n'), 15000)
   res.on('close', () => {
     clearInterval(heartbeat)
+    stopPreferences()
     unsubscribe()
   })
 })
@@ -158,13 +179,23 @@ app.get('/api/theme', async (_req, res) => {
   const { theme } = await currentOrca()
   res.json({ ...theme, language: await language() })
 })
-// Office-wide settings (only the language for now), saved outside Orca's files.
+// Office-wide language setting, saved outside Orca's files.
 app.post('/api/settings', async (req, res) => {
   if (!settings.setLanguage(req.body?.language)) {
     res.status(400).json({ error: 'invalid_settings' })
     return
   }
   res.json({ language: await language() })
+})
+// The user's own character, kept with the office settings so every device shows the same one.
+app.get('/api/avatar', (_req, res) => res.json({ avatar: settings.get().avatar }))
+app.post('/api/avatar', (req, res) => {
+  const avatar = settings.setAvatar(req.body?.avatar)
+  if (!avatar) {
+    res.status(400).json({ error: 'invalid_avatar' })
+    return
+  }
+  res.json({ avatar })
 })
 // Provider usage limits; read from Orca only when a client asks (~once a minute).
 app.get('/api/usage', async (_req, res) => res.json(await usage.read()))

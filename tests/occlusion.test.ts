@@ -69,7 +69,7 @@ test('preserva a opacidade relativa de vidros e não clona materiais compartilha
   sys.dispose()
 })
 
-test('modo desabilitado (primeira pessoa) e reset() restauram opacidade sem afetar o alvo', () => {
+test('modo desabilitado e reset() restauram opacidade sem afetar o alvo', () => {
   const sys = new OcclusionSystem(0.16, 12)
   const wall = makeWall(0, 1.3, 0, [6, 2.6, 0.3])
   const unregister = sys.register(wall.group)
@@ -91,4 +91,21 @@ test('modo desabilitado (primeira pessoa) e reset() restauram opacidade sem afet
   unregister()
   assert.equal(wall.mesh.material, wall.mat)
   assert.equal(sys.findOccluded(eye, target, true).size, 0)
+})
+
+test('terceira pessoa remove obstáculos que cobrem lados diferentes do personagem', () => {
+  const sys = new OcclusionSystem()
+  const left = makeWall(-0.2, 1, 2, [0.2, 1, 0.1])
+  const right = makeWall(0.2, 1, 2, [0.2, 1, 0.1])
+  sys.register(left.group)
+  sys.register(right.group)
+  const eye = new THREE.Vector3(0, 1, 4)
+  const center = new THREE.Vector3(0, 1, 0)
+  const sides = [new THREE.Vector3(-0.4, 1, 0), new THREE.Vector3(0.4, 1, 0)]
+  assert.equal(sys.update(eye, center, 0, true).size, 0)
+  assert.equal(sys.update(eye, sides, 0, true, 0).size, 2)
+  for (const wall of [left, right]) assert.equal(wall.mesh.material.opacity, 0)
+  sys.update(eye, center, 0, true)
+  for (const wall of [left, right]) assert.equal(wall.mesh.material, wall.mat)
+  sys.dispose()
 })

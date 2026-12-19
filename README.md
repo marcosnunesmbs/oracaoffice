@@ -32,6 +32,7 @@
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
 - [Using the office](#using-the-office)
+- [Your character](#your-character)
 - [Language](#language)
 - [Install as an app (PWA)](#install-as-an-app-pwa)
 - [Remote access and security](#remote-access-and-security)
@@ -59,10 +60,11 @@
 
 **Get around**
 - Orbit camera with automatic framing, follow-the-agent, on-screen pad and keyboard controls.
-- First-person mode: walk among the desks at eye height, click an agent to teleport next to it — it turns its head to look at you.
+- In third person, the camera follows above and behind your character. Move the mouse to adjust the angle. The crosshair identifies nearby agents, terminals, seats and cats. Click an agent to approach it, or walk over and sit on an available sofa or chair. Walls and tall furniture fade when they cover your character.
 - Counters, a searchable project directory, hide projects you don't care about, fullscreen.
-- Optional city around the office with a real-time sky (sun, moon phase, stars), street lights, traffic and a door you can walk out of.
+- Optional city around the office with a real-time sky (sun, moon phase, stars), street lights, traffic, and windows and a door on the street side of the office.
 - Colors follow the theme currently active in Orca, including plugin themes.
+- Choose from six Polyfork models, generate variations, and adjust proportions, colors, eyewear, watches and model-specific accessories. Your saved character follows you across devices.
 - Interface in English or Brazilian Portuguese: it follows Orca's language by default, and the globe button in the top bar sets one for the whole office.
 
 ## Requirements
@@ -102,21 +104,35 @@ Settings are read from environment variables or from a `.env` file in the projec
 | `PORT` | `4317` | HTTP port. |
 | `HOST` | `0.0.0.0` | Address to listen on. Use `127.0.0.1` to keep the office on this machine only. |
 | `ALLOWED_ORIGINS` | — | Comma-separated extra `http(s)` origins allowed to open the office, e.g. a domain behind a tunnel. |
-| `ORCA_OFFICE_DATA` | per-user app data | Folder for the office's own `settings.json` (the chosen language). Defaults to `%APPDATA%\orca-office` on Windows. |
+| `ORCA_OFFICE_DATA` | per-user app data | Folder for the office's own `settings.json` (language, character, shared preferences, desk assignments and unread alerts). Defaults to `%APPDATA%\orca-office` on Windows. |
 | `ORCA_CLI_COMMAND` | auto | Path to the Orca CLI. Otherwise `%LOCALAPPDATA%\Programs\orca\resources\bin\orca.exe`, then `orca` / `orca-ide` on `PATH`. |
 
 ## Using the office
 
-| Action | Orbit view | First person |
+| Action | Orbit view | Third person |
 |---|---|---|
-| Look around | Drag to orbit, wheel to zoom | Drag to look (like games) |
+| Look around | Drag to orbit, wheel to zoom | Click the scene to capture the mouse and aim with the dot in the middle (Esc or Tab let go); on touch, drag to look |
 | Move | Arrows / WASD, on-screen pad | Arrows / WASD walk |
 | Turn | Shift + ←/→ or Q / E | Q / E |
 | Zoom | Shift + ↑/↓, + / −, PageUp / PageDown | — |
 | Re-frame / go to selection | Home | Home (teleports again) |
-| Open an agent | Click it, its desk, a counter entry or the directory | Click it to teleport next to it |
+| Open an agent | Click it, its desk, a counter entry or the directory | Aim and click it to teleport next to it |
+| Sit / stand up | — | Click a free seat within reach, or F with it in the crosshair; F or walking stands up |
 
-Keys are ignored while you type in the station or the sidebar. The toolbar on the right toggles first person, the city (and its time of day: local clock, fixed night, fixed day) and fullscreen.
+Keys are ignored while you type in the station, the sidebar or the character panel. The toolbar on the right opens your character, toggles third person, the city (and its time of day: local clock, fixed night, fixed day) and fullscreen.
+
+## Shared office preferences
+
+All browsers signed in to the same office share one set of preferences. When upgrading, first open the office in the browser and at the address where you used it before. After sign-in the office imports only settings that the server has yet to save. An older browser cannot restore a dismissed alert or replace an existing choice during import.
+
+The server saves hidden and expanded projects, the desktop sidebar, station width, view mode, orbit camera, character position, city visibility, time mode and desk assignments. A new visit restores the saved view. The local clock option uses the viewing device's time. Open tabs receive project, city and alert changes as they happen. Selecting an agent clears that turn's green highlight everywhere. The server keeps a short reply excerpt in `settings.json` while the alert is unread.
+
+## Your character
+
+Open the shirt button in the scene toolbar to choose a model. Generate a variation or edit proportions, colors and accessories. Each model keeps its draft while the editor is open. **Save** applies the current draft. Esc or **Cancel** discards the changes.
+
+- The editor and server share a per-model catalog. After changing the modules in `assets/polyfork-people/`, regenerate the catalog with `node scripts/people-catalog.mjs`. Older saved appearances carry over compatible colors, build, glasses and watches.
+- The look is saved in `settings.json` under `ORCA_OFFICE_DATA`, next to the language, so your phone and every other browser show the same character; open tabs pick it up when you come back to them.
 
 ## Language
 
@@ -176,8 +192,9 @@ server/            Express app, Orca CLI bridge, feed, auth, theme, usage and sk
 src/               React client: HUD, station, 3D scene and its pure, testable modules
   i18n/            interface catalogs (pt-BR, en) and the translate helpers
   world.ts         floor layout: project pods, leisure islands, obstacles
-  life.ts          navigation grid, agent routines, first-person helpers
-  scene.tsx        R3F scene: rooms, avatars, camera (orbit + first person)
+  life.ts          navigation grid, agent routines, third-person helpers
+  scene.tsx        R3F scene: rooms, avatars, camera (orbit + third person)
+  follow-camera.ts Third-person framing and crosshair alignment
   city*.ts(x)      optional city, sky and traffic
 public/            PWA manifest, icons, favicon and service worker
 assets/            Polyfork 3D kits (GLB models and character makers)
@@ -192,6 +209,7 @@ scripts/          icons.mjs (PWA icons from the header logo), screenshots.mjs (R
 npm test                 # unit tests (node:test via tsx)
 npx tsx --test --test-name-pattern "assentos" tests/office.test.ts   # a single test
 npm run build            # type-check + production bundle
+node tests/preferences-browser.mjs  # two isolated browser profiles after npm run build
 node tests/browser.mjs   # UI walkthrough in headless Edge (server running, ADMIN_PASSWORD set)
 node scripts/icons.mjs   # regenerate public/ icons and favicon.ico
 node scripts/screenshots.mjs   # regenerate the README screenshots (dev server running, mocked data)
@@ -199,7 +217,8 @@ node scripts/screenshots.mjs   # regenerate the README screenshots (dev server r
 
 - `npm run dev` runs Express with Vite in middleware mode; there is **no HMR** and no server watch: reload the page after client changes and restart it after server changes.
 - `tests/browser.mjs` signs in with `ADMIN_PASSWORD` (from the environment or `.env`) and mocks inventory, history, screens and sends, so it never touches your real sessions. Use `OFFICE_URL` and `BROWSER_CHANNEL` to point it elsewhere.
-- `http://127.0.0.1:4317/tests/pose.html?pulses=1` (dev only) shows every character pose and gesture side by side.
+- `http://127.0.0.1:4317/tests/pose.html?pulses=1` (dev only) shows every character pose and gesture side by side; `tests/wardrobe.html` (`?variation=1`, `?extras=1`, `?sit=1`) shows the six bases, accessories and poses; `tests/cats.html` (`?act=roll`, `?t=1.5`) shows the cats' click actions.
+- `vite.config.ts` only exposes the kit's full character generator (the kit's own `createAsset()` dresses a fixed outfit); never edit the kit files.
 - ⚠️ `node tests/live-chat.mjs --create-test-session` launches a **real** Orca agent session and sends it messages. Run it only on purpose.
 - Behavior is specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec) in `openspec/specs/` (presence, station, life, identity, navigation, theme, usage limits, local service, access control, city). Update the matching spec when behavior changes and keep `openspec validate --specs --strict` passing.
 - `CLAUDE.md` holds a detailed architecture guide, useful for humans and coding agents alike.
@@ -224,7 +243,7 @@ Any new API route must stay behind the Host/Origin check and the session check.
 
 ## Credits and licences
 
-3D models and character makers come from [Polyfork](https://polyfork.dev) kits in `assets/` (`kit-office`, `kit-modern-restaurant-cafe`, `polyfork-city`, `polyfork-decor`). Each kit folder carries its own `LICENSE.txt` and/or `CREDITS.txt`:
+3D models and character makers come from [Polyfork](https://polyfork.dev) kits in `assets/` (`kit-office`, `kit-modern-restaurant-cafe`, `polyfork-city`, `polyfork-decor`, `polyfork-people`). Each kit folder carries its own `LICENSE.txt` and/or `CREDITS.txt`:
 
 - The mesh files (`.glb`) are available under **CC BY 4.0** (credit lines in each `CREDITS.txt`) or the Polyfork licence.
 - The character makers (`.mjs`) and anything else in those kits are under the **Polyfork licence only** — see <https://polyfork.dev/licensing>.

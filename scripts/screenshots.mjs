@@ -1,6 +1,7 @@
 // Regenerates the README screenshots (docs/screenshot.png in English, docs/screenshot-pt-BR.png) with
 // mocked, realistic data — nothing from the real Orca sessions. Needs `npm run dev` running and
 // ADMIN_PASSWORD (env or .env), since the 3D models need a session. Usage: node scripts/screenshots.mjs
+import { mockOffice } from './mock-office.mjs'
 import { chromium } from 'playwright'
 const base = process.env.OFFICE_URL || 'http://127.0.0.1:4317'
 try {
@@ -40,15 +41,7 @@ const packet = {
   projects, people, screens, revision: 0, base: true, at: Date.now(), ms: 5,
   partial: false, error: '', removed: {}, notes: [],
 }
-await page.addInitScript((p) => {
-  window.EventSource = class {
-    constructor() {
-      window.officeEmit = (p) => this.onmessage({ data: JSON.stringify(p) })
-      setTimeout(() => window.officeEmit(p), 20)
-    }
-    close() {}
-  }
-}, packet)
+await mockOffice(page, packet)
 let language = { effective: 'en', choice: 'auto', orca: 'en' }
 await page.route('**/api/auth/status', (r) => r.fulfill({ json: { authenticated: true, language: language.effective } }))
 await page.route('**/api/theme', async (r) => r.fulfill({ json: { ...(await (await r.fetch()).json()), language } }))

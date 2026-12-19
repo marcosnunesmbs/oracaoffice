@@ -1,12 +1,12 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { OfficeScene } from './scene'
+import { clearPreferences, loadPreferences, usePreferences, useSaveError } from './preferences'
 import {
   allocate,
   nextStationWidth,
   parseStationWidth,
   save,
-  saved,
   STATION_WIDTHS,
   useOffice,
   visibleSnapshot,
@@ -29,6 +29,10 @@ import { LANGS, type LanguageChoice, type LanguageState } from '../server/langua
 import { fallback } from '../server/palette'
 import { drive, useDriveKeys, useView, type Axis } from './drive'
 import { nameOf } from './characters'
+import { AvatarBuilder } from './avatar-builder'
+import { Crosshair } from './crosshair'
+import { escReleasesLock } from './aim'
+import { useAvatar } from './self'
 import { usePortrait } from './portrait'
 import { ProviderLogo, providerKey } from './provider'
 import { Markdown } from './markdown.tsx'
@@ -91,6 +95,7 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
     'turn-right': 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8 M21 3v5h-5',
     eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
     globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M3 12h18 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18',
+    shirt: 'M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c0 2-1.5 3-3 3S8 5 8 3Z',
     'eye-off': 'M3 3l18 18 M10.6 10.6a3 3 0 0 0 4.2 4.2 M9.9 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-4.1 4.9 M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 4.4-1',
   }
   return (
@@ -833,7 +838,8 @@ function useFullscreen(target: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const sync = () => setNative(document.fullscreenElement === target.current)
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setFocus(false)
+      // the Esc that released the captured mouse doesn't also leave focus mode
+      if (e.key === 'Escape' && !escReleasesLock()) setFocus(false)
     }
     document.addEventListener('fullscreenchange', sync)
     window.addEventListener('keydown', key)
@@ -930,7 +936,7 @@ function NavPad({ beside, person }: { beside: boolean; person: boolean }) {
     </div>
   )
 }
-// Darkens the stage for a moment while the user is teleported (first person).
+// Darkens the stage for a moment while the user is teleported (third person).
 function Fade() {
   const el = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -947,29 +953,30 @@ function Fade() {
   }, [])
   return <div ref={el} className="fade" aria-hidden="true" />
 }
+const noProjects: Record<string, boolean> = {}
 function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?: Lang }) {
+  const prefs = usePreferences()
+  const saveFailed = useSaveError()
+  const expanded = prefs.expanded ?? noProjects
+  const hidden = prefs.hidden ?? noProjects
+  const city = prefs['show-city'] ?? false
+  const cityTime = prefs['city-time-mode'] ?? 'clock'
+  const stationWidth = parseStationWidth(prefs['station-width'])
+  const [mobileList, setMobileList] = useState(false)
+  const narrow = () => window.matchMedia('(max-width: 650px)').matches
+  const list = narrow() ? mobileList : prefs.sidebar ?? true
   const { snap, online, notices, read } = useOffice(),
     { look, language, applyLanguage } = useOrcaTheme(initialLang),
     usage = useUsage(),
     [selection, setSelection] = useState<Selection>(null),
     [query, setQuery] = useState(''),
     [menu, setMenu] = useState<string | null>(null),
-    [expanded, setExpanded] = useState<Record<string, boolean>>(() => saved('expanded', {})),
-    [hidden, setHidden] = useState<Record<string, boolean>>(() => saved('hidden', {})),
     [view, setView] = useState(0),
     [mode, setMode] = useView(),
-    [city, setCity] = useState(() => saved<boolean>('show-city', false) === true),
-    [cityTime, setCityTime] = useState<CityTimeMode>(() => {
-      const stored = saved<string>('city-time-mode', 'clock')
-      return stored === 'day' || stored === 'night' ? stored : 'clock'
-    }),
-    [list, setList] = useState(
-      () => !window.matchMedia('(max-width: 650px)').matches && saved('sidebar', true),
-    ),
-    [stationWidth, setStationWidth] = useState<StationWidth>(() =>
-      parseStationWidth(saved('station-width', 'S')),
-    ),
+    [building, setBuilding] = useState(false),
     [stationMinimized, setStationMinimized] = useState(false)
+  // the user's character: fetched once and again when the window regains focus
+  useAvatar()
   const stage = useRef<HTMLElement>(null),
     { full, focus, toggle } = useFullscreen(stage)
   const cityClock = cityTimeModes[cityTime]
@@ -985,10 +992,7 @@ function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?:
     return () => document.removeEventListener('pointerdown', away)
   }, [menu])
   const visible = useMemo(() => visibleSnapshot(snap, hidden), [snap, hidden])
-  const allSeats = useMemo(() => allocate(saved('seats', {}), snap.people), [snap.people])
-  useEffect(() => {
-    if (snap.at) save('seats', allSeats)
-  }, [allSeats, snap.at])
+  const allSeats = useMemo(() => allocate(prefs.seats ?? {}, snap.people), [prefs.seats, snap.people])
   const visibleSeats = useMemo(() => {
     const out: Seats = {}
     for (const p of visible.projects) if (allSeats[p.id]) out[p.id] = allSeats[p.id]
@@ -1005,19 +1009,20 @@ function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?:
             ? snap.screens.find((t) => t.id === s.id)?.project
             : undefined
   const setProjectHidden = (id: string, off: boolean) => {
-    setHidden((all) => {
-      const next = { ...all }
-      if (off) next[id] = true
-      else delete next[id]
-      save('hidden', next)
-      return next
-    })
+    save('hidden', { [id]: off })
     if (off && (selection?.type === 'island' || ownerOf(selection) === id)) {
       setSelection(null)
       setStationMinimized(false)
     }
   }
-  const narrow = () => window.matchMedia('(max-width: 650px)').matches
+  // Another browser may hide the room currently open here.
+  const owner = ownerOf(selection)
+  useEffect(() => {
+    if (owner && hidden[owner]) {
+      setSelection(null)
+      setStationMinimized(false)
+    }
+  }, [owner, hidden])
   const choose = (s: Selection) => {
     const owner = ownerOf(s)
     if (owner && hidden[owner]) setProjectHidden(owner, false)
@@ -1027,30 +1032,16 @@ function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?:
       read(s.id)
       if (owner && !expanded[owner]) expand(owner, true)
     }
-    if (narrow()) setList(false)
+    if (narrow()) setMobileList(false)
   }
-  const cycleStationWidth = () =>
-    setStationWidth((current) => {
-      const next = nextStationWidth(current)
-      save('station-width', next)
-      return next
-    })
+  const cycleStationWidth = () => save('station-width', nextStationWidth(stationWidth))
   const close = () => choose(null)
   const home = () => {
     choose(null)
     setView((v) => v + 1)
   }
-  const expand = (id: string, value?: boolean) =>
-    setExpanded((all) => {
-      const next = { ...all, [id]: value ?? !all[id] }
-      save('expanded', next)
-      return next
-    })
-  const toggleList = () =>
-    setList((v) => {
-      if (!narrow()) save('sidebar', !v)
-      return !v
-    })
+  const expand = (id: string, value?: boolean) => save('expanded', { [id]: value ?? !expanded[id] })
+  const toggleList = () => narrow() ? setMobileList(!list) : save('sidebar', !list)
   const agent = visible.people.find(
       (p) => selection?.type === 'agent' && p.id === selection.id,
     ),
@@ -1348,14 +1339,20 @@ function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?:
               <Icon name="person" size={16} />
             </button>
             <button
+              className={'icon' + (building ? ' on' : '')}
+              aria-label={t('tools.avatar')}
+              aria-pressed={building}
+              title={t('tools.avatar')}
+              onClick={() => setBuilding(!building)}
+            >
+              <Icon name="shirt" size={16} />
+            </button>
+            <button
               className={'icon' + (city ? ' on' : '')}
               aria-label={t('tools.city')}
               aria-pressed={city}
               title={city ? t('tools.hideCity') : t('tools.showCity')}
-              onClick={() => {
-                save('show-city', !city)
-                setCity(!city)
-              }}
+              onClick={() => save('show-city', !city)}
             >
               <Icon name="city" size={16} />
             </button>
@@ -1367,10 +1364,7 @@ function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?:
                   mode: t(`cityTime.${cityTime}`),
                   next: t(`cityTime.${cityClock.next}`).toLowerCase(),
                 })}
-                onClick={() => {
-                  save('city-time-mode', cityClock.next)
-                  setCityTime(cityClock.next)
-                }}
+                onClick={() => save('city-time-mode', cityClock.next)}
               >
                 <Icon name={cityClock.icon} size={16} />
               </button>
@@ -1388,7 +1382,10 @@ function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?:
             {mode === 'person' ? t('help.person') : t('help.orbit')}
           </div>
           <NavPad beside={!!(agent || screen)} person={mode === 'person'} />
-          {(!online || !!snap.error || snap.partial) && (
+          <Crosshair person={mode === 'person'} />
+          {building && <AvatarBuilder onClose={() => setBuilding(false)} />}
+          {saveFailed && <div className="warning" role="alert">{t('preferences.savingFailed')}</div>}
+          {!saveFailed && (!online || !!snap.error || snap.partial) && (
             <div className="warning" role="status">
               {snap.error
                 ? describeError(lang, snap.error)
@@ -1631,6 +1628,31 @@ function LoginScreen({ onAuthenticated, lang }: { onAuthenticated: () => void; l
   )
 }
 
+// Hydrate before mounting the scene, including the first EventSource and
+// camera frame. No device defaults can overwrite the saved office on startup.
+function PreferencesGate({ lang, logout }: { lang: Lang; logout: () => void }) {
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  useEffect(() => {
+    if (state !== 'loading') return
+    let active = true
+    loadPreferences().then(
+      () => active && setState('ready'),
+      () => active && setState('failed'),
+    )
+    return () => { active = false }
+  }, [state])
+  useEffect(() => () => clearPreferences(), [])
+  if (state === 'ready') return <Office onLogout={logout} initialLang={lang} />
+  return (
+    <main className="login-screen" aria-busy={state === 'loading'}>
+      {state === 'failed' && <div>
+        <p role="alert">{translate(lang, 'preferences.failed')}</p>
+        <button onClick={() => setState('loading')}>{translate(lang, 'preferences.retry')}</button>
+      </div>}
+    </main>
+  )
+}
+
 function AuthGate() {
   const [state, setState] = useState<'checking' | 'locked' | 'open'>('checking')
   // The office language as the sign-in check reports it (the login screen has no other source).
@@ -1667,7 +1689,7 @@ function AuthGate() {
   if (state === 'checking') return <main className="login-screen" aria-busy="true" />
   if (state !== 'open') document.documentElement.lang = lang
   if (state === 'locked') return <LoginScreen lang={lang} onAuthenticated={() => setState('open')} />
-  return <Office onLogout={logout} initialLang={lang} />
+  return <PreferencesGate lang={lang} logout={logout} />
 }
 
 createRoot(document.getElementById('root')!).render(<AuthGate />)

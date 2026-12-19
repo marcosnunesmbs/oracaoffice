@@ -6,6 +6,16 @@ Wool Rug by Polyfork (https://polyfork.dev/asset/wool-rug-ab2bd1), CC BY 4.0
 Arc Floor Lamp by Polyfork (https://polyfork.dev/asset/arc-floor-lamp-fa0b5f), CC BY 4.0
 Table Lamp by Polyfork (https://polyfork.dev/asset/table-lamp-e25998), CC BY 4.0
 Floor Houseplant by Polyfork (https://polyfork.dev/asset/floor-houseplant-8fad17), CC BY 4.0
+Pool Table by Polyfork (https://polyfork.dev/asset/pool-table-1b3f86), CC BY 4.0
+Siamese Cat by Polyfork (https://polyfork.dev/asset/siamese-cat-4e8612), CC BY 4.0
+Ragdoll Cat by Polyfork (https://polyfork.dev/asset/ragdoll-cat-e88828), CC BY 4.0
+Black Cat by Polyfork (https://polyfork.dev/asset/arched-black-cat-407cf6), CC BY 4.0
+Cat by Polyfork (https://polyfork.dev/asset/cat-option-b-base), CC BY 4.0
+Cat Cave Bed by Polyfork (https://polyfork.dev/asset/cat-cave-bed-2f6f97), CC BY 4.0
+Crinkle Cat Tunnel by Polyfork (https://polyfork.dev/asset/crinkle-cat-tunnel-e60b2e), CC BY 4.0
+Cat Tree by Polyfork (https://polyfork.dev/asset/cat-tree-3278e2), CC BY 4.0
+Cat Grass Planter by Polyfork (https://polyfork.dev/asset/cat-grass-planter-dbe3aa), CC BY 4.0
+Cat Food Bowl by Polyfork (https://polyfork.dev/asset/cat-food-bowl-584f56), CC BY 4.0
 
 Framed Wall Art and Table Lamp use the Polyfork export with lived_in set to 0.
 

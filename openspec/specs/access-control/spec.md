@@ -29,7 +29,7 @@ The service MUST refuse to start when no admin password is configured, with a Po
 
 ### Requirement: Sign in
 
-The office SHALL show a sign-in screen with the logo and a password field until the browser has a valid session, and SHALL open the office as soon as the correct password is entered. A successful sign-in SHALL create a browser session that lasts 7 days, kept in a cookie that page scripts cannot read, not sent by cross-site requests, and marked secure when the office is reached over HTTPS.
+The office SHALL show a sign-in screen with the logo and a password field until the browser has a valid session, and SHALL open the office as soon as the correct password is entered. A successful sign-in SHALL create a browser session that lasts 7 days, kept in a cookie that page scripts cannot read, not sent by cross-site requests, and marked secure when the office is reached over HTTPS. The sign-in screen SHALL appear in the office's effective language, which the public session status reports.
 
 #### Scenario: Senha correta
 
@@ -47,6 +47,13 @@ The office SHALL show a sign-in screen with the logo and a password field until 
 
 - **WHEN** a entrada acontece por uma origem HTTPS (inclusive atrás de um túnel que informa o protocolo original)
 - **THEN** o cookie da sessão só é enviado em conexões seguras.
+
+#### Scenario: Tela de senha no idioma do escritório
+
+- **GIVEN** o idioma efetivo do escritório é inglês
+- **WHEN** alguém sem sessão abre o escritório
+- **THEN** a tela de senha, seus avisos ("Senha inválida.", "Muitas tentativas…") e o botão de entrar aparecem em inglês
+- **AND** a tela não oferece troca de idioma, que exige sessão.
 
 ### Requirement: Sign-in rate limit
 

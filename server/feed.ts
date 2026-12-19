@@ -83,6 +83,7 @@ export class Feed {
   private running = false
   private continuous = false
   private failures = 0
+  onInventory?: (packet: Packet, data: Inventory) => void
   constructor(
     private read = inventory,
     private delay = 2000,
@@ -148,6 +149,7 @@ export class Feed {
       Object.assign(p, { [k]: diff.changed })
       p.removed[k] = diff.removed
     }
+    if (!p.error) this.onInventory?.(p, this.data)
     this.listeners.forEach((fn) => fn(p))
     this.running = false
     if (this.listeners.size)

@@ -4,6 +4,8 @@ import type { Act, Pose, Rect, Spot, World } from './world'
 import { BAND, hash } from './world'
 
 type XZ = [number, number]
+// A disc kept clear for one route (the user standing in the way).
+export type Around = { at: XZ; radius: number }
 
 // Occupancy grid with A* and line-of-sight smoothing.
 export class Nav {
@@ -78,19 +80,36 @@ export class Nav {
   snap(p: XZ): XZ {
     return this.free(...p) ? p : this.center(this.nearest(this.index(...p)))
   }
-  clear(a: XZ, b: XZ) {
+  // `around` blocks a disc for this one check (someone standing there), but
+  // never a move that leads out of it.
+  clear(a: XZ, b: XZ, around?: Around) {
     const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (this.cell * 0.5))
+    let was = around ? Math.hypot(a[0] - around.at[0], a[1] - around.at[1]) : 0
     for (let s = 0; s <= steps; s++) {
       const t = steps ? s / steps : 0
-      if (!this.free(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
-        return false
+      const x = a[0] + (b[0] - a[0]) * t,
+        z = a[1] + (b[1] - a[1]) * t
+      if (!this.free(x, z)) return false
+      if (around) {
+        const d = Math.hypot(x - around.at[0], z - around.at[1])
+        if (d < around.radius && d < was - 1e-9) return false
+        was = d
+      }
     }
     return true
   }
   // Path between two points; endpoints inside furniture snap to free cells.
-  path(from: XZ, to: XZ): XZ[] {
+  // With `around`, cells in that disc are blocked for this search only (moving
+  // away from its centre is still allowed) and an unreachable goal gives null.
+  path(from: XZ, to: XZ): XZ[]
+  path(from: XZ, to: XZ, around: Around): XZ[] | null
+  path(from: XZ, to: XZ, around?: Around): XZ[] | null {
     const start = this.nearest(this.index(...from)),
       goal = this.nearest(this.index(...to))
+    const away = (i: number) => {
+      const [x, z] = this.center(i)
+      return Math.hypot(x - around!.at[0], z - around!.at[1])
+    }
     const n = this.blocked.length
     const g = new Float32Array(n).fill(Infinity),
       came = new Int32Array(n).fill(-1),
@@ -153,6 +172,10 @@ export class Nav {
           if (nc < 0 || nr < 0 || nc >= this.cols || nr >= this.rows) continue
           const j = nr * this.cols + nc
           if (this.blocked[j] || closed[j]) continue
+          if (around) {
+            const d = away(j)
+            if (d < around.radius && d < away(i)) continue
+          }
           if (dx && dz && (this.blocked[r * this.cols + nc] || this.blocked[nr * this.cols + c]))
             continue
           const cost = g[i] + (dx && dz ? 1.414 : 1)
@@ -163,7 +186,8 @@ export class Nav {
           }
         }
     }
-    if (!found) return [to]
+    if (!found) return around ? null : [to]
+    if (around && Math.hypot(to[0] - around.at[0], to[1] - around.at[1]) < around.radius) return null
     const cells: XZ[] = []
     for (let i = goal; i !== -1; i = came[i]) cells.unshift(this.center(i))
     // string pulling, up to the exact target (not just its cell centre, which
@@ -172,7 +196,7 @@ export class Nav {
     let anchor: XZ = from,
       prev: XZ = from
     for (const p of [...cells.slice(1), to]) {
-      if (!this.clear(anchor, p)) {
+      if (!this.clear(anchor, p, around)) {
         out.push(prev)
         anchor = prev
       }
@@ -187,18 +211,30 @@ export class Nav {
 
 const STEP = 0.1 // longest sub-step, so a fast frame can't skip a thin partition
 
-// Moves the user by `delta`, stopping at furniture and walls and sliding along
-// them when the move is diagonal. Someone standing in a blocked cell (an old
-// saved position after the floor changed) is first put on the closest free one.
-export function stepPerson(nav: Nav, from: XZ, delta: XZ): XZ {
+// Radius of everyone's body on the floor: the user and the agents keep 2·BODY apart.
+export const BODY = 0.35
+
+// Moves the user by `delta`, stopping at furniture, walls and other people's
+// bodies and sliding along them when the move is diagonal. A sub-step that
+// would come closer than 2·radius to a body is refused, unless it moves away
+// (someone who walked into the user never traps them). Someone standing in a
+// blocked cell (an old saved position after the floor changed) is first put on
+// the closest free one.
+export function stepPerson(nav: Nav, from: XZ, delta: XZ, bodies: XZ[] = [], radius = BODY): XZ {
   const len = Math.hypot(delta[0], delta[1])
   let [x, z] = nav.snap(from)
   if (!len) return [x, z]
   const n = Math.ceil(len / STEP),
     dx = delta[0] / n,
     dz = delta[1] / n
+  const gap = 2 * radius
   for (let i = 0; i < n; i++) {
-    const ok = (a: number, b: number) => nav.free(a, b)
+    const ok = (a: number, b: number) =>
+      nav.free(a, b) &&
+      bodies.every(([bx, bz]) => {
+        const d = Math.hypot(a - bx, b - bz)
+        return d >= gap || d >= Math.hypot(x - bx, z - bz)
+      })
     if (ok(x + dx, z + dz)) {
       x += dx
       z += dz
@@ -296,6 +332,9 @@ export type Desk = { x: number; z: number; face: number; approach: XZ; block: nu
 export type Mode = 'desk' | 'ask' | 'wait' | 'free' | 'sleep' | 'frozen'
 export type Member = { id: string; mode: Mode; desk: Desk }
 
+// The user's id in the spot reservations: no orcaSessionId starts with NUL.
+export const USER = '\u0000me'
+
 const BREAK_MIN = 20,
   BREAK_MAX = 60
 // After the user reads a finished turn the agent stays seated this long before roaming.
@@ -322,7 +361,7 @@ export class Life {
   mates(spot: Spot, self: string) {
     if (!spot.group) return []
     return [...this.taken]
-      .filter(([sid, who]) => who !== self && sid !== spot.id)
+      .filter(([sid, who]) => who !== self && who !== USER && sid !== spot.id)
       .map(([sid, who]) => ({ spot: this.spot(sid), who }))
       .filter((m) => m.spot?.group === spot.group)
       .map((m) => m.who)
@@ -338,7 +377,20 @@ export class Life {
   private between(a: number, b: number) {
     return a + (b - a) * this.rng()
   }
-  private release(id: string) {
+  // The user (USER, never an agent id) can reserve a seat; agents then skip it.
+  claim(spotId: string, who = USER) {
+    if (this.taken.has(spotId) || !this.spot(spotId)) return false
+    this.release(who)
+    this.taken.set(spotId, who)
+    return true
+  }
+  release(who = USER) {
+    for (const [sid, id] of this.taken) if (id === who) this.taken.delete(sid)
+  }
+  isFree(spotId: string) {
+    return !this.taken.has(spotId)
+  }
+  private drop(id: string) {
     const g = this.goals.get(id)
     if (g?.spot && this.taken.get(g.spot.id) === id) this.taken.delete(g.spot.id)
     if (g?.partner) {
@@ -352,7 +404,7 @@ export class Life {
       this.until.set(id, until)
       return
     }
-    this.release(id)
+    this.drop(id)
     if (goal.spot) this.taken.set(goal.spot.id, id)
     this.goals.set(id, goal)
     this.until.set(id, until)
@@ -386,7 +438,7 @@ export class Life {
     const ids = new Set(members.map((m) => m.id))
     for (const id of [...this.goals.keys()])
       if (!ids.has(id)) {
-        this.release(id)
+        this.drop(id)
         this.goals.delete(id)
         this.until.delete(id)
       }
@@ -513,14 +565,26 @@ export class Life {
 // Waypoints from `from` to `goal`: empty when already on the spot (so changing
 // activity at the same desk never makes the agent stand up and walk around its
 // own chair), and skips `approach` when already closer along a clear line.
+// With `around`, the route keeps out of that disc and is null when there is none
+// (the only passage, or the goal itself, is inside it).
+export function routeTo(nav: Nav, from: XZ, goal: Pick<Goal, 'x' | 'z' | 'approach'>): XZ[]
 export function routeTo(
   nav: Nav,
   from: XZ,
   goal: Pick<Goal, 'x' | 'z' | 'approach'>,
-): XZ[] {
+  around: Around,
+): XZ[] | null
+export function routeTo(
+  nav: Nav,
+  from: XZ,
+  goal: Pick<Goal, 'x' | 'z' | 'approach'>,
+  around?: Around,
+): XZ[] | null {
   const target: XZ = [goal.x, goal.z]
   const toTarget = Math.hypot(target[0] - from[0], target[1] - from[1])
   if (toTarget < 0.08) return []
+  const inside = (p: XZ) => !!around && Math.hypot(p[0] - around.at[0], p[1] - around.at[1]) < around.radius
+  if (inside(target)) return null
   const via = goal.approach
   if (via) {
     const vx = via[0] - target[0],
@@ -528,10 +592,61 @@ export function routeTo(
     const viaDist = Math.hypot(vx, vz)
     const sameSide = (from[0] - target[0]) * vx + (from[1] - target[1]) * vz > 0
     // Seat cells often touch an inflated desk edge, so check clearance toward `via` rather than `target`.
-    if (toTarget < viaDist && sameSide && nav.clear(from, via)) return [target]
-    return [...nav.path(from, via), target]
+    if (toTarget < viaDist && sameSide && nav.clear(from, via, around) && (!around || clearOf(via, target, around)))
+      return [target]
+    const lead = around ? nav.path(from, via, around) : nav.path(from, via)
+    if (!lead || (around && !clearOf(via, target, around))) return null
+    return [...lead, target]
   }
-  return nav.path(from, target)
+  return around ? nav.path(from, target, around) : nav.path(from, target)
+}
+
+// Shortest distance from `p` to the segment a–b.
+export function segmentDistance(a: XZ, b: XZ, p: XZ) {
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1]
+  const len = dx * dx + dz * dz
+  const t = len ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / len)) : 0
+  return Math.hypot(a[0] + dx * t - p[0], a[1] + dz * t - p[1])
+}
+const clearOf = (a: XZ, b: XZ, around: Around) => segmentDistance(a, b, around.at) >= around.radius
+
+// ---- Agents giving way to the user ----
+
+// How far a walking agent keeps its path from the user, and when it stops.
+export const WAY = {
+  clear: 0.6, // a leg passing closer than this to the user is blocked
+  near: 0.5, // closer than this, the agent stays where it is
+  wait: 1.0, // with no way round, the agent stops about this far from the user
+  settle: 0.3, // the block must last this long before a new route (s)
+  moved: 0.4, // or the user must have moved this much since the last try (m)
+  retry: 0.5, // with no way round, look again this often (s)
+}
+// Per-agent memory for giveWay (hysteresis).
+export type Way = { since: number | null; tried: XZ | null; at: number }
+export const newWay = (): Way => ({ since: null, tried: null, at: -Infinity })
+
+// Decides, before each step, whether an agent walking `path` from `from` goes
+// on, looks for a route around the user standing at `me`, or waits.
+export function giveWay(from: XZ, path: XZ[], me: XZ | null, now: number, way: Way): 'go' | 'replan' | 'wait' {
+  if (!me || !path.length || segmentDistance(from, path[0], me) >= WAY.clear) {
+    way.since = null
+    return 'go'
+  }
+  const gap = Math.hypot(from[0] - me[0], from[1] - me[1])
+  if (gap < WAY.near) return 'wait'
+  if (way.since === null) way.since = now
+  const due =
+    now - way.since >= WAY.settle &&
+    (!way.tried ||
+      Math.hypot(me[0] - way.tried[0], me[1] - way.tried[1]) > WAY.moved ||
+      now - way.at >= WAY.retry)
+  if (due) {
+    way.tried = [me[0], me[1]]
+    way.at = now
+    return 'replan'
+  }
+  return gap > WAY.wait ? 'go' : 'wait'
 }
 
 // Stable per-agent jitter for animations.

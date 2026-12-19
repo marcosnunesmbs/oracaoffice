@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { save, saved } from './data'
 
 export type Axis = 'x' | 'z' | 'turn' | 'zoom'
-/** orbit: the camera flies above the floor; person: the user stands inside it (first person). */
+/** orbit: the camera flies above the floor; person: the user stands inside it (third person). */
 export type View = 'orbit' | 'person'
 type Press = { axis: Axis; value: number; since: number }
 
@@ -15,6 +15,8 @@ const pressed = new Map<string, Press>()
 export const drive = {
   /** Set by the Camera: frames the current selection again. */
   reframe: null as null | (() => void),
+  /** Set by the Camera in third person: F sits on the seat in sight, or stands up. */
+  seat: null as null | (() => void),
   /** Set by the UI: briefly darkens the stage while the user is teleported. */
   flash: null as null | (() => void),
   press(id: string, axis: Axis, value: number) {
@@ -86,7 +88,7 @@ function typing(target: EventTarget | null) {
   )
 }
 
-/** Arrow keys / WASD move the camera; Q/E or Shift+←/→ turn; +/−, PageUp/Down or Shift+↑/↓ zoom; Home reframes. */
+/** Arrow keys / WASD move the camera; Q/E or Shift+←/→ turn; +/−, PageUp/Down or Shift+↑/↓ zoom; Home reframes; F sits or stands (third person). */
 export function useDriveKeys() {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -94,6 +96,12 @@ export function useDriveKeys() {
       if (e.code === 'Home') {
         e.preventDefault()
         drive.reframe?.()
+        return
+      }
+      if (e.code === 'KeyF' && !e.shiftKey) {
+        if (!drive.seat) return
+        e.preventDefault()
+        if (!e.repeat) drive.seat()
         return
       }
       const map = (e.shiftKey && SHIFTED[e.code]) || MOVE[e.code]
