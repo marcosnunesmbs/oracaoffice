@@ -8,6 +8,17 @@ const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 })
 const page = await browser.newPage({ viewport: { width: 1360, height: 850 } })
+// The 3D models under /kit need a real session (the API itself is mocked below):
+// sign in with ADMIN_PASSWORD from the environment or from .env.
+try {
+  process.loadEnvFile('.env')
+} catch {}
+if (!process.env.ADMIN_PASSWORD) throw Error('Defina ADMIN_PASSWORD (ou .env) para rodar o teste de navegador.')
+const login = await page.request.post(base + '/api/auth/login', {
+  headers: { Origin: new URL(base).origin },
+  data: { password: process.env.ADMIN_PASSWORD },
+})
+assert.equal(login.status(), 200, 'login falhou: ' + login.status())
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 const projects = [
@@ -273,6 +284,14 @@ try {
   const balloon = page.locator('.map-tag.done')
   await page.locator('.map-tag.done[title="Resposta pronta"]').waitFor()
   await page.locator('.agent-link .bust.notice').first().waitFor()
+  // same highlight as "aguardando", in green: HUD chip, desk tag, directory lamps
+  const ready = page.locator('.chip.ready')
+  await ready.filter({ hasText: 'Terminei aqui 1' }).waitFor()
+  await ready.locator('.chip-btn').click()
+  await page.getByRole('menu', { name: 'Terminei aqui' }).getByRole('menuitem', { name: /Sessão 2/ }).waitFor()
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('.map-tag.small.ready').count(), 1)
+  assert.equal(await page.locator('.agent-link .lamp.ready').count(), 1) // the room lamp stays orange: person1 is waiting
   await page.waitForTimeout(13000)
   assert.equal(await balloon.count(), 1)
   const stored = await page.evaluate(() =>
@@ -299,6 +318,8 @@ try {
   await page.getByText('Histórico person2').waitFor()
   assert.equal(await balloon.count(), 0)
   assert.equal(await page.locator('.bust.notice').count(), 0)
+  assert.equal(await page.locator('.chip.ready').count(), 0)
+  assert.equal(await page.locator('.map-tag.small.ready').count(), 0)
   assert.deepEqual(
     await page.evaluate(() => JSON.parse(localStorage.getItem('orca-office:notices'))),
     {},

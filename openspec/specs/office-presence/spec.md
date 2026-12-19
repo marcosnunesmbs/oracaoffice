@@ -94,6 +94,15 @@ The office SHALL keep each announced turn completion highlighted until the user 
 - **WHEN** a câmera está afastada e há vários agentes destacados
 - **THEN** cada balão se reduz a um marcador compacto brilhante, e o trecho da resposta volta a aparecer quando a câmera se aproxima.
 
+#### Scenario: Mesmo destaque de "Aguardando você", em verde
+
+- **GIVEN** um agente com fim de turno ainda não consultado
+- **WHEN** o usuário olha o escritório
+- **THEN** o chão da mesa dele pulsa em verde e a etiqueta de estado da mesa fica verde
+- **AND** a barra do topo mostra, ao lado de "aguardando", o botão verde "Terminei aqui N", cuja lista mostra os agentes que terminaram o turno e leva a cada um deles, a placa da sala soma "N concluído(s)", e a lâmpada do agente no diretório e o botão dele na lista de estações ficam verdes
+- **AND** quando o mesmo agente ou a mesma sala também tem alguém em "Aguardando você", o laranja prevalece
+- **AND** tudo volta ao normal assim que o agente é consultado ou volta a trabalhar.
+
 ### Requirement: Unread highlight persistence
 
 The office SHALL preserve unread turn highlights across page reloads in the same browser, dropping those whose agent left the inventory or resumed work.

@@ -154,7 +154,7 @@ function AgentLink({
           <time>{ago(person.stamp)}</time>
         </span>
         <span className="line sub">
-          <span className={'lamp ' + (LAMP[person.state] || '')} />
+          <span className={'lamp ' + (person.state !== 'attention' && notice ? 'ready' : LAMP[person.state] || '')} />
           <span className="title">{person.title}</span>
           {providerKey(person.provider) ? (
             <ProviderLogo provider={person.provider} size={13} />
@@ -182,7 +182,10 @@ type Stat = {
   icon?: string
   text: string
   value: number
-  tone?: 'ask'
+  tone?: 'ask' | 'ready'
+  /** Text before the count ("Terminei aqui 2") and the button's tooltip. */
+  lead?: boolean
+  hint?: string
   empty: string
   entries: MenuEntry[]
 }
@@ -217,11 +220,19 @@ function StatChip({
         className="chip-btn"
         aria-haspopup="menu"
         aria-expanded={open}
-        title={'Ver ' + stat.text}
+        title={stat.hint || 'Ver ' + stat.text}
         onClick={() => setOpen(open ? null : stat.id)}
       >
         {stat.icon && <Icon name={stat.icon} size={13} />}
-        <b>{stat.value}</b> {stat.text}
+        {stat.lead ? (
+          <>
+            {stat.text} <b>{stat.value}</b>
+          </>
+        ) : (
+          <>
+            <b>{stat.value}</b> {stat.text}
+          </>
+        )}
         <Icon name="down" size={11} />
       </button>
       {open && (
@@ -901,6 +912,9 @@ function Office({ onLogout }: { onLogout: () => void }) {
     : visible.people
   const active = scope.filter((p) => p.state === 'working').length,
     waiting = scope.filter((p) => p.state === 'attention').length
+  // a finished turn the user has not read yet; "aguardando" wins when both apply
+  const unread = (p: Person) => p.state !== 'attention' && !!notices[p.id]
+  const ready = scope.filter(unread)
   const live = online && snap.at > 0 && !snap.error
   const time = snap.at ? new Date(snap.at).toLocaleTimeString('pt-BR') : '—'
   const roomName = (id: string) => visible.projects.find((r) => r.id === id)?.name || ''
@@ -923,6 +937,7 @@ function Office({ onLogout }: { onLogout: () => void }) {
       entries: visible.projects.map((r) => {
         const inside = visible.people.filter((p) => p.project === r.id)
         const ask = inside.filter((p) => p.state === 'attention').length,
+          done = inside.filter(unread).length,
           work = inside.filter((p) => p.state === 'working').length
         return {
           key: r.id,
@@ -930,8 +945,9 @@ function Office({ onLogout }: { onLogout: () => void }) {
           sub:
             inside.length + (inside.length === 1 ? ' agente' : ' agentes') +
             (work ? ' · ' + work + ' trabalhando' : '') +
-            (ask ? ' · ' + ask + ' aguardando' : ''),
-          lamp: ask ? 'attention' : work ? 'active' : '',
+            (ask ? ' · ' + ask + ' aguardando' : '') +
+            (done ? ' · ' + done + (done === 1 ? ' concluído' : ' concluídos') : ''),
+          lamp: ask ? 'attention' : done ? 'ready' : work ? 'active' : '',
           current: room?.id === r.id,
           pick: () => choose({ type: 'project', id: r.id }),
         }
@@ -977,6 +993,17 @@ function Office({ onLogout }: { onLogout: () => void }) {
       value: waiting,
       empty: '',
       entries: scope.filter((p) => p.state === 'attention').map(agentEntry),
+    })
+  if (ready.length > 0)
+    stats.push({
+      id: 'ready',
+      text: 'Terminei aqui',
+      lead: true,
+      hint: 'Agentes que terminaram o turno e ainda não foram lidos',
+      tone: 'ready',
+      value: ready.length,
+      empty: '',
+      entries: ready.map(agentEntry),
     })
   return (
     <main className={list ? 'app' : 'app collapsed'}>
@@ -1035,7 +1062,8 @@ function Office({ onLogout }: { onLogout: () => void }) {
               const q = query.trim().toLowerCase()
               const sessions = snap.people.filter((a) => a.project === p.id),
                 work = sessions.some((a) => a.state === 'working'),
-                ask = sessions.some((a) => a.state === 'attention')
+                ask = sessions.some((a) => a.state === 'attention'),
+                done = sessions.some(unread)
               const byName = !q || p.name.toLowerCase().includes(q)
               const found = sessions.filter((a) =>
                 (nameOf(a.id) + ' ' + a.title + ' ' + a.provider).toLowerCase().includes(q),
@@ -1061,7 +1089,7 @@ function Office({ onLogout }: { onLogout: () => void }) {
                       className={'room-link ' + (room?.id === p.id ? 'selected' : '')}
                       onClick={() => choose({ type: 'project', id: p.id })}
                     >
-                      <span className={'lamp ' + (ask ? 'attention' : work ? 'active' : '')} />
+                      <span className={'lamp ' + (ask ? 'attention' : done ? 'ready' : work ? 'active' : '')} />
                       <span>{p.name}</span>
                       <b>{sessions.length}</b>
                     </button>
@@ -1219,7 +1247,7 @@ function Office({ onLogout }: { onLogout: () => void }) {
                   .map((p) => (
                     <button
                       key={p.id}
-                      className={p.state === 'attention' ? 'attention' : ''}
+                      className={p.state === 'attention' ? 'attention' : unread(p) ? 'ready' : ''}
                       onClick={() => choose({ type: 'agent', id: p.id })}
                     >
                       <Bust person={p} size={24} notice={!!notices[p.id]} />

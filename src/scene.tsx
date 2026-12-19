@@ -36,6 +36,7 @@ import { OcclusionProvider, useOccluder, useOcclusion } from './occlusion.tsx'
 type Select = (s: Selection) => void
 type Notices = Record<string, { text: string; time: number }>
 const ATTENTION = '#ff8a1c'
+const READY = '#4cb782'
 const now = () => performance.now() / 1000
 // Every avatar's body (position and facing), so the camera can find people who roam.
 const where = new Map<string, THREE.Object3D>()
@@ -87,7 +88,8 @@ function Model({
   return <primitive object={model} position={at} rotation-y={rotation} />
 }
 // Pulsing floor highlight under a station whose session waits for the user.
-function AttentionPad({ at }: { at: Point }) {
+// Pulsing floor glow at the desk: orange when the agent needs the user, green for an unread finished turn.
+function AttentionPad({ at, color = ATTENTION }: { at: Point; color?: string }) {
   const material = useRef<THREE.MeshBasicMaterial>(null)
   useFrame(({ clock }) => {
     if (material.current)
@@ -99,7 +101,7 @@ function AttentionPad({ at }: { at: Point }) {
       <planeGeometry args={[1.6, 2.6]} />
       <meshBasicMaterial
         ref={material}
-        color={ATTENTION}
+        color={color}
         toneMapped={false}
         transparent
         depthWrite={false}
@@ -124,7 +126,7 @@ function Tag({
   fixed?: boolean
   action?: () => void
   name?: string
-  tone?: 'attention' | 'done'
+  tone?: 'attention' | 'ready' | 'done'
   title?: string
 }) {
   const className = ['map-tag', small && 'small', tone].filter(Boolean).join(' ')
@@ -721,7 +723,8 @@ function RoomView({
   const max = Math.max(0, ...Object.values(seats[r.id] || {}))
   const rows = Math.ceil((max + 1) / 4)
   const active = people.filter((p) => p.state === 'working').length,
-    attention = people.filter((p) => p.state === 'attention').length
+    attention = people.filter((p) => p.state === 'attention').length,
+    ready = people.filter((p) => p.state !== 'attention' && notices[p.id]).length
   const inward = r.dir < 0 ? 0 : Math.PI
   const openEnd = r.front + r.dir * 1.2
   const sideLen = Math.abs(r.back - openEnd),
@@ -764,13 +767,15 @@ function RoomView({
             ' · ' +
             active +
             ' em atividade' +
-            (attention ? ' · ' + attention + ' aguardando' : '')
+            (attention ? ' · ' + attention + ' aguardando' : '') +
+            (ready ? ' · ' + ready + (ready === 1 ? ' concluído' : ' concluídos') : '')
           }
         >
           {r.name}{' '}
           <b>
             {active} em atividade
             {attention ? ' · ' + attention + ' aguardando' : ''}
+            {ready ? ' · ' + ready + (ready === 1 ? ' concluído' : ' concluídos') : ''}
           </b>
         </RoomTag>
       </group>
@@ -817,11 +822,15 @@ function RoomView({
               <boxGeometry args={[1.45, 0.07, 0.68]} />
               <meshStandardMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
-            {p.state === 'attention' && <AttentionPad at={[home[0], 0.025, home[2] + toward * 0.15]} />}
+            {p.state === 'attention' ? (
+              <AttentionPad at={[home[0], 0.025, home[2] + toward * 0.15]} />
+            ) : (
+              note && <AttentionPad at={[home[0], 0.025, home[2] + toward * 0.15]} color={READY} />
+            )}
             <Tag
               at={[home[0], 1.25, home[2] + toward * 0.55]}
               small
-              tone={p.state === 'attention' ? 'attention' : undefined}
+              tone={p.state === 'attention' ? 'attention' : note ? 'ready' : undefined}
             >
               {labels[p.state]}
               {note ? ' ●' : ''}

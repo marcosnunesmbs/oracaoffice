@@ -3,6 +3,7 @@
   --ok: #4cb782;
   --ask: #ff8a1c;
   --ask-ink: #3a2105;
+  --ok-ink: #06291a;
   --crit: #e5484d;
   --glass: color-mix(in srgb, var(--popover) 88%, transparent);
   --mono: Consolas, 'Cascadia Mono', monospace;
@@ -126,6 +127,12 @@ header {
   background: var(--ask);
   opacity: 1;
   box-shadow: 0 0 6px var(--ask);
+}
+/* Unread finished turn: same treatment as "aguardando", in green */
+.lamp.ready {
+  background: var(--ok);
+  opacity: 1;
+  box-shadow: 0 0 6px var(--ok);
 }
 
 /* Buttons */
@@ -548,6 +555,14 @@ header {
 .chip.ask .chip-btn b {
   color: var(--ask-ink);
 }
+.chip.ready .chip-btn {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--ok-ink);
+}
+.chip.ready .chip-btn b {
+  color: var(--ok-ink);
+}
 .chip-menu {
   position: absolute;
   top: calc(100% + 4px);
@@ -760,6 +775,15 @@ button.map-tag.small:hover {
     0 0 0 2px color-mix(in srgb, var(--ask) 30%, white),
     0 0 12px var(--ask);
 }
+.map-tag.small.ready {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--ok-ink);
+  font-weight: 700;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--ok) 30%, white),
+    0 0 12px var(--ok);
+}
 
 /* Unread reply balloon: wraps a few lines and glows green until read */
 .map-tag.done {
@@ -867,6 +891,10 @@ h2 {
 .roster-list button.attention {
   border-color: var(--ask);
   box-shadow: inset 3px 0 0 var(--ask);
+}
+.roster-list button.ready {
+  border-color: var(--ok);
+  box-shadow: inset 3px 0 0 var(--ok);
 }
 .roster-list small {
   color: var(--muted-foreground);
