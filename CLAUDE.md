@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Orca Office is a local 3D "virtual office" for the Orca IDE running on this machine. Every Orca project is a room, every agent session (Claude, Codex, Antigravity, terminal agents) is a character at a desk. You can click a character to read its history, continue the chat, or mirror its terminal screen. UI text, specs and messages are in Portuguese (pt-BR) — keep that.
+Orca Office is a 3D "virtual office" for the Orca IDE running on this machine (reachable locally, on the LAN or through a configured public origin, behind an admin password). Every Orca project is a room, every agent session (Claude, Codex, Antigravity, terminal agents) is a character at a desk. You can click a character to read its history, continue the chat, or mirror its terminal screen. UI text, specs and messages are in Portuguese (pt-BR) — keep that.
 
 ## Commands
 
-Requires Node.js 22.12+ and Orca running locally (Windows is the primary target).
+Requires Node.js 22.12+, Orca running locally (Windows is the primary target) and `ADMIN_PASSWORD` in `.env` (copy `.env.example`; the server refuses to start without it).
 
 ```powershell
 npm ci
-npm run dev        # Express + Vite middleware on http://127.0.0.1:4317 (no HMR)
+npm run dev        # Express + Vite middleware on port 4317, all interfaces by default (no HMR)
 npm run build      # tsc --noEmit + vite build → dist/
 npm start          # serve dist/ (build first)
 npm test           # unit tests: tsx --test tests/*.test.ts
@@ -24,13 +24,15 @@ node tests/live-chat.mjs --create-test-session          # REAL: launches an Orca
 node tests/live-chat.mjs --resume-test-session <uuid>   # REAL: reuse an existing test session
 ```
 
-Env vars: `PORT` (default 4317), `ORCA_CLI_COMMAND` (Orca CLI path; otherwise `%LOCALAPPDATA%/Programs/orca/resources/bin/orca.exe`, then `orca` / `orca-ide` on PATH), `OFFICE_URL` and `BROWSER_CHANNEL` (default `msedge`) for the browser tests.
+Env vars (read from `.env` via `process.loadEnvFile`; `.env` is git-ignored): `PORT` (default 4317), `HOST` (default `0.0.0.0`), `ALLOWED_ORIGINS` (comma-separated extra http/https origins, e.g. a domain behind a tunnel), `ADMIN_PASSWORD` (required), `SESSION_SECRET` (optional; random per boot if empty, so restarts log everyone out), `ORCA_CLI_COMMAND` (Orca CLI path; otherwise `%LOCALAPPDATA%/Programs/orca/resources/bin/orca.exe`, then `orca` / `orca-ide` on PATH), `OFFICE_URL` and `BROWSER_CHANNEL` (default `msedge`) for the browser tests.
 
 There is no lint script and no vite config file. Vite runs with defaults in middleware mode from `server/index.ts`.
 
 ## Architecture
 
-**Single process, single origin.** `server/index.ts` (Express) serves the API, the GLB models at `/kit` (from both `assets/kit-office` and `assets/kit-modern-restaurant-cafe`, merged under one prefix), and the client (Vite middleware with `--dev`, `dist/` otherwise). It binds only to `127.0.0.1` and rejects requests whose `Host`/`Origin` is not this loopback origin, and any POST without a matching `Origin`. Keep that check when you add routes.
+**Single process, single origin.** `server/index.ts` (Express) serves the API, the GLB models at `/kit` (from `assets/kit-office`, `assets/kit-modern-restaurant-cafe`, `assets/polyfork-decor` and `assets/polyfork-city`, merged under one prefix), and the client (Vite middleware with `--dev`, `dist/` otherwise). It listens on `HOST:PORT`. The first middleware accepts a request only if its `Host` is one of the machine's names/addresses on that port (`networkHosts()`: loopback, `localhost`, computer name and `.local`, every interface IP, re-scanned when an unknown host shows up) or an `ALLOWED_ORIGINS` host, and rejects a mismatched `Origin` and any POST without a matching `Origin`. Keep that check when you add routes.
+
+**Access control (`server/auth.ts`).** One admin password (`ADMIN_PASSWORD`, scrypt-hashed in memory). `POST /api/auth/login` sets an HMAC-signed `orca_office_session` cookie (HttpOnly, SameSite=Lax, `Secure` over HTTPS or `X-Forwarded-Proto: https`, 7 days). 5 wrong passwords per minute per client return 429 with `Retry-After`; the client key is the socket address, or `CF-Connecting-IP` only when the socket is loopback (a local tunnel). `POST /api/auth/logout` revokes the token's nonce (in memory only). `/api/auth/status|login|logout` are public; every other `/api` route and `/kit` return 401 without a session. Static files (page, PWA assets) stay public so the login screen loads. On the client, `AuthGate` in `main.tsx` shows `LoginScreen` until `/api/auth/status` says authenticated; any 401 dispatches `orca-office:unauthorized` and goes back to it.
 
 **Orca bridge (`server/orca.ts`).** Every Orca call goes through `call(args)`. It runs `execFile` on the Orca CLI with `--environment local --json` (or only `--json` with `{ host: true }`, for host-only commands like `account list` that refuse `--environment`) and returns `envelope.result`. There's a 25 s timeout, and errors are mapped to pt-BR messages. `inventory()` runs `repo list`, `worktree list`, `agent list` and `terminal list` in parallel. If `agent list` is truncated, it re-pages by worktree. `normalize()` then turns that into `{projects, people, screens, partial}`:
 - A room belongs to a repo id, and a person's id is the `orcaSessionId`.
@@ -63,7 +65,13 @@ There is no lint script and no vite config file. Vite runs with defaults in midd
 - `src/portrait.ts` — `usePortrait(id)`: renders each agent's head-and-shoulders once with one hidden WebGL renderer and caches a data URL (sidebar `AgentLink`, `Station` heading, roster). Don't add per-row canvases; browsers cap WebGL contexts.
 - `src/motion.ts` — bone animation for every `Act` plus chat gestures (talk, nod, laugh, wave). `gaze()` gives the head/chest turn towards the user's eye (head ±70°, chest +30°, null beyond 4 m or behind), passed to `animate` as `look`. Rig: arm down is `Arm.z = -sign*1.28`; raise with negative `Arm.x` (not Z).
 - `src/drive.ts` — camera driving shared by the on-screen pad (`NavPad` in `main.tsx`, hold to keep moving) and the keyboard (`useDriveKeys`: arrows/WASD move, Shift+←/→ or Q/E turn, Shift+↑/↓, +/− or PageUp/Down zoom, Home reframes). UI only presses/releases axes; `Camera` applies them per frame. Keys are ignored while typing in inputs, the `Station` or the sidebar. `useView()` holds the view (`orbit` | `person`, persisted under `view`), and `drive.flash` darkens the stage while the user is teleported.
+- `src/city-layout.ts`, `src/district-layout.ts`, `src/district-scene.tsx`, `src/city.tsx`, `src/city-sky.tsx`, `src/sky-time.ts` — the optional city ("Cenário externo", persisted under `show-city`): neighbourhood blocks, traffic and tram (frozen with `prefers-reduced-motion`), street lamps and headlights driven by `skyAt(time, mode).streetLights`, and a shader sky with sun, moon phase and stars. The time button cycles `clock` → `night` → `day` (persisted under `city-time-mode`). With the city on, the office's back wall gets windows and a door (`cityEntrance`), and first person walks on `cityWalkingArea(world)` down a slope (`streetFloor`) to the sidewalk.
+- `src/occlusion.ts` / `src/occlusion.tsx` — `OcclusionSystem`: in the orbit view, outer walls registered with `useOccluder` fade (cloned transparent materials, min opacity 0.16) when they sit between the camera and its target; disabled in first person.
+- `src/markdown.ts` / `src/markdown.tsx` — a small linear markdown parser and renderer for the agent's messages in the `Station` (the user's own messages stay plain text). No HTML is ever interpreted; only `http(s)`/`mailto` links are clickable (new tab, `noopener`), `file://` links show the path as a tooltip.
+- `src/provider.tsx` — `providerKey()` maps provider names/aliases to Claude, Codex, Antigravity, Copilot or Gemini and `ProviderLogo` draws its SVG logo (avatar tag, directory row, station heading, usage chips); unknown providers fall back to text.
 - `src/scene.tsx` — `RoomView`, `IslandView`, `Avatar` (follows `life.goal` along `life.nav.path`, sits/stands, props in `attach-righthand`), `Director` (ticks `Life` twice a second), `Camera` (orbit: framing persisted under `camera2`, a selected agent is followed as it walks until the user pans; first person: eye at 1.6 m, pose persisted under `person`, `OrbitControls` disabled, drag-to-look on the canvas without pointer lock, selection teleports via `vantage` and is not followed). Scene `onClick`s go through `tapped(e)` so a drag starting on an object never selects it. In first person, `Tag`s keep a constant pixel size (`InPerson` context) and the selected `Avatar` looks at the user (`me.eye`). In dev, `window.officeCamera()` exposes the camera and agent positions for `tests/browser.mjs`. Skinned models must be cloned with SkeletonUtils (`cloneRig`), not `scene.clone()`.
+
+Projects can be hidden from the scene with the eye button in the directory (persisted under `hidden`): `visibleSnapshot()` in `src/data.ts` filters the snapshot that feeds the scene and the HUD counters, while seats of hidden projects are kept; choosing something from a hidden project unhides it.
 
 Seat indexes come from `allocate()` and are persisted in `localStorage` (`orca-office:*` keys), so existing sessions keep their desks when others join. Unread turn completions (`notices` in `useOffice`) are persisted under `orca-office:notices` and stay highlighted (green glowing balloon over the avatar, compact dot when the camera is far; blinking bust in the sidebar and roster) until the agent is selected. `pruneNotices()` drops a highlight when the agent goes back to `working` or a full base no longer lists it. While highlighted, the agent is in `Life` mode `wait` (seated at its desk, relaxed); once read it lingers 8–20 s before roaming. Server types (`Packet`, `Person`, `Inventory`) are imported directly by the client from `server/*.ts`.
 
@@ -80,4 +88,4 @@ Seat indexes come from `allocate()` and are persisted in `localStorage` (`orca-o
 
 ## Specs
 
-OpenSpec is used (`openspec/`). The current behavior contracts are in `openspec/specs/office-presence/spec.md` (rooms, seating, activity, turn notifications, interrupted inventory) and `openspec/specs/workstation-access/spec.md` (station selection, continuing the conversation, terminal screens). The original design is archived in `openspec/changes/archive/2026-12-18-add-virtual-orca-office/design.md`. README also records the measured polling cadence: a full inventory takes about 2–3 s, plus a 2 s pause between rounds.
+OpenSpec is used (`openspec/`). The current behavior contracts are in `openspec/specs/` (index in `openspec/README.md`): `office-presence`, `workstation-access`, `office-life`, `agent-identity`, `office-navigation`, `orca-theme`, `usage-limits`, `local-service` (network exposure, CLI discovery, PWA), `access-control` and `city-surroundings`. Update the matching spec when behavior changes; `openspec validate --specs --strict` must pass. The original design is archived in `openspec/changes/archive/2026-12-18-add-virtual-orca-office/design.md`. README also records the measured polling cadence: a full inventory takes about 2–3 s, plus a 2 s pause between rounds.
