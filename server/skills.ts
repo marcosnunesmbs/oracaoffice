@@ -54,7 +54,7 @@ export class SkillReader {
       this.good = normalizeSkills(await this.invoke(['skills', 'installed']))
       return (this.value = { at, skills: this.good, error: '' })
     } catch (e) {
-      const error = (e as Error).message || 'Skills indisponíveis.'
+      const error = (e as Error).message || 'skills_unavailable'
       return (this.value = { at, skills: this.good, error })
     }
   }

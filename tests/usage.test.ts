@@ -85,8 +85,8 @@ test('limites: só provedores com janelas de uso, em 5 h, semana e mês', () => 
   const claude = list[0]
   assert.equal(claude.plan, 'pro')
   assert.deepEqual(claude.windows, [
-    { kind: '5h', label: '5 horas', used: 20, resetsAt: 1797634800000, reset: '20:00' },
-    { kind: 'week', label: 'Semana', used: 51, resetsAt: 1797908400000, reset: 'ter. 0:00' },
+    { kind: '5h', label: null, used: 20, resetsAt: 1797634800000, reset: '20:00' },
+    { kind: 'week', label: null, used: 51, resetsAt: 1797908400000, reset: 'ter. 0:00' },
   ])
   assert.equal(list[1].windows[0].used, 100)
   // antigravity: top-level windows only, buckets ignored when those exist
@@ -181,7 +181,7 @@ test('limites: requisições simultâneas fazem uma só leitura e o cache dura ~
   assert.equal(calls, 2, 'depois de 55 s lê de novo')
 })
 
-import { chipLabel, freshness, resetText, severity } from '../src/usage.ts'
+import { chipLabel, freshness, pace, resetText, severity, windowSeverity } from '../src/usage.ts'
 import type { ProviderUsage } from '../server/usage.ts'
 
 const provider = (windows: [kind: '5h' | 'week' | 'month', used: number, reset?: string | null, resetsAt?: number | null][], extra: Partial<ProviderUsage> = {}): ProviderUsage => ({
@@ -221,4 +221,59 @@ test('chips de uso: reset em pt-BR quando a Orca não descreve, e idade da leitu
   assert.equal(freshness(provider([['5h', 1]], { updatedAt: now - 30_000 }), now), 'atualizado agora')
   assert.equal(freshness(provider([['5h', 1]], { updatedAt: now - 3 * 60_000 }), now), 'atualizado há 3 min')
   assert.equal(freshness(provider([['5h', 1]], { updatedAt: new Date(2026, 11, 18, 14, 5).getTime(), stale: true }), now), 'desatualizado desde 14:05')
+})
+
+test('chips de uso em inglês: porcentagem, reset, esgotado e idade da leitura', async () => {
+  const { percent, windowLabel } = await import('../src/usage.ts')
+  const now = new Date(2026, 11, 18, 15, 0).getTime()
+  const tuesday = new Date(2026, 11, 22, 0, 0).getTime()
+  const friday = new Date(2026, 11, 25, 11, 47).getTime()
+  const w = (resetsAt: number | null, kind: '5h' | 'week' | 'month' = '5h', label: string | null = null) =>
+    ({ kind, label, used: 1, resetsAt, reset: null })
+  assert.equal(percent(4.9, 'en'), '4.9%')
+  assert.equal(percent(4.9, 'pt-BR'), '4,9%')
+  assert.equal(resetText(w(tuesday), now, 'en'), 'Tue 00:00')
+  assert.equal(resetText(w(friday), now, 'en'), '12/25 11:47')
+  assert.equal(chipLabel(provider([['month', 0], ['month', 4.9]], { provider: 'copilot' }), now, 'en'), 'month 4.9%')
+  assert.equal(chipLabel(provider([['5h', 100, '16:47'], ['week', 16]], { provider: 'codex' }), now, 'en'), 'used up · back 16:47')
+  assert.equal(freshness(provider([['5h', 1]], { updatedAt: now - 3 * 60_000 }), now, 'en'), 'updated 3 min ago')
+  assert.equal(windowLabel(w(null, 'week'), 'en'), 'Week')
+  assert.equal(windowLabel(w(null, 'week'), 'pt-BR'), 'Semana')
+  assert.equal(windowLabel(w(null, 'month', 'Chat'), 'en'), 'Chat')
+})
+
+test('ritmo: marcador é a fração decorrida da janela, sem marcador no mensal nem sem reset', () => {
+  const now = new Date(2026, 11, 18, 15, 0).getTime()
+  const H = 3_600_000
+  const w = (kind: '5h' | 'week' | 'month', used: number, resetsAt: number | null) => ({ kind, label: null, used, reset: null, resetsAt })
+  // 4 h restantes de uma janela de 5 h → 20% decorrido
+  assert.equal(pace(w('5h', 35, now + 4 * H), now).mark, 20)
+  // semana com 5 dias restantes → 2/7 decorridos
+  assert.ok(Math.abs(pace(w('week', 15, now + 5 * 24 * H), now).mark! - 200 / 7) < 1e-9)
+  // mensal: sem duração conhecida → sem marcador
+  assert.equal(pace(w('month', 10, now + 10 * H), now).mark, null)
+  // sem reset, ou reset já passado → sem marcador
+  assert.equal(pace(w('5h', 10, null), now).mark, null)
+  assert.equal(pace(w('5h', 10, now - 1), now).mark, null)
+})
+
+test('ritmo: acima do marcador vira alerta mesmo abaixo de 70%, e 100% é crítico', () => {
+  const now = new Date(2026, 11, 18, 15, 0).getTime()
+  const H = 3_600_000
+  const w = (used: number, resetsAt: number | null = now + 4 * H, kind: '5h' | 'week' | 'month' = '5h') =>
+    ({ kind, label: null, used, reset: null, resetsAt })
+  assert.equal(windowSeverity(w(35), now), 'warn') // marcador 20%
+  assert.equal(windowSeverity(w(15), now), 'ok') // abaixo do marcador
+  assert.equal(windowSeverity(w(100), now), 'crit')
+  assert.equal(windowSeverity(w(75, null), now), 'warn') // sem marcador, regra de 70%
+  assert.equal(windowSeverity(w(95), now), 'crit') // 90% continua crítico mesmo acima do ritmo
+  assert.equal(windowSeverity(w(35, now + 4 * H, 'month'), now), 'ok') // mensal não tem ritmo
+})
+
+test('ritmo: o chip usa a pior janela, inclusive a que está acima do ritmo', () => {
+  const now = new Date(2026, 11, 18, 15, 0).getTime()
+  const H = 3_600_000
+  const p = provider([['5h', 35, null, now + 4 * H], ['week', 10, null, null]])
+  assert.equal(severity(p, now), 'warn')
+  assert.equal(severity(provider([['5h', 15, null, now + 4 * H]]), now), 'ok')
 })

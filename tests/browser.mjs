@@ -117,13 +117,29 @@ const usage = {
   at: now,
   error: '',
   providers: [
-    { provider: 'claude', plan: 'pro', updatedAt: now - 120000, stale: false, windows: [win('5h', '5 horas', 20, '20:00'), win('week', 'Semana', 51, 'ter. 0:00')] },
-    { provider: 'codex', plan: 'plus', updatedAt: now, stale: false, windows: [win('5h', '5 horas', 100, '16:47'), win('week', 'Semana', 16)] },
+    { provider: 'claude', plan: 'pro', updatedAt: now - 120000, stale: false, windows: [win('5h', null, 20, '20:00'), win('week', null, 51, 'ter. 0:00')] },
+    { provider: 'codex', plan: 'plus', updatedAt: now, stale: false, windows: [win('5h', null, 100, '16:47'), win('week', null, 16)] },
     { provider: 'copilot', plan: 'Free', updatedAt: now, stale: false, windows: [win('month', 'Chat', 0), win('month', 'Completions', 4.9)] },
-    { provider: 'antigravity', plan: null, updatedAt: new Date(2026, 0, 1, 14, 5).getTime(), stale: true, windows: [win('5h', '5 horas', 0), win('week', 'Semana', 4)] },
+    { provider: 'antigravity', plan: null, updatedAt: new Date(2026, 0, 1, 14, 5).getTime(), stale: true, windows: [win('5h', null, 0), win('week', null, 4)] },
   ],
 }
-await page.route('**/api/auth/status', (route) => route.fulfill({ json: { authenticated: true } }))
+// Office language: pinned to pt-BR so the assertions don't depend on this machine's Orca/locale;
+// POST /api/settings is mocked and changes what /api/theme and /api/auth/status report.
+let language = { effective: 'pt-BR', choice: 'auto', orca: 'pt-BR' }
+const languagePosts = []
+await page.route('**/api/auth/status', (route) =>
+  route.fulfill({ json: { authenticated: true, language: language.effective } }),
+)
+await page.route('**/api/theme', async (route) => {
+  const real = await route.fetch()
+  route.fulfill({ json: { ...(await real.json()), language } })
+})
+await page.route('**/api/settings', (route) => {
+  const choice = route.request().postDataJSON()?.language
+  languagePosts.push(choice)
+  language = { effective: choice === 'auto' ? language.orca : choice, choice, orca: language.orca }
+  route.fulfill({ json: { language } })
+})
 await page.route('**/api/usage', (route) => route.fulfill({ json: usage }))
 await page.route('**/api/skills', (route) =>
   route.fulfill({
@@ -442,9 +458,29 @@ try {
     'a órbita não voltou ao enquadramento anterior',
   )
   await page.getByRole('button', { name: 'Sair da tela cheia' }).click()
+  // Language: "English" in the top-bar menu translates the directory, the HUD, the station
+  // and the scene at once; "Automático" goes back to Orca's language.
+  assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR')
+  await page.getByRole('button', { name: /^Idioma/ }).click()
+  const languages = page.getByRole('menu', { name: 'Idioma' })
+  assert.equal(await languages.getByRole('menuitemradio', { checked: true }).textContent(), '✓Automático: segue o Orca (Português (Brasil))')
+  await languages.getByRole('menuitemradio', { name: 'English' }).click()
+  await page.locator('.list-label', { hasText: 'PROJECTS' }).waitFor()
+  assert.deepEqual(languagePosts, ['en'])
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+  await emit([{ ...people[2], state: 'done' }], [{ id: 'person2', text: 'All set' }])
+  await page.locator('.chip.ready', { hasText: "I'm done 1" }).waitFor()
+  await page.getByRole('button', { name: 'Back to the office' }).waitFor()
+  await page.getByText('Continue the conversation').waitFor()
+  await page.locator('.map-tag.room[title*=" active"]').first().waitFor({ state: 'attached' })
+  await page.getByRole('button', { name: /^Language/ }).click()
+  await page.getByRole('menu', { name: 'Language' }).getByRole('menuitemradio', { name: /^Automatic/ }).click()
+  await page.locator('.list-label', { hasText: 'PROJETOS' }).waitFor()
+  await page.locator('.chip.ready', { hasText: 'Terminei aqui 1' }).waitFor()
+  assert.deepEqual(languagePosts, ['en', 'auto'])
   assert.deepEqual(errors, [])
   console.log(
-    'OK: salas, limites de uso, primeira pessoa, ilhas persistentes, avisos destacados até a consulta, sugestões de skills, campo travado durante o turno, aviso de espera com "Abrir no Orca", seleção em movimento, fila, falha, rascunho e terminais.',
+    'OK: salas, limites de uso, primeira pessoa, ilhas persistentes, avisos destacados até a consulta, sugestões de skills, campo travado durante o turno, aviso de espera com "Abrir no Orca", seleção em movimento, fila, falha, rascunho, terminais e troca de idioma.',
   )
 } finally {
   await browser.close()

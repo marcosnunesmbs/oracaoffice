@@ -1,8 +1,31 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { OfficeScene } from './scene'
-import { allocate, labels, save, saved, useOffice, visibleSnapshot, type Seats, type Selection } from './data'
+import {
+  allocate,
+  nextStationWidth,
+  parseStationWidth,
+  save,
+  saved,
+  STATION_WIDTHS,
+  useOffice,
+  visibleSnapshot,
+  type Seats,
+  type Selection,
+  type StationWidth,
+} from './data'
 import { useOrcaTheme } from './theme'
+import {
+  describeError,
+  LangProvider,
+  locale,
+  stateLabel,
+  translate,
+  useT,
+  type Lang,
+  type T,
+} from './i18n'
+import { LANGS, type LanguageChoice, type LanguageState } from '../server/language'
 import { fallback } from '../server/palette'
 import { drive, useDriveKeys, useView, type Axis } from './drive'
 import { nameOf } from './characters'
@@ -17,19 +40,23 @@ import {
   freshness,
   percent,
   providerName,
+  pace,
   resetText,
   severity,
+  useNow,
   useUsage,
+  windowLabel,
+  windowSeverity,
   type ProviderUsage,
 } from './usage'
 import type { Person } from '../server/orca'
 import './style.css'
 
 const cityTimeModes = {
-  clock: { icon: 'clock', label: 'Horário local', next: 'night' },
-  night: { icon: 'moon', label: 'Noite fixa', next: 'day' },
-  day: { icon: 'sun', label: 'Dia fixo', next: 'clock' },
-} as const satisfies Record<CityTimeMode, { icon: string; label: string; next: CityTimeMode }>
+  clock: { icon: 'clock', next: 'night' },
+  night: { icon: 'moon', next: 'day' },
+  day: { icon: 'sun', next: 'clock' },
+} as const satisfies Record<CityTimeMode, { icon: string; next: CityTimeMode }>
 
 function Icon({ name, size = 18 }: { name: string; size?: number }) {
   const paths: Record<string, string> = {
@@ -44,6 +71,8 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
     search: 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M15 15l6 6',
     terminal: 'M3 5h18v14H3z M6 9l3 3-3 3 M12 15h5',
     back: 'M14 6l-6 6 6 6',
+    minimize: 'M5 18h14',
+    width: 'M4 12h16 M8 8l-4 4 4 4 M16 8l4 4-4 4',
     expand: 'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5',
     shrink: 'M9 4v5H4 M20 9h-5V4 M15 20v-5h5 M4 15h5v5',
     focus:
@@ -61,6 +90,7 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
     'turn-left': 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5',
     'turn-right': 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8 M21 3v5h-5',
     eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+    globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M3 12h18 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18',
     'eye-off': 'M3 3l18 18 M10.6 10.6a3 3 0 0 0 4.2 4.2 M9.9 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-4.1 4.9 M6.6 6.6A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 4.4-1',
   }
   return (
@@ -83,25 +113,25 @@ async function api(path: string, options?: RequestInit) {
   const response = await fetch('/api/' + path, options)
   if (response.status === 401) {
     window.dispatchEvent(new Event('orca-office:unauthorized'))
-    throw Error('Sessão expirada. Faça login novamente.')
+    throw Error('session_expired')
   }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}))
-    throw Error(data.error || 'Destino indisponível no Orca.')
+    throw Error(data.error || 'unreachable')
   }
   return response.json()
 }
 const drafts = new Map<string, string>(),
   pending = new Set<string>()
 // "agora", "5 min", "23 h", "3 d" since the session last changed.
-function ago(stamp: string) {
-  const t = Number(stamp) || Date.parse(stamp)
-  if (!t) return ''
-  const s = (Date.now() - t) / 1000
-  if (s < 60) return 'agora'
-  if (s < 3600) return Math.floor(s / 60) + ' min'
-  if (s < 86400) return Math.floor(s / 3600) + ' h'
-  return Math.floor(s / 86400) + ' d'
+function ago(stamp: string, t: T) {
+  const at = Number(stamp) || Date.parse(stamp)
+  if (!at) return ''
+  const s = (Date.now() - at) / 1000
+  if (s < 60) return t('ago.now')
+  if (s < 3600) return t('ago.min', { n: Math.floor(s / 60) })
+  if (s < 86400) return t('ago.hours', { n: Math.floor(s / 3600) })
+  return t('ago.days', { n: Math.floor(s / 86400) })
 }
 // Head-and-shoulders picture of the agent's own 3D character.
 function Bust({
@@ -140,18 +170,19 @@ function AgentLink({
   notice: boolean
   onClick: () => void
 }) {
+  const { t, lang } = useT()
   return (
     <button
       className={'agent-link' + (selected ? ' selected' : '')}
       onClick={onClick}
-      title={nameOf(person.id) + ' · ' + person.provider + ' — ' + person.title + ' (' + labels[person.state] + ')'}
+      title={nameOf(person.id) + ' · ' + person.provider + ' — ' + person.title + ' (' + stateLabel(lang, person.state) + ')'}
     >
       <Bust person={person} notice={notice} />
       <span className="who">
         <span className="line">
           <b>{nameOf(person.id)}</b>
-          {notice && <em aria-label="Novo aviso">●</em>}
-          <time>{ago(person.stamp)}</time>
+          {notice && <em aria-label={t('directory.newNotice')}>●</em>}
+          <time>{ago(person.stamp, t)}</time>
         </span>
         <span className="line sub">
           <span className={'lamp ' + (person.state !== 'attention' && notice ? 'ready' : LAMP[person.state] || '')} />
@@ -198,6 +229,7 @@ function StatChip({
   open: boolean
   setOpen: (id: string | null) => void
 }) {
+  const { t } = useT()
   const menu = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (open) menu.current?.querySelector<HTMLElement>('[aria-current="true"], button')?.focus()
@@ -220,7 +252,7 @@ function StatChip({
         className="chip-btn"
         aria-haspopup="menu"
         aria-expanded={open}
-        title={stat.hint || 'Ver ' + stat.text}
+        title={stat.hint || t('hud.see', { what: stat.text })}
         onClick={() => setOpen(open ? null : stat.id)}
       >
         {stat.icon && <Icon name={stat.icon} size={13} />}
@@ -283,12 +315,14 @@ function UsageChip({
   useEffect(() => {
     if (open) panel.current?.focus()
   }, [open])
-  const label = chipLabel(usage)
+  const { t, lang } = useT()
+  const now = useNow()
+  const label = chipLabel(usage, now, lang)
   const name = providerName(usage.provider)
   const hasLogo = providerKey(usage.provider) !== null
   return (
     <div
-      className={'chip usage ' + severity(usage) + (usage.stale ? ' stale' : '') + (open ? ' open' : '')}
+      className={'chip usage ' + severity(usage, now) + (usage.stale ? ' stale' : '') + (open ? ' open' : '')}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           e.preventDefault()
@@ -301,7 +335,7 @@ function UsageChip({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={name + ': ' + label}
-        title={'Limites de uso: ' + name + (usage.stale ? ' (desatualizado)' : '')}
+        title={t('usage.title', { name }) + (usage.stale ? t('usage.stale') : '')}
         onClick={() => setOpen(open ? null : id)}
       >
         <i className="gauge" aria-hidden />
@@ -314,7 +348,7 @@ function UsageChip({
         <div
           className="chip-menu usage-panel"
           role="dialog"
-          aria-label={'Limites de uso · ' + providerName(usage.provider)}
+          aria-label={t('usage.panel', { name })}
           tabIndex={-1}
           ref={panel}
         >
@@ -323,24 +357,45 @@ function UsageChip({
               <ProviderLogo provider={usage.provider} size={14} />
               {providerName(usage.provider)}
             </b>
-            {usage.plan && <span>plano {usage.plan}</span>}
+            {usage.plan && <span>{t('usage.plan', { plan: usage.plan })}</span>}
           </header>
           {usage.windows.map((w, i) => {
-            const back = resetText(w)
+            const back = resetText(w, now, lang)
+            const title = windowLabel(w, lang)
+            const { mark } = pace(w, now)
             return (
               <div className="meter" key={i}>
                 <div className="meter-line">
-                  <span>{w.label}</span>
-                  <b>{percent(w.used)}</b>
+                  <span>{title}</span>
+                  <b>{percent(w.used, lang)}</b>
                 </div>
-                <div className="bar" role="meter" aria-label={w.label} aria-valuenow={w.used} aria-valuemin={0} aria-valuemax={100}>
-                  <i style={{ width: Math.min(100, w.used) + '%' }} className={w.used >= 90 ? 'crit' : w.used >= 70 ? 'warn' : 'ok'} />
+                <div
+                  className="bar"
+                  role="meter"
+                  aria-label={title}
+                  aria-valuenow={w.used}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuetext={
+                    mark === null
+                      ? undefined
+                      : t('usage.pace', { used: percent(w.used, lang), pace: percent(Math.round(mark), lang) })
+                  }
+                >
+                  <i style={{ width: Math.min(100, w.used) + '%' }} className={windowSeverity(w, now)} />
+                  {mark !== null && <i className="pace" style={{ left: mark + '%' }} aria-hidden />}
                 </div>
-                {back && <small>{w.used >= 100 ? 'esgotado · volta ' : 'reinicia '}{back}</small>}
+                {back && (
+                  <small>
+                    {w.used >= 100
+                      ? t('usage.exhausted') + ' · ' + t('usage.backAt', { time: back })
+                      : t('usage.resets', { time: back })}
+                  </small>
+                )}
               </div>
             )
           })}
-          <footer className={usage.stale ? 'stale' : ''}>{freshness(usage)}</footer>
+          <footer className={usage.stale ? 'stale' : ''}>{freshness(usage, Date.now(), lang)}</footer>
         </div>
       )}
     </div>
@@ -350,11 +405,22 @@ function Station({
   person,
   screen,
   back,
+  width,
+  onCycleWidth,
+  minimized,
+  onMinimize,
+  notice = false,
 }: {
   person?: Person
   screen?: string
   back: () => void
+  width: StationWidth
+  onCycleWidth: () => void
+  minimized: boolean
+  onMinimize: (value: boolean) => void
+  notice?: boolean
 }) {
+  const { t, lang } = useT()
   const [tab, setTab] = useState(person ? 'history' : 'screen'),
     [content, setContent] = useState<any>(null),
     [err, setErr] = useState(''),
@@ -429,13 +495,13 @@ function Station({
       const r = await api('reveal/' + encodeURIComponent(person.id), { method: 'POST' })
       setRevealed(
         r.shown
-          ? 'Aberto no Orca.'
+          ? t('station.opened')
           : r.opened
-            ? 'Projeto ' + r.where.project + ' aberto no Orca. Procure a aba "' + r.where.title + '".'
-            : 'O Orca não confirmou. Abra no Orca: ' + r.where.project + ' · "' + r.where.title + '".',
+            ? t('station.openedProject', { project: r.where.project, title: r.where.title })
+            : t('station.notConfirmed', { project: r.where.project, title: r.where.title }),
       )
     } catch {
-      setRevealed('O Orca não confirmou. Abra no Orca: ' + person.workspace + ' · "' + person.title + '".')
+      setRevealed(t('station.notConfirmed', { project: person.workspace, title: person.title }))
     } finally {
       if (mounted.current) setRevealing(false)
     }
@@ -482,40 +548,109 @@ function Station({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: draft, action: crypto.randomUUID() }),
       })
-      if (!r.accepted) throw Error('Envio recusado.')
+      if (!r.accepted) throw Error(t('station.refused'))
       drafts.delete(person.id)
       if (mounted.current) {
         setDraft('')
         setReceipt(
           (r.queued
-            ? 'Na fila'
+            ? t('station.queued')
             : person.kind === 'terminal'
-              ? 'Mensagem ao agente entregue'
-              : 'Mensagem aceita') + (r.requestId ? ' · ' + r.requestId : ''),
+              ? t('station.delivered')
+              : t('station.accepted')) + (r.requestId ? ' · ' + r.requestId : ''),
         )
       }
     } catch (e) {
       if (mounted.current)
-        setReceipt('Envio sem confirmação. ' + (e as Error).message)
+        setReceipt(t('station.unconfirmed', { error: describeError(lang, (e as Error).message) }))
     } finally {
       pending.delete(person.id)
       if (mounted.current) setBusy(false)
     }
+  }
+  if (minimized) {
+    const status = person
+      ? waiting
+        ? stateLabel(lang, 'attention')
+        : working || content?.working
+          ? content?.tool
+            ? t('station.using', { tool: content.tool })
+            : t('station.workingDots')
+          : stateLabel(lang, person.state)
+      : t('station.terminal')
+    return (
+      <section className={'station minimized' + (waiting ? ' attention' : notice ? ' notice' : '')}>
+        <button
+          type="button"
+          className="station-restore"
+          aria-label={t('station.restoreChat')}
+          onClick={() => onMinimize(false)}
+        >
+          {person ? <Bust person={person} size={30} notice={notice} /> : <Icon name="terminal" size={16} />}
+          <span className="station-mini-info">
+            <strong>{person ? nameOf(person.id) : t('station.terminal')}</strong>
+            <small>{person?.title ? person.title + ' · ' + status : status}</small>
+          </span>
+        </button>
+        <div className="station-actions">
+          <button
+            type="button"
+            className="icon ghost"
+            aria-label={t('station.restore')}
+            title={t('station.restoreChat')}
+            onClick={() => onMinimize(false)}
+          >
+            <Icon name="up" size={15} />
+          </button>
+          <button
+            type="button"
+            className="icon ghost"
+            aria-label={t('station.close')}
+            title={t('station.close')}
+            onClick={back}
+          >
+            ×
+          </button>
+        </div>
+      </section>
+    )
   }
   return (
     <section className="station">
       <div className="panel-heading">
         <button
           className="icon"
-          aria-label="Voltar ao escritório"
+          aria-label={t('station.back')}
+          title={t('station.close')}
           onClick={back}
         >
           <Icon name="back" />
         </button>
         {person && <Bust person={person} size={38} />}
-        <div>
-          <small className={person ? 'name' : ''}>{person ? nameOf(person.id) : 'ESTAÇÃO'}</small>
-          <h2>{person?.title || 'Terminal'}</h2>
+        <div className="panel-title">
+          <small className={person ? 'name' : ''}>{person ? nameOf(person.id) : t('station.label')}</small>
+          <h2>{person?.title || t('station.terminal')}</h2>
+        </div>
+        <div className="station-actions">
+          <button
+            type="button"
+            className="icon station-width-btn"
+            aria-label={t('station.width', { w: width })}
+            title={t('station.widthTitle', { w: width, next: nextStationWidth(width) })}
+            onClick={onCycleWidth}
+          >
+            <Icon name="width" size={14} />
+            <span>{width}</span>
+          </button>
+          <button
+            type="button"
+            className="icon"
+            aria-label={t('station.minimize')}
+            title={t('station.minimize')}
+            onClick={() => onMinimize(true)}
+          >
+            <Icon name="minimize" size={15} />
+          </button>
         </div>
       </div>
       {person && (
@@ -527,10 +662,9 @@ function Station({
           ) : (
             person.provider
           )}
-          <span>· {person.workspace} · {labels[person.state]}
+          <span>· {person.workspace} · {stateLabel(lang, person.state)}
             {person.lastSeen
-              ? ' · Visto às ' +
-                new Date(person.lastSeen).toLocaleTimeString('pt-BR')
+              ? t('station.seenAt', { time: new Date(person.lastSeen).toLocaleTimeString(locale(lang)) })
               : ''}
           </span>
         </p>
@@ -541,7 +675,7 @@ function Station({
             aria-pressed={tab === 'history'}
             onClick={() => setTab('history')}
           >
-            {person.kind === 'terminal' ? 'Transcrição' : 'Conversa'}
+            {person.kind === 'terminal' ? t('station.transcript') : t('station.conversation')}
           </button>
         )}
         {(screen || person?.screen) && (
@@ -549,25 +683,25 @@ function Station({
             aria-pressed={tab === 'screen'}
             onClick={() => setTab('screen')}
           >
-            Tela do terminal
+            {t('station.screen')}
           </button>
         )}
       </div>
       <div className="transcript">
-        {err && <p role="status">{err}</p>}
-        {!content && !err && <p>Consultando o Orca…</p>}
+        {err && <p role="status">{describeError(lang, err)}</p>}
+        {!content && !err && <p>{t('station.loading')}</p>}
         {tab === 'screen' ? (
           <pre>{content?.text}</pre>
         ) : (
           <>
-            {content?.limited && <small>Trecho disponível no Orca</small>}
+            {content?.limited && <small>{t('station.limited')}</small>}
             {content?.messages?.map((m: any, i: number, all: any[]) => {
               const mine = m.role === 'user'
               // the label only opens a run of bubbles from the same side
               const first = i === 0 || (all[i - 1].role === 'user') !== mine
               return (
                 <article key={i} className={'msg ' + (mine ? 'me' : 'agent') + (first ? ' first' : '')}>
-                  {first && <small>{mine ? 'Você' : person?.provider}</small>}
+                  {first && <small>{mine ? t('station.you') : person?.provider}</small>}
                   {mine ? (
                     <div className="bubble plain">{m.text}</div>
                   ) : (
@@ -579,16 +713,16 @@ function Station({
               )
             })}
             {content && !content.messages?.length && (
-              <p>Nenhuma mensagem disponível.</p>
+              <p>{t('station.noMessages')}</p>
             )}
             {(working || content?.working) && (
-              <div className="typing msg agent" role="status" aria-label="Agente trabalhando">
+              <div className="typing msg agent" role="status" aria-label={t('station.agentWorking')}>
                 <span className="dots" aria-hidden="true">
                   <i />
                   <i />
                   <i />
                 </span>
-                {content?.tool ? 'Usando ' + content.tool + '…' : 'Trabalhando…'}
+                {content?.tool ? t('station.using', { tool: content.tool }) : t('station.workingDots')}
               </div>
             )}
           </>
@@ -598,11 +732,10 @@ function Station({
       {person && waiting && (
         <div className="waiting" role="status">
           <p>
-            <b>Aguardando você.</b> Este agente aguarda uma confirmação, permissão ou escolha.
-            Responda no Orca.
+            <b>{t('station.waitingTitle')}</b> {t('station.waitingText')}
           </p>
           <button type="button" onClick={reveal} disabled={revealing}>
-            {revealing ? 'Abrindo…' : 'Abrir no Orca'}
+            {revealing ? t('station.opening') : t('station.openInOrca')}
           </button>
           {revealed && <p>{revealed}</p>}
         </div>
@@ -610,13 +743,11 @@ function Station({
       {person && !waiting && (
         <form onSubmit={send}>
           <label htmlFor="message">
-            {person.kind === 'terminal'
-              ? 'Mensagem ao agente'
-              : 'Continuar conversa'}
+            {person.kind === 'terminal' ? t('station.messageAgent') : t('station.continue')}
           </label>
           <div className="composer">
             {listOpen && (
-              <ul className="skill-list" id={listId} role="listbox" aria-label="Skills do agente">
+              <ul className="skill-list" id={listId} role="listbox" aria-label={t('station.skills')}>
                 {options.length ? (
                   options.map((skill, i) => (
                     <li
@@ -640,48 +771,54 @@ function Station({
                   ))
                 ) : (
                   <li className="empty" role="presentation">
-                    Nenhuma skill encontrada para {person.provider}.
+                    {t('station.noSkills', { provider: person.provider })}
                   </li>
                 )}
               </ul>
             )}
-            <textarea
-              id="message"
-              ref={field}
-              maxLength={16000}
-              value={draft}
-              disabled={busy || working}
-              onChange={(e) => write(e.target.value)}
-              onKeyDown={keys}
-              aria-autocomplete={person.kind === 'chat' ? 'list' : undefined}
-              aria-controls={listOpen ? listId : undefined}
-              aria-expanded={person.kind === 'chat' ? listOpen : undefined}
-              aria-activedescendant={listOpen && options.length ? listId + '-' + pick : undefined}
-              placeholder={
-                working
-                  ? 'Aguarde o agente terminar o turno.'
-                  : person.kind === 'chat'
-                    ? 'Escreva uma mensagem… ("/" para skills)'
-                    : 'Escreva uma mensagem…'
-              }
-            />
+            <div className="composer-row">
+              <textarea
+                id="message"
+                ref={field}
+                maxLength={16000}
+                value={draft}
+                disabled={busy || working}
+                onChange={(e) => write(e.target.value)}
+                onKeyDown={keys}
+                aria-autocomplete={person.kind === 'chat' ? 'list' : undefined}
+                aria-controls={listOpen ? listId : undefined}
+                aria-expanded={person.kind === 'chat' ? listOpen : undefined}
+                aria-activedescendant={listOpen && options.length ? listId + '-' + pick : undefined}
+                placeholder={
+                  working
+                    ? t('station.waitTurn')
+                    : person.kind === 'chat'
+                      ? t('station.placeholderSkills')
+                      : t('station.placeholder')
+                }
+              />
+              <button
+                type="submit"
+                className="send-btn"
+                aria-label={t('station.send')}
+                title={busy ? t('station.sending') : t('station.send')}
+                aria-busy={busy || undefined}
+                disabled={
+                  busy ||
+                  working ||
+                  !draft.trim() ||
+                  ['unknown', 'sleeping'].includes(person.state) ||
+                  (person.kind === 'terminal' && !person.screen)
+                }
+              >
+                <Icon name="send" size={15} />
+              </button>
+            </div>
           </div>
-          <button
-            disabled={
-              busy ||
-              working ||
-              !draft.trim() ||
-              ['unknown', 'sleeping'].includes(person.state) ||
-              (person.kind === 'terminal' && !person.screen)
-            }
-          >
-            <Icon name="send" size={14} />
-            {busy ? 'Enviando…' : 'Enviar'}
-          </button>
           {['unknown', 'sleeping'].includes(person.state) && (
-            <p>Confira ou reabra o workspace no Orca para retomar.</p>
+            <p>{t('station.reopen')}</p>
           )}
-          {working && <p>Aguarde o agente terminar o turno.</p>}
+          {working && <p>{t('station.waitTurn')}</p>}
           {receipt && <p role="status">{receipt}</p>}
         </form>
       )}
@@ -765,31 +902,31 @@ function PadButton({
   )
 }
 function NavPad({ beside, person }: { beside: boolean; person: boolean }) {
-  const go = person ? 'Andar' : 'Mover'
+  const { t } = useT()
   return (
     <div
       className={'navpad' + (beside ? ' beside' : '')}
       role="group"
-      aria-label={person ? 'Navegação em primeira pessoa' : 'Navegação da câmera'}
+      aria-label={person ? t('pad.person') : t('pad.orbit')}
     >
       {!person && (
         <>
-          <PadButton area="in" icon="plus" label="Aproximar (+ ou Shift+↑)" axis="zoom" value={1} />
-          <PadButton area="out" icon="minus" label="Afastar (− ou Shift+↓)" axis="zoom" value={-1} />
+          <PadButton area="in" icon="plus" label={t('pad.zoomIn')} axis="zoom" value={1} />
+          <PadButton area="out" icon="minus" label={t('pad.zoomOut')} axis="zoom" value={-1} />
         </>
       )}
-      <PadButton area="tl" icon="turn-left" label="Girar para a esquerda (Q ou Shift+←)" axis="turn" value={1} />
-      <PadButton area="tr" icon="turn-right" label="Girar para a direita (E ou Shift+→)" axis="turn" value={-1} />
-      <PadButton area="up" icon="up" label={go + ' para frente (↑)'} axis="z" value={1} />
-      <PadButton area="left" icon="left" label={go + ' para a esquerda (←)'} axis="x" value={-1} />
+      <PadButton area="tl" icon="turn-left" label={t('pad.turnLeft')} axis="turn" value={1} />
+      <PadButton area="tr" icon="turn-right" label={t('pad.turnRight')} axis="turn" value={-1} />
+      <PadButton area="up" icon="up" label={person ? t('pad.walkForward') : t('pad.moveForward')} axis="z" value={1} />
+      <PadButton area="left" icon="left" label={person ? t('pad.walkLeft') : t('pad.moveLeft')} axis="x" value={-1} />
       <PadButton
         area="mid"
         icon="focus"
-        label={person ? 'Ir até a seleção (Home)' : 'Centralizar (Home)'}
+        label={person ? t('pad.goToSelection') : t('pad.center')}
         onClick={() => drive.reframe?.()}
       />
-      <PadButton area="right" icon="right" label={go + ' para a direita (→)'} axis="x" value={1} />
-      <PadButton area="down" icon="down" label={go + ' para trás (↓)'} axis="z" value={-1} />
+      <PadButton area="right" icon="right" label={person ? t('pad.walkRight') : t('pad.moveRight')} axis="x" value={1} />
+      <PadButton area="down" icon="down" label={person ? t('pad.walkBack') : t('pad.moveBack')} axis="z" value={-1} />
     </div>
   )
 }
@@ -810,9 +947,9 @@ function Fade() {
   }, [])
   return <div ref={el} className="fade" aria-hidden="true" />
 }
-function Office({ onLogout }: { onLogout: () => void }) {
+function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?: Lang }) {
   const { snap, online, notices, read } = useOffice(),
-    look = useOrcaTheme(),
+    { look, language, applyLanguage } = useOrcaTheme(initialLang),
     usage = useUsage(),
     [selection, setSelection] = useState<Selection>(null),
     [query, setQuery] = useState(''),
@@ -828,10 +965,16 @@ function Office({ onLogout }: { onLogout: () => void }) {
     }),
     [list, setList] = useState(
       () => !window.matchMedia('(max-width: 650px)').matches && saved('sidebar', true),
-    )
+    ),
+    [stationWidth, setStationWidth] = useState<StationWidth>(() =>
+      parseStationWidth(saved('station-width', 'S')),
+    ),
+    [stationMinimized, setStationMinimized] = useState(false)
   const stage = useRef<HTMLElement>(null),
     { full, focus, toggle } = useFullscreen(stage)
   const cityClock = cityTimeModes[cityTime]
+  const lang = language.effective
+  const t: T = (key, vars) => translate(lang, key, vars)
   useDriveKeys()
   useEffect(() => {
     if (!menu) return
@@ -869,19 +1012,29 @@ function Office({ onLogout }: { onLogout: () => void }) {
       save('hidden', next)
       return next
     })
-    if (off && (selection?.type === 'island' || ownerOf(selection) === id)) setSelection(null)
+    if (off && (selection?.type === 'island' || ownerOf(selection) === id)) {
+      setSelection(null)
+      setStationMinimized(false)
+    }
   }
   const narrow = () => window.matchMedia('(max-width: 650px)').matches
   const choose = (s: Selection) => {
     const owner = ownerOf(s)
     if (owner && hidden[owner]) setProjectHidden(owner, false)
     setSelection(s)
+    setStationMinimized(false)
     if (s?.type === 'agent') {
       read(s.id)
       if (owner && !expanded[owner]) expand(owner, true)
     }
     if (narrow()) setList(false)
   }
+  const cycleStationWidth = () =>
+    setStationWidth((current) => {
+      const next = nextStationWidth(current)
+      save('station-width', next)
+      return next
+    })
   const close = () => choose(null)
   const home = () => {
     choose(null)
@@ -916,12 +1069,12 @@ function Office({ onLogout }: { onLogout: () => void }) {
   const unread = (p: Person) => p.state !== 'attention' && !!notices[p.id]
   const ready = scope.filter(unread)
   const live = online && snap.at > 0 && !snap.error
-  const time = snap.at ? new Date(snap.at).toLocaleTimeString('pt-BR') : '—'
+  const time = snap.at ? new Date(snap.at).toLocaleTimeString(locale(lang)) : '—'
   const roomName = (id: string) => visible.projects.find((r) => r.id === id)?.name || ''
   const agentEntry = (p: Person): MenuEntry => ({
     key: p.id,
     label: nameOf(p.id),
-    sub: (room ? '' : roomName(p.project) + ' · ') + p.title + ' · ' + labels[p.state],
+    sub: (room ? '' : roomName(p.project) + ' · ') + p.title + ' · ' + stateLabel(lang, p.state),
     person: p,
     current: agent?.id === p.id,
     pick: () => choose({ type: 'agent', id: p.id }),
@@ -931,9 +1084,9 @@ function Office({ onLogout }: { onLogout: () => void }) {
     {
       id: 'rooms',
       icon: 'rooms',
-      text: 'salas',
+      text: t('hud.rooms'),
       value: visible.projects.length,
-      empty: 'Nenhuma sala',
+      empty: t('hud.noRooms'),
       entries: visible.projects.map((r) => {
         const inside = visible.people.filter((p) => p.project === r.id)
         const ask = inside.filter((p) => p.state === 'attention').length,
@@ -943,10 +1096,10 @@ function Office({ onLogout }: { onLogout: () => void }) {
           key: r.id,
           label: r.name,
           sub:
-            inside.length + (inside.length === 1 ? ' agente' : ' agentes') +
-            (work ? ' · ' + work + ' trabalhando' : '') +
-            (ask ? ' · ' + ask + ' aguardando' : '') +
-            (done ? ' · ' + done + (done === 1 ? ' concluído' : ' concluídos') : ''),
+            t('hud.agentCount', { n: inside.length }) +
+            (work ? ' · ' + t('hud.workingCount', { n: work }) : '') +
+            (ask ? ' · ' + t('hud.waitingCount', { n: ask }) : '') +
+            (done ? ' · ' + t('hud.doneCount', { n: done }) : ''),
           lamp: ask ? 'attention' : done ? 'ready' : work ? 'active' : '',
           current: room?.id === r.id,
           pick: () => choose({ type: 'project', id: r.id }),
@@ -956,39 +1109,39 @@ function Office({ onLogout }: { onLogout: () => void }) {
     {
       id: 'people',
       icon: 'person',
-      text: 'agentes',
+      text: t('hud.agents'),
       value: scope.length,
-      empty: 'Nenhum agente nesta sala',
+      empty: t('hud.noAgents'),
       entries: scope.map(agentEntry),
     },
     {
       id: 'working',
       icon: 'activity',
-      text: 'trabalhando',
+      text: t('hud.working'),
       value: active,
-      empty: 'Ninguém trabalhando agora',
+      empty: t('hud.nobodyWorking'),
       entries: scope.filter((p) => p.state === 'working').map(agentEntry),
     },
     {
       id: 'screens',
       icon: 'terminal',
-      text: 'terminais',
+      text: t('hud.screens'),
       value: screensIn.length,
-      empty: 'Nenhum terminal',
-      entries: screensIn.map((t) => ({
-        key: t.id,
-        label: t.title,
-        sub: (room ? '' : roomName(t.project) + ' · ') + (t.live ? 'ao vivo' : 'desconectado'),
-        lamp: t.live ? 'active' : '',
-        current: screen?.id === t.id,
-        pick: () => choose({ type: 'screen', id: t.id }),
+      empty: t('hud.noScreens'),
+      entries: screensIn.map((s) => ({
+        key: s.id,
+        label: s.title,
+        sub: (room ? '' : roomName(s.project) + ' · ') + (s.live ? t('hud.live') : t('hud.disconnected')),
+        lamp: s.live ? 'active' : '',
+        current: screen?.id === s.id,
+        pick: () => choose({ type: 'screen', id: s.id }),
       })),
     },
   ]
   if (waiting > 0)
     stats.push({
       id: 'ask',
-      text: 'aguardando',
+      text: t('hud.waiting'),
       tone: 'ask',
       value: waiting,
       empty: '',
@@ -997,20 +1150,21 @@ function Office({ onLogout }: { onLogout: () => void }) {
   if (ready.length > 0)
     stats.push({
       id: 'ready',
-      text: 'Terminei aqui',
+      text: t('hud.ready'),
       lead: true,
-      hint: 'Agentes que terminaram o turno e ainda não foram lidos',
+      hint: t('hud.readyHint'),
       tone: 'ready',
       value: ready.length,
       empty: '',
       entries: ready.map(agentEntry),
     })
   return (
+    <LangProvider lang={lang}>
     <main className={list ? 'app' : 'app collapsed'}>
       <header>
         <button
           className="icon ghost"
-          aria-label={list ? 'Recolher diretório' : 'Mostrar diretório'}
+          aria-label={list ? t('top.hideDirectory') : t('top.showDirectory')}
           aria-expanded={list}
           onClick={toggleList}
         >
@@ -1024,15 +1178,16 @@ function Office({ onLogout }: { onLogout: () => void }) {
           </span>
           Orca <strong>Office</strong>
         </div>
-        <div className="host" title={'Tema: ' + (look.dark ? 'escuro' : 'claro')}>
+        <div className="host" title={t('top.theme', { mode: look.dark ? t('top.themeDark') : t('top.themeLight') })}>
           <span className={'dot ' + (live ? 'on' : '')} />
-          {live ? 'Conectado' : snap.at ? 'Reconectando' : 'Conectando'}
+          {live ? t('top.connected') : snap.at ? t('top.reconnecting') : t('top.connecting')}
           <time>{time}</time>
         </div>
+        <LanguageMenu language={language} onChange={applyLanguage} />
         <button
           className="icon ghost"
-          aria-label="Sair"
-          title="Sair"
+          aria-label={t('top.logout')}
+          title={t('top.logout')}
           onClick={onLogout}
         >
           <Icon name="logout" size={15} />
@@ -1043,14 +1198,14 @@ function Office({ onLogout }: { onLogout: () => void }) {
           <label className="search">
             <Icon name="search" size={14} />
             <input
-              placeholder="Buscar projeto ou agente"
-              aria-label="Buscar projeto ou agente"
+              placeholder={t('directory.search')}
+              aria-label={t('directory.search')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
           <div className="list-label">
-            PROJETOS{' '}
+            {t('directory.projects')}{' '}
             <b>
               {visible.projects.length < snap.projects.length
                 ? `${visible.projects.length}/${snap.projects.length}`
@@ -1078,7 +1233,7 @@ function Office({ onLogout }: { onLogout: () => void }) {
                   <div className="room-row">
                     <button
                       className="chev"
-                      aria-label={(open ? 'Recolher' : 'Mostrar') + ' agentes de ' + p.name}
+                      aria-label={t(open ? 'directory.hideAgents' : 'directory.showAgents', { name: p.name })}
                       aria-expanded={open}
                       disabled={!sessions.length}
                       onClick={() => expand(p.id, !open)}
@@ -1095,9 +1250,9 @@ function Office({ onLogout }: { onLogout: () => void }) {
                     </button>
                     <button
                       className="eye"
-                      aria-label={(off ? 'Mostrar ' : 'Ocultar ') + p.name + ' no cenário'}
+                      aria-label={t(off ? 'directory.showProject' : 'directory.hideProject', { name: p.name })}
                       aria-pressed={off}
-                      title={off ? 'Mostrar no cenário' : 'Ocultar do cenário'}
+                      title={off ? t('directory.showInScene') : t('directory.hideFromScene')}
                       onClick={() => setProjectHidden(p.id, !off)}
                     >
                       <Icon name={off ? 'eye-off' : 'eye'} size={13} />
@@ -1124,6 +1279,11 @@ function Office({ onLogout }: { onLogout: () => void }) {
         <section
           ref={stage}
           className={'stage' + (focus ? ' focus' : '') + (full ? ' full' : '') + (city ? ' city-visible' : '')}
+          style={
+            {
+              '--station-w': (stationMinimized ? 300 : STATION_WIDTHS[stationWidth]) + 'px',
+            } as React.CSSProperties
+          }
         >
           <OfficeScene
             snap={visible}
@@ -1136,6 +1296,7 @@ function Office({ onLogout }: { onLogout: () => void }) {
             mode={mode}
             city={city}
             cityTime={cityTime}
+            lang={lang}
           />
           <Fade />
           <div className="hud">
@@ -1143,10 +1304,10 @@ function Office({ onLogout }: { onLogout: () => void }) {
               className="crumb"
               onClick={home}
               disabled={!selection}
-              title="Planta geral"
+              title={t('hud.plan')}
             >
               <Icon name="map" size={14} />
-              {room ? 'Escritório' : 'Visão geral'}
+              {room ? t('hud.office') : t('hud.overview')}
             </button>
             {room && (
               <>
@@ -1171,26 +1332,26 @@ function Office({ onLogout }: { onLogout: () => void }) {
           <div className="tools">
             <button
               className="icon"
-              aria-label="Enquadrar escritório"
-              title="Enquadrar escritório"
+              aria-label={t('tools.frame')}
+              title={t('tools.frame')}
               onClick={home}
             >
               <Icon name="focus" size={16} />
             </button>
             <button
               className={'icon' + (mode === 'person' ? ' on' : '')}
-              aria-label="Primeira pessoa"
+              aria-label={t('tools.person')}
               aria-pressed={mode === 'person'}
-              title={mode === 'person' ? 'Voltar à vista aérea' : 'Primeira pessoa: andar pelo escritório'}
+              title={mode === 'person' ? t('tools.personOff') : t('tools.personOn')}
               onClick={() => setMode(mode === 'person' ? 'orbit' : 'person')}
             >
               <Icon name="person" size={16} />
             </button>
             <button
               className={'icon' + (city ? ' on' : '')}
-              aria-label="Cenário externo"
+              aria-label={t('tools.city')}
               aria-pressed={city}
-              title={city ? 'Ocultar cidade' : 'Mostrar cidade'}
+              title={city ? t('tools.hideCity') : t('tools.showCity')}
               onClick={() => {
                 save('show-city', !city)
                 setCity(!city)
@@ -1201,8 +1362,11 @@ function Office({ onLogout }: { onLogout: () => void }) {
             {city && (
               <button
                 className="icon"
-                aria-label={'Hora da cidade (' + cityClock.label + ')'}
-                title={cityClock.label + ' · Próximo modo ' + cityTimeModes[cityClock.next].label.toLowerCase()}
+                aria-label={t('tools.cityTime', { mode: t(`cityTime.${cityTime}`) })}
+                title={t('tools.cityTimeTitle', {
+                  mode: t(`cityTime.${cityTime}`),
+                  next: t(`cityTime.${cityClock.next}`).toLowerCase(),
+                })}
                 onClick={() => {
                   save('city-time-mode', cityClock.next)
                   setCityTime(cityClock.next)
@@ -1213,31 +1377,32 @@ function Office({ onLogout }: { onLogout: () => void }) {
             )}
             <button
               className="icon"
-              aria-label={full ? 'Sair da tela cheia' : 'Tela cheia'}
-              title={full ? 'Sair da tela cheia (Esc)' : 'Tela cheia'}
+              aria-label={full ? t('tools.exitFullscreen') : t('tools.fullscreen')}
+              title={full ? t('tools.exitFullscreenKey') : t('tools.fullscreen')}
               onClick={toggle}
             >
               <Icon name={full ? 'shrink' : 'expand'} size={16} />
             </button>
           </div>
           <div className="map-help">
-            {mode === 'person'
-              ? 'Arraste para olhar · Setas ou WASD andam · Q/E giram · Clique num agente para ir até ele'
-              : 'Arraste para orbitar · Role para aproximar · Setas movem · Shift+setas giram e aproximam'}
+            {mode === 'person' ? t('help.person') : t('help.orbit')}
           </div>
           <NavPad beside={!!(agent || screen)} person={mode === 'person'} />
           {(!online || !!snap.error || snap.partial) && (
             <div className="warning" role="status">
-              {snap.error ||
-                (snap.partial ? 'Inventário parcial' : 'Conectando ao escritório…')}
+              {snap.error
+                ? describeError(lang, snap.error)
+                : snap.partial
+                  ? t('status.partial')
+                  : t('status.connecting')}
               {snap.at > 0 && ' · ' + time}
             </div>
           )}
           {room && !agent && !screen && (
             <div className="roster">
               <div className="roster-head">
-                <h2>Estações</h2>
-                <button className="icon ghost" aria-label="Fechar" onClick={close}>
+                <h2>{t('roster.title')}</h2>
+                <button className="icon ghost" aria-label={t('roster.close')} onClick={close}>
                   ×
                 </button>
               </div>
@@ -1253,7 +1418,7 @@ function Office({ onLogout }: { onLogout: () => void }) {
                       <Bust person={p} size={24} notice={!!notices[p.id]} />
                       {nameOf(p.id)}{' '}
                       <small>
-                        {p.title} · {p.provider} · {labels[p.state]}{' '}
+                        {p.title} · {p.provider} · {stateLabel(lang, p.state)}{' '}
                         {notices[p.id] ? '●' : ''}
                       </small>
                     </button>
@@ -1271,7 +1436,7 @@ function Office({ onLogout }: { onLogout: () => void }) {
                   ))}
                 {!visible.people.some((p) => p.project === room.id) &&
                   !visible.screens.some((t) => t.project === room.id) && (
-                    <p>Esta sala está livre.</p>
+                    <p>{t('roster.empty')}</p>
                   )}
               </div>
             </div>
@@ -1282,11 +1447,113 @@ function Office({ onLogout }: { onLogout: () => void }) {
               person={agent}
               screen={screen?.id}
               back={close}
+              width={stationWidth}
+              onCycleWidth={cycleStationWidth}
+              minimized={stationMinimized}
+              onMinimize={setStationMinimized}
+              notice={!!(agent && notices[agent.id])}
             />
           )}
         </section>
       </div>
     </main>
+    </LangProvider>
+  )
+}
+// Globe button beside "Sair": the office language, shared by every client. Same
+// keyboard as the HUD menus (Esc closes, arrows move); the answer applies at once.
+function LanguageMenu({
+  language,
+  onChange,
+}: {
+  language: LanguageState
+  onChange: (next: LanguageState) => void
+}) {
+  const { t } = useT()
+  const [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false),
+    [failed, setFailed] = useState(false)
+  const box = useRef<HTMLDivElement>(null),
+    menu = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    menu.current?.querySelector<HTMLElement>('[aria-checked="true"], button')?.focus()
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [open])
+  const choose = async (choice: LanguageChoice) => {
+    if (busy) return
+    setBusy(true)
+    setFailed(false)
+    try {
+      const next = await api('settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: choice }),
+      })
+      onChange(next.language ?? next)
+      setOpen(false)
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const keys = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      setOpen(false)
+      box.current?.querySelector<HTMLElement>('.lang-btn')?.focus()
+      return
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    const items = [...(menu.current?.querySelectorAll<HTMLElement>('button') ?? [])]
+    const at = items.indexOf(document.activeElement as HTMLElement)
+    items[(at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus()
+  }
+  const choices: { id: LanguageChoice; label: string }[] = [
+    { id: 'auto', label: t('language.autoWith', { lang: t(`language.name.${language.orca}`) }) },
+    ...LANGS.map((l) => ({ id: l as LanguageChoice, label: t(`language.name.${l}`) })),
+  ]
+  return (
+    <div className={'lang' + (open ? ' open' : '')} ref={box} onKeyDown={keys}>
+      <button
+        className="icon ghost lang-btn"
+        aria-label={t('language.button') + ': ' + t(`language.name.${language.effective}`)}
+        title={t('language.button')}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => {
+          setFailed(false)
+          setOpen(!open)
+        }}
+      >
+        <Icon name="globe" size={15} />
+      </button>
+      {open && (
+        <div className="lang-menu" role="menu" aria-label={t('language.button')} aria-busy={busy || undefined} ref={menu}>
+          {choices.map((c) => (
+            <button
+              key={c.id}
+              role="menuitemradio"
+              aria-checked={language.choice === c.id}
+              disabled={busy}
+              onClick={() => void choose(c.id)}
+            >
+              <span className="mark" aria-hidden>
+                {language.choice === c.id ? '✓' : ''}
+              </span>
+              {c.label}
+            </button>
+          ))}
+          {failed && <p role="alert">{t('language.failed')}</p>}
+        </div>
+      )}
+    </div>
   )
 }
 function applyFallbackTheme() {
@@ -1299,7 +1566,8 @@ function applyFallbackTheme() {
   root.style.colorScheme = dark ? 'dark' : 'light'
 }
 
-function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
+function LoginScreen({ onAuthenticated, lang }: { onAuthenticated: () => void; lang: Lang }) {
+  const t: T = (key, vars) => translate(lang, key, vars)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -1316,13 +1584,13 @@ function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(data.error || 'Senha inválida.')
+        setError(describeError(lang, data.error || 'invalid_password'))
         return
       }
       setPassword('')
       onAuthenticated()
     } catch {
-      setError('Não foi possível conectar ao servidor.')
+      setError(t('error.server_unreachable'))
     } finally {
       setBusy(false)
     }
@@ -1338,8 +1606,8 @@ function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
           </span>
           Orca <strong>Office</strong>
         </div>
-        <p>Acesso protegido. Digite a senha para entrar no escritório.</p>
-        <label htmlFor="admin-password">Senha</label>
+        <p>{t('login.intro')}</p>
+        <label htmlFor="admin-password">{t('login.password')}</label>
         <input
           id="admin-password"
           type="password"
@@ -1356,7 +1624,7 @@ function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
           </p>
         )}
         <button type="submit" disabled={busy || !password}>
-          {busy ? 'Verificando…' : 'Entrar'}
+          {busy ? t('login.checking') : t('login.enter')}
         </button>
       </form>
     </main>
@@ -1365,16 +1633,27 @@ function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
 
 function AuthGate() {
   const [state, setState] = useState<'checking' | 'locked' | 'open'>('checking')
+  // The office language as the sign-in check reports it (the login screen has no other source).
+  const [lang, setLang] = useState<Lang>(() =>
+    navigator.language?.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en',
+  )
   useEffect(() => {
     applyFallbackTheme()
     let alive = true
     const check = () =>
       fetch('/api/auth/status')
         .then((r) => (r.ok ? r.json() : { authenticated: false }))
-        .then((d) => alive && setState(d?.authenticated ? 'open' : 'locked'))
+        .then((d) => {
+          if (!alive) return
+          if (d?.language === 'en' || d?.language === 'pt-BR') setLang(d.language)
+          setState(d?.authenticated ? 'open' : 'locked')
+        })
         .catch(() => alive && setState('locked'))
     void check()
-    const onUnauthorized = () => setState('locked')
+    const onUnauthorized = () => {
+      setState('locked')
+      void check()
+    }
     window.addEventListener('orca-office:unauthorized', onUnauthorized)
     return () => {
       alive = false
@@ -1386,8 +1665,9 @@ function AuthGate() {
     setState('locked')
   }
   if (state === 'checking') return <main className="login-screen" aria-busy="true" />
-  if (state === 'locked') return <LoginScreen onAuthenticated={() => setState('open')} />
-  return <Office onLogout={logout} />
+  if (state !== 'open') document.documentElement.lang = lang
+  if (state === 'locked') return <LoginScreen lang={lang} onAuthenticated={() => setState('open')} />
+  return <Office onLogout={logout} initialLang={lang} />
 }
 
 createRoot(document.getElementById('root')!).render(<AuthGate />)

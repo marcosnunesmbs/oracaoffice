@@ -2,7 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Feed, empty, reconcile } from '../server/feed.ts'
 import { normalize, messageArgs } from '../server/orca.ts'
-import { allocate, applyPacket, initial, pruneNotices, visibleSnapshot } from '../src/data.ts'
+import {
+  allocate,
+  applyPacket,
+  initial,
+  nextStationWidth,
+  parseStationWidth,
+  pruneNotices,
+  STATION_WIDTHS,
+  visibleSnapshot,
+} from '../src/data.ts'
 import { buildWorld, ROOM_TAG_HEIGHT, ROOM_TAG_WIDTH, roomTagMetrics } from '../src/world.ts'
 
 const trees = {
@@ -257,4 +266,17 @@ test('placas de sala respeitam o espaço da baia ao afastar o zoom sem crescer d
   const far = roomTagMetrics(42, 4)
   assert.ok(far.opacity > 0 && far.opacity < 1)
   assert.equal(roomTagMetrics(20, 2).opacity, 0)
+})
+
+test('presets de largura da estação ciclam entre S, M e L com fallback seguro para S', () => {
+  assert.deepEqual(STATION_WIDTHS, { S: 400, M: 560, L: 740 })
+  assert.equal(parseStationWidth('S'), 'S')
+  assert.equal(parseStationWidth('M'), 'M')
+  assert.equal(parseStationWidth('L'), 'L')
+  assert.equal(parseStationWidth('XL'), 'S')
+  assert.equal(parseStationWidth(null), 'S')
+  assert.equal(parseStationWidth(undefined), 'S')
+  assert.equal(nextStationWidth('S'), 'M')
+  assert.equal(nextStationWidth('M'), 'L')
+  assert.equal(nextStationWidth('L'), 'S')
 })

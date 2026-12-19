@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Packet } from '../server/feed'
 import type { Inventory, Person } from '../server/orca'
-export const labels: Record<string, string> = {
-  working: 'Trabalhando',
-  idle: 'Disponível',
-  done: 'Disponível',
-  sleeping: 'Em repouso',
-  attention: 'Aguardando você',
-  unknown: 'Sem confirmação',
-}
+// Agent state names live in the catalogs: see stateLabel() in ./i18n.
 export const initial: Packet = {
   revision: 0,
   at: 0,
@@ -149,3 +142,17 @@ export type Selection = {
   type: 'project' | 'agent' | 'screen' | 'island'
   id: string
 } | null
+export type StationWidth = 'S' | 'M' | 'L'
+export const STATION_WIDTHS: Record<StationWidth, number> = {
+  S: 400,
+  M: 560,
+  L: 740,
+}
+const STATION_WIDTH_ORDER: StationWidth[] = ['S', 'M', 'L']
+export function parseStationWidth(value: unknown): StationWidth {
+  return value === 'M' || value === 'L' ? value : 'S'
+}
+export function nextStationWidth(current: StationWidth): StationWidth {
+  const index = STATION_WIDTH_ORDER.indexOf(current)
+  return STATION_WIDTH_ORDER[(index + 1) % STATION_WIDTH_ORDER.length]
+}

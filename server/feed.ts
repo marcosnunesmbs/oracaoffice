@@ -101,7 +101,7 @@ export class Feed {
   }
   subscribe(fn: (p: Packet) => void) {
     if (!this.listeners.size && this.at && !this.running)
-      this.error = 'Atualizando inventário do Orca…'
+      this.error = 'inventory_refreshing'
     this.listeners.add(fn)
     fn(this.base())
     if (!this.timer && !this.running) void this.poll()

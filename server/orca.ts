@@ -36,26 +36,20 @@ export const call: Call = async (args, options = {}) => {
     if (!error.stdout)
       throw new Error(
         error.code === 'ENOENT'
-          ? 'CLI do Orca indisponível. Confira ORCA_CLI_COMMAND.'
-          : 'Orca indisponível ou tempo de consulta excedido.',
+          ? 'orca_cli_missing'
+          : 'orca_unavailable',
       )
     output = error.stdout
   }
   const envelope = JSON.parse(output)
   if (envelope.error || !envelope.result)
-    throw new Error(envelope.error?.message || 'Resposta indisponível no Orca.')
+    throw new Error(envelope.error?.message || 'orca_no_result')
   return envelope.result
 }
 
+// States the office knows; anything else is shown as `unknown` (the client names them).
+const STATES = new Set(['working', 'done', 'idle', 'sleeping', 'attention', 'unknown'])
 const key = (s: string = '') => s.replaceAll('\\', '/').toLowerCase()
-export const label: Record<string, string> = {
-  working: 'Trabalhando',
-  done: 'Disponível',
-  idle: 'Disponível',
-  sleeping: 'Em repouso',
-  attention: 'Aguardando você',
-  unknown: 'Sem confirmação',
-}
 function activity(a: Row) {
   if (
     a.sleeping ||
@@ -74,7 +68,7 @@ function activity(a: Row) {
     ].includes(a.state)
   )
     return 'attention'
-  return Object.hasOwn(label, a.state) ? a.state : 'unknown'
+  return STATES.has(a.state) ? a.state : 'unknown'
 }
 export function normalize(repos: Row, trees: Row, agents: Row, terminals: Row) {
   const projects = (repos.repos as Row[]).map((r) => ({
@@ -172,11 +166,11 @@ export type Screen = Inventory['screens'][number]
 export type Project = Inventory['projects'][number]
 export function messageArgs(p: Person, screens: Screen[], message: string) {
   if (p.state === 'sleeping' || p.state === 'unknown')
-    throw new Error('Sessão indisponível. Confira o workspace no Orca.')
+    throw new Error('session_unavailable')
   if (p.kind === 'chat')
     return ['agent', 'send', 'orca_session_id:' + p.id, message]
   if (!screens.some((t) => t.live && t.id === p.screen))
-    throw new Error('Terminal do agente indisponível.')
+    throw new Error('terminal_unavailable')
   return [
     'orchestration',
     'send',

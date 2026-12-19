@@ -4,7 +4,9 @@ import path from 'node:path'
 import { Auth, clientKey, isSecureRequest, parseCookies, SESSION_COOKIE } from './auth.ts'
 import { Feed } from './feed.ts'
 import { call, deliverMessage } from './orca.ts'
-import { currentTheme } from './theme.ts'
+import { currentOrca } from './theme.ts'
+import { resolveLanguage } from './language.ts'
+import { SettingsStore } from './settings.ts'
 import { UsageReader } from './usage.ts'
 import { SkillReader } from './skills.ts'
 import { historyView, revealWorktree } from './history.ts'
@@ -23,6 +25,13 @@ const auth = new Auth(process.env.ADMIN_PASSWORD || '', process.env.SESSION_SECR
 const feed = new Feed()
 const usage = new UsageReader()
 const skills = new SkillReader()
+const settings = new SettingsStore()
+// The office language: the saved choice, else Orca's, else the machine's, else English.
+const machineLocale = Intl.DateTimeFormat().resolvedOptions().locale
+async function language() {
+  const { uiLanguage } = await currentOrca()
+  return resolveLanguage(settings.get().language, uiLanguage, machineLocale)
+}
 const dev = process.argv.includes('--dev')
 function networkHosts() {
   const names = new Set(['127.0.0.1', 'localhost'])
@@ -92,21 +101,22 @@ app.use('/api', express.json({ limit: '64kb' }), (req, res, next) => {
   res.set('Cache-Control', 'no-store')
   next()
 })
-app.get('/api/auth/status', (req, res) => {
-  res.json({ authenticated: auth.isAuthenticated(req.headers.cookie) })
+app.get('/api/auth/status', async (req, res) => {
+  // the effective language is public so the sign-in screen shows in it
+  res.json({ authenticated: auth.isAuthenticated(req.headers.cookie), language: (await language()).effective })
 })
 app.post('/api/auth/login', (req, res) => {
   const key = clientKey(req)
   const retry = auth.rateLimitRetry(key)
   if (retry > 0) {
     res.set('Retry-After', String(retry))
-    res.status(429).json({ error: `Muitas tentativas. Aguarde ${retry} s.` })
+    res.status(429).json({ error: 'rate_limited:' + retry })
     return
   }
   const password = req.body?.password
   if (!auth.verifyPassword(password)) {
     auth.recordFailure(key)
-    res.status(401).json({ error: 'Senha inválida.' })
+    res.status(401).json({ error: 'invalid_password' })
     return
   }
   auth.clearFailures(key)
@@ -122,7 +132,7 @@ app.post('/api/auth/logout', (req, res) => {
 })
 app.use('/api', (req, res, next) => {
   if (!auth.isAuthenticated(req.headers.cookie)) {
-    res.status(401).json({ error: 'Autenticação necessária.' })
+    res.status(401).json({ error: 'auth_required' })
     return
   }
   next()
@@ -144,7 +154,18 @@ app.get('/api/events', (req, res) => {
   })
 })
 app.get('/api/snapshot', (req, res) => res.json(feed.base()))
-app.get('/api/theme', async (_req, res) => res.json(await currentTheme()))
+app.get('/api/theme', async (_req, res) => {
+  const { theme } = await currentOrca()
+  res.json({ ...theme, language: await language() })
+})
+// Office-wide settings (only the language for now), saved outside Orca's files.
+app.post('/api/settings', async (req, res) => {
+  if (!settings.setLanguage(req.body?.language)) {
+    res.status(400).json({ error: 'invalid_settings' })
+    return
+  }
+  res.json({ language: await language() })
+})
 // Provider usage limits; read from Orca only when a client asks (~once a minute).
 app.get('/api/usage', async (_req, res) => res.json(await usage.read()))
 // Installed skills for the station's "/" suggestions; read only when a station asks (~once a minute).
@@ -177,7 +198,7 @@ app.post('/api/reveal/:id', async (req, res) => {
       return
     }
     const worktree = revealWorktree(await call(['agent', 'show', 'orca_session_id:' + p.id]))
-    if (!worktree) throw Error('Sessão sem worktree no Orca.')
+    if (!worktree) throw Error('no_worktree')
     await call(['worktree', 'activate', '--worktree', 'id:' + worktree])
     res.json({ shown: false, opened: true, where })
   } catch {
@@ -193,7 +214,7 @@ app.get('/api/screen/:id', async (req, res) => {
   const r = await call(['terminal', 'read', '--terminal', t.id, '--screen'])
   const frame = r.terminal?.tail
   if (r.terminal?.source !== 'screen' || !Array.isArray(frame))
-    throw Error('Tela indisponível.')
+    throw Error('screen_unavailable')
   res.json({ text: frame.join('\n') })
 })
 const receipts = new Map<
@@ -228,7 +249,7 @@ app.post('/api/message/:id', async (req, res) => {
     if (feed.error || !feed.at || Date.now() - feed.at > 60000) {
       res
         .status(409)
-        .json({ error: 'Inventário desatualizado. Aguarde a reconexão.' })
+        .json({ error: 'stale_inventory' })
       return
     }
     const job = deliverMessage(p, feed.data.screens, text).then((r) => ({

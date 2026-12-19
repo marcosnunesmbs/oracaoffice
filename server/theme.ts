@@ -92,14 +92,26 @@ export function resolveTheme(settings: Record<string, any>, root: string) {
   return { mode, dark: pick('dark'), light: pick('light') } satisfies Theme
 }
 
-let cache: { at: number; theme: Theme } | null = null
-export async function currentTheme(): Promise<Theme> {
-  if (cache && Date.now() - cache.at < 3000) return cache.theme
+/** Orca's interface language setting (e.g. "system", "pt-BR", "en"), or undefined when absent. */
+export function uiLanguageOf(settings: Record<string, any>): string | undefined {
+  return typeof settings.uiLanguage === 'string' && settings.uiLanguage ? settings.uiLanguage : undefined
+}
+
+// One read-only look at Orca's settings gives both the theme and the interface language.
+let cache: { at: number; theme: Theme; uiLanguage?: string } | null = null
+export async function currentOrca(): Promise<{ theme: Theme; uiLanguage?: string }> {
+  if (cache && Date.now() - cache.at < 3000) return cache
   const root = userData()
   let theme = fallback
+  let uiLanguage: string | undefined
   try {
-    theme = resolveTheme(await readSettings(root), root)
+    const settings = await readSettings(root)
+    uiLanguage = uiLanguageOf(settings)
+    theme = resolveTheme(settings, root)
   } catch {}
-  cache = { at: Date.now(), theme }
-  return theme
+  cache = { at: Date.now(), theme, uiLanguage }
+  return cache
+}
+export async function currentTheme(): Promise<Theme> {
+  return (await currentOrca()).theme
 }

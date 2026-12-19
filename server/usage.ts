@@ -7,10 +7,11 @@ import { call as orcaCall, type Call, type Row } from './orca.ts'
 export type WindowKind = '5h' | 'week' | 'month'
 export type UsageWindow = {
   kind: WindowKind
-  label: string
+  /** Orca's own bucket name; null for the standard windows, which the client names by `kind`. */
+  label: string | null
   used: number // percent, 0..100
   resetsAt: number | null // epoch ms
-  reset: string | null // Orca's own pt-BR description, e.g. "ter. 0:00"
+  reset: string | null // Orca's own description, e.g. "ter. 0:00" (shown as received)
 }
 export type ProviderUsage = {
   provider: string
@@ -26,7 +27,7 @@ const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : n
 const text = (v: unknown, max = 40) =>
   typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null
 
-function windowOf(w: unknown, kind: WindowKind, label: string): UsageWindow | null {
+function windowOf(w: unknown, kind: WindowKind, label: string | null = null): UsageWindow | null {
   if (!w || typeof w !== 'object') return null
   const row = w as Row
   const used = num(row.usedPercent)
@@ -50,14 +51,14 @@ export function normalizeUsage(rateLimits: unknown, at: number): ProviderUsage[]
     const provider = typeof v.provider === 'string' && /^[a-z0-9_-]{1,32}$/i.test(v.provider) ? v.provider : null
     if (!provider || v.error || (v.status && v.status !== 'ok')) continue
     const windows = [
-      windowOf(v.session, '5h', '5 horas'),
-      windowOf(v.weekly, 'week', 'Semana'),
-      windowOf(v.monthly, 'month', 'Mês'),
+      windowOf(v.session, '5h'),
+      windowOf(v.weekly, 'week'),
+      windowOf(v.monthly, 'month'),
     ].filter((w): w is UsageWindow => !!w)
     if (!windows.length && Array.isArray(v.buckets))
       for (const b of v.buckets as Row[])
         if ((num(b?.windowMinutes) ?? 0) >= MONTHLY_MINUTES) {
-          const w = windowOf(b, 'month', text(b.name) ?? 'Mês')
+          const w = windowOf(b, 'month', text(b.name))
           if (w) windows.push(w)
         }
     if (!windows.length) continue
@@ -97,7 +98,7 @@ export class UsageReader {
       const result = await this.invoke(['account', 'list'], { host: true })
       fresh = normalizeUsage(result?.rateLimits, at)
     } catch (e) {
-      error = (e as Error).message || 'Limites de uso indisponíveis.'
+      error = (e as Error).message || 'usage_unavailable'
     }
     for (const p of fresh) this.last.set(p.provider, p)
     const ok = new Set(fresh.map((p) => p.provider))

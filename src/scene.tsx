@@ -6,7 +6,8 @@ import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { Packet } from '../server/feed'
 import type { Person } from '../server/orca'
 import type { Look } from './theme'
-import { allocate, labels, saved, save, type Selection, type Seats } from './data'
+import { allocate, saved, save, type Selection, type Seats } from './data'
+import { LangProvider, stateLabel, useT, type Lang } from './i18n'
 import {
   buildWorld,
   deskRow,
@@ -357,6 +358,7 @@ function Avatar({
   note?: { text: string; time: number }
 }) {
   const makers = use(loadPeople())
+  const { t: tr } = useT()
   const seed = hash(person.id)
   const model = useMemo(() => build(makers, persona(person.id)), [makers, person.id])
   const bones = useBones(model)
@@ -470,7 +472,7 @@ function Avatar({
         at={[0, 1.95, 0]}
         small
         action={open}
-        name={'Abrir agente ' + person.title}
+        name={tr('scene.openAgent', { title: person.title })}
         title={firstName(person.id) + ' · ' + person.provider}
       >
         {providerKey(person.provider) ? (
@@ -489,7 +491,7 @@ function Avatar({
           small={far}
           fixed={far}
           action={open}
-          name={'Resposta de ' + firstName(person.id) + ': ' + clip(note.text)}
+          name={tr('scene.replyFrom', { name: firstName(person.id), text: clip(note.text) })}
           title={note.text}
         >
           {far ? '●' : clip(note.text)}
@@ -578,6 +580,8 @@ function ItemView({ item, life }: { item: Item; life: Life }) {
 }
 function IslandView({ island, life, select }: { island: Island; life: Life; select: Select }) {
   const icon = { lounge: '🛋️', games: '🎮', cafe: '☕', garden: '🌿' }[island.kind]
+  const { t: tr } = useT()
+  const label = tr(`island.${island.kind}`)
   return (
     <group>
       {island.items.map((it, i) => (
@@ -586,9 +590,9 @@ function IslandView({ island, life, select }: { island: Island; life: Life; sele
       <Tag
         at={[island.x, 2.9, -2.6]}
         action={() => select({ type: 'island', id: String(island.index) })}
-        name={'Ver ' + island.label}
+        name={tr('scene.seeIsland', { name: label })}
       >
-        {icon} {island.label}
+        {icon} {label}
       </Tag>
     </group>
   )
@@ -725,6 +729,11 @@ function RoomView({
   const active = people.filter((p) => p.state === 'working').length,
     attention = people.filter((p) => p.state === 'attention').length,
     ready = people.filter((p) => p.state !== 'attention' && notices[p.id]).length
+  const { t: tr, lang } = useT()
+  const sign =
+    tr('scene.active', { n: active }) +
+    (attention ? ' · ' + tr('hud.waitingCount', { n: attention }) : '') +
+    (ready ? ' · ' + tr('hud.doneCount', { n: ready }) : '')
   const inward = r.dir < 0 ? 0 : Math.PI
   const openEnd = r.front + r.dir * 1.2
   const sideLen = Math.abs(r.back - openEnd),
@@ -762,21 +771,9 @@ function RoomView({
         <RoomTag
           at={[r.x, 2.35, r.back]}
           width={r.width}
-          title={
-            r.name +
-            ' · ' +
-            active +
-            ' em atividade' +
-            (attention ? ' · ' + attention + ' aguardando' : '') +
-            (ready ? ' · ' + ready + (ready === 1 ? ' concluído' : ' concluídos') : '')
-          }
+          title={r.name + ' · ' + sign}
         >
-          {r.name}{' '}
-          <b>
-            {active} em atividade
-            {attention ? ' · ' + attention + ' aguardando' : ''}
-            {ready ? ' · ' + ready + (ready === 1 ? ' concluído' : ' concluídos') : ''}
-          </b>
+          {r.name} <b>{sign}</b>
         </RoomTag>
       </group>
       {Array.from({ length: rows }, (_, row) =>
@@ -832,7 +829,7 @@ function RoomView({
               small
               tone={p.state === 'attention' ? 'attention' : note ? 'ready' : undefined}
             >
-              {labels[p.state]}
+              {stateLabel(lang, p.state)}
               {note ? ' ●' : ''}
             </Tag>
           </group>
@@ -1302,7 +1299,9 @@ export function OfficeScene({
   mode,
   city,
   cityTime,
+  lang = 'pt-BR',
 }: {
+  lang?: Lang
   snap: Packet
   seats?: Seats
   selection: Selection
@@ -1363,6 +1362,7 @@ export function OfficeScene({
       frameloop="demand"
       gl={{ antialias: true }}
     >
+      <LangProvider lang={lang}>
       <InPerson value={mode === 'person'}>
         <OcclusionProvider>
           <AnimationClock />
@@ -1426,6 +1426,7 @@ export function OfficeScene({
           />
         </OcclusionProvider>
       </InPerson>
+      </LangProvider>
     </Canvas>
   )
 }
