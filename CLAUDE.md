@@ -19,6 +19,7 @@ npm test           # unit tests: tsx --test tests/*.test.ts
 npx tsx --test --test-name-pattern "assentos" tests/office.test.ts   # single test by name
 # dev only: http://127.0.0.1:4317/tests/pose.html?pulses=1 (with npm run dev) shows every gesture/pose side by side
 node scripts/icons.mjs   # regenerate the PWA icons in public/ (PNGs + favicon.ico) from the header logo, via Playwright/Edge
+node scripts/screenshots.mjs   # regenerate docs/screenshot.png (en) and docs/screenshot-pt-BR.png with mocked data; needs npm run dev and ADMIN_PASSWORD
 node tests/browser.mjs   # UI walkthrough in headless Edge; needs the server running and ADMIN_PASSWORD (env or .env) to sign in, since /kit models need a session; inventory/history/screen/message are mocked via page.route
 node tests/live-chat.mjs --create-test-session          # REAL: launches an Orca agent session and sends 2 messages — only with user consent
 node tests/live-chat.mjs --resume-test-session <uuid>   # REAL: reuse an existing test session

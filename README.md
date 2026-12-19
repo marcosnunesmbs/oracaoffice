@@ -18,10 +18,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Orca Office: a project room with agents at their desks, one waiting for the user (orange) and one with an unread reply (green)" width="900" />
+  <img src="docs/screenshot.png" alt="Orca Office in English: a project room with agents at their desks, one waiting for the user (orange) and one that just finished its turn (green)" width="900" />
 </p>
 
-> The interface is in Brazilian Portuguese (pt-BR). This README is in English for contributors.
+> The interface speaks **English** and **Brazilian Portuguese**. It follows Orca's language by default; the globe button in the top bar switches it for everyone. See [Language](#language).
 
 ---
 
@@ -32,6 +32,7 @@
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
 - [Using the office](#using-the-office)
+- [Language](#language)
 - [Install as an app (PWA)](#install-as-an-app-pwa)
 - [Remote access and security](#remote-access-and-security)
 - [How it works](#how-it-works)
@@ -117,11 +118,25 @@ Settings are read from environment variables or from a `.env` file in the projec
 
 Keys are ignored while you type in the station or the sidebar. The toolbar on the right toggles first person, the city (and its time of day: local clock, fixed night, fixed day) and fullscreen.
 
+## Language
+
+The office comes in English and Brazilian Portuguese, and every piece of text follows the chosen language: directory, counters, station, usage limits, sign-in screen, the labels inside the 3D scene and the offline notice.
+
+- **Automatic (default).** The office uses Orca's interface language. When Orca follows the system, the machine's language decides; anything other than Portuguese or English falls back to English.
+- **Fixed.** The globe button beside "Sign out" offers *Automatic*, *Português (Brasil)* and *English*. The choice applies at once in that tab, reaches other open tabs and devices within a few seconds, and is shared by everyone who signs in.
+- The choice is saved in `settings.json` under `ORCA_OFFICE_DATA` (by default `%APPDATA%\orca-office`), so it survives restarts. Orca's own files are never touched.
+
+Content that comes from Orca (session titles, messages, skill descriptions, Orca's own error messages) is shown as is.
+
+<p align="center">
+  <img src="docs/screenshot-pt-BR.png" alt="Orca Office em português: a estação aberta com a conversa de um agente" width="900" />
+</p>
+
 ## Install as an app (PWA)
 
 Orca Office can be installed as a standalone app. Open it at `http://127.0.0.1:4317` or `http://localhost:4317` (or over HTTPS) in Edge or Chrome and choose **Install app** in the address bar. It gets its own window and an entry in the Start menu and taskbar.
 
-The service worker exists only to make the app installable: it caches nothing, so data, conversations and the app itself always come from the local server. If the server is off, the app shows an offline notice with a retry button. Browsers don't offer installation on a plain-HTTP LAN address.
+The service worker exists only to make the app installable: it caches no app code or data, so conversations and the app itself always come from the local server. The only thing it keeps is the office's last language, so that when the server is off the offline notice (with a retry button) shows in that language. Browsers don't offer installation on a plain-HTTP LAN address.
 
 ## Remote access and security
 
@@ -168,7 +183,7 @@ public/            PWA manifest, icons, favicon and service worker
 assets/            Polyfork 3D kits (GLB models and character makers)
 openspec/          behavior specs (source of truth) and archived changes
 tests/             unit tests (*.test.ts) and browser walkthroughs (*.mjs)
-scripts/icons.mjs  regenerates the PWA icons from the header logo
+scripts/          icons.mjs (PWA icons from the header logo), screenshots.mjs (README images)
 ```
 
 ## Development
@@ -179,9 +194,10 @@ npx tsx --test --test-name-pattern "assentos" tests/office.test.ts   # a single 
 npm run build            # type-check + production bundle
 node tests/browser.mjs   # UI walkthrough in headless Edge (server running, ADMIN_PASSWORD set)
 node scripts/icons.mjs   # regenerate public/ icons and favicon.ico
+node scripts/screenshots.mjs   # regenerate the README screenshots (dev server running, mocked data)
 ```
 
-- `npm run dev` runs Express with Vite in middleware mode; there is **no HMR**, reload the page after client changes.
+- `npm run dev` runs Express with Vite in middleware mode; there is **no HMR** and no server watch: reload the page after client changes and restart it after server changes.
 - `tests/browser.mjs` signs in with `ADMIN_PASSWORD` (from the environment or `.env`) and mocks inventory, history, screens and sends, so it never touches your real sessions. Use `OFFICE_URL` and `BROWSER_CHANNEL` to point it elsewhere.
 - `http://127.0.0.1:4317/tests/pose.html?pulses=1` (dev only) shows every character pose and gesture side by side.
 - ⚠️ `node tests/live-chat.mjs --create-test-session` launches a **real** Orca agent session and sends it messages. Run it only on purpose.
