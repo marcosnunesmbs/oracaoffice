@@ -1398,7 +1398,9 @@ h2 {
     width: calc(100% - 16px);
   }
   .station.minimized {
-    width: min(300px, calc(100% - 16px));
+    left: 8px;
+    right: 8px;
+    width: auto;
   }
 }
 .room-row .room-link {

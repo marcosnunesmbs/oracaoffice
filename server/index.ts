@@ -284,6 +284,15 @@ if (dev) {
     },
     appType: 'spa',
   })
+  // Prevent proxies (e.g. Cloudflare caching .css by extension) and mobile
+  // browsers from pairing a stale /src/style.css with a newer /src/main.tsx.
+  app.use((_req, res, next) => {
+    res.setHeader('CDN-Cache-Control', 'no-store')
+    const set = res.setHeader.bind(res)
+    res.setHeader = ((name: string, value: number | string | readonly string[]) =>
+      set(name, name.toLowerCase() === 'cache-control' ? 'no-store' : value)) as typeof res.setHeader
+    next()
+  })
   app.use(vite.middlewares)
 } else app.use(express.static(path.resolve('dist')))
 app.use(
