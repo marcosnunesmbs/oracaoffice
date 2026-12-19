@@ -131,6 +131,10 @@ The server saves hidden and expanded projects, the desktop sidebar, station widt
 
 Open the shirt button in the scene toolbar to choose a model. Generate a variation or edit proportions, colors and accessories. Each model keeps its draft while the editor is open. **Save** applies the current draft. Esc or **Cancel** discards the changes.
 
+<p align="center">
+  <img src="docs/character-editor.png" alt="The character editor on desktop: a rotating preview of the character next to the model picker, proportion sliders, accessories and color swatches" width="900" />
+</p>
+
 - The editor and server share a per-model catalog. After changing the modules in `assets/polyfork-people/`, regenerate the catalog with `node scripts/people-catalog.mjs`. Older saved appearances carry over compatible colors, build, glasses and watches.
 - The look is saved in `settings.json` under `ORCA_OFFICE_DATA`, next to the language, so your phone and every other browser show the same character; open tabs pick it up when you come back to them.
 

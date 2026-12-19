@@ -1,4 +1,5 @@
-// Regenerates the README screenshots (docs/screenshot.png in English, docs/screenshot-pt-BR.png) with
+// Regenerates the README screenshots (docs/screenshot.png in English, docs/character-editor.png,
+// docs/screenshot-pt-BR.png) with
 // mocked, realistic data — nothing from the real Orca sessions. Needs `npm run dev` running and
 // ADMIN_PASSWORD (env or .env), since the 3D models need a session. Usage: node scripts/screenshots.mjs
 import { mockOffice } from './mock-office.mjs'
@@ -101,6 +102,14 @@ try {
   await page.getByRole('button', { name: 'Show agents of web-app' }).click()
   await page.waitForTimeout(4000)
   await page.screenshot({ path: 'docs/screenshot.png' })
+  // the character editor (desktop), closed without saving
+  await page.getByRole('button', { name: 'My character', exact: true }).click()
+  const editor = page.getByRole('dialog', { name: 'Your character' })
+  await editor.waitFor()
+  await page.waitForTimeout(3000)
+  await page.screenshot({ path: 'docs/character-editor.png' })
+  await page.keyboard.press('Escape')
+  await editor.waitFor({ state: 'hidden' })
   await page.getByRole('button', { name: /^Language/ }).click()
   await page.getByRole('menu', { name: 'Language' }).getByRole('menuitemradio', { name: 'Português (Brasil)', exact: true }).click()
   await page.locator('.list-label', { hasText: 'PROJETOS' }).waitFor()
