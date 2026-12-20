@@ -167,7 +167,7 @@ Each project in the directory SHALL have an eye button that hides it from the 3D
 
 ### Requirement: Third-person mode
 
-The scene toolbar SHALL offer a third-person mode ("Terceira pessoa") in which the user walks the office, and only the office, as their own saved character, followed by a camera behind and above it, slightly to the right of its shoulder so its head never covers the centre of the view. Counters, station, sidebar, alerts and movement buttons SHALL stay usable, and a reload SHALL restore the mode, the character's position and the camera angle.
+The scene toolbar SHALL offer a third-person mode ("Terceira pessoa") in which the user walks the office, and only the office, as their own saved character, followed by a camera behind and above it, slightly to the right of its shoulder so its head never covers the centre of the view. Counters, station, sidebar, alerts and movement buttons SHALL stay usable, and a reload SHALL restore the mode, the character's position, the camera angle and the camera distance.
 
 #### Scenario: Entrar sem seleção
 
@@ -191,7 +191,7 @@ The scene toolbar SHALL offer a third-person mode ("Terceira pessoa") in which t
 
 - **GIVEN** o usuário está em terceira pessoa
 - **WHEN** recarrega a página
-- **THEN** o escritório reabre em terceira pessoa, com o personagem na mesma posição e a câmera no mesmo ângulo.
+- **THEN** o escritório reabre em terceira pessoa, com o personagem na mesma posição e a câmera no mesmo ângulo e à mesma distância.
 
 #### Scenario: Tela cheia
 
@@ -216,7 +216,7 @@ In third-person mode on touch screens, and on desktop while the mouse is not cap
 
 ### Requirement: Walking in third person
 
-In third-person mode, the arrow keys, W/A/S/D, Q/E, Shift+←/→ and the on-screen buttons SHALL walk the user's character forward, back and sideways relative to where the camera faces and turn the camera, without crossing furniture, partitions, the outer walls or the agents' bodies; zoom SHALL have no effect. While moving, the character SHALL play its walk and face the direction it walks; standing still, it SHALL stand idle.
+In third-person mode, the arrow keys, W/A/S/D, Q/E, Shift+←/→ and the on-screen buttons SHALL walk the user's character forward, back and sideways relative to where the camera faces and turn the camera, without crossing furniture, partitions, the outer walls or the agents' bodies; zoom SHALL change the camera distance (see "Camera distance in third person"). While moving, the character SHALL play its walk and face the direction it walks; standing still, it SHALL stand idle.
 
 #### Scenario: Andar pelo corredor
 
@@ -241,12 +241,33 @@ In third-person mode, the arrow keys, W/A/S/D, Q/E, Shift+←/→ and the on-scr
 #### Scenario: Botões na tela
 
 - **WHEN** o modo em terceira pessoa está ativo
-- **THEN** os botões na tela andam e viram como o teclado, e os botões de aproximar e afastar ficam ocultos.
+- **THEN** os botões na tela andam e viram como o teclado, e os botões de aproximar e afastar aproximam ou afastam a câmera do personagem.
 
 #### Scenario: Digitando uma mensagem
 
 - **WHEN** o foco está em um campo de texto, na estação, no diretório ou em uma lista aberta
 - **THEN** as teclas não movem o usuário.
+
+### Requirement: Camera distance in third person
+
+In third-person mode, the mouse wheel over the scene, +/−, PageUp/PageDown, Shift+↑/↓ and the on-screen zoom buttons SHALL move the camera closer to or farther from the character along the same angle, between about 1.6 m and 8 m, starting at about 3.65 m. The change SHALL be smooth, MUST NOT scroll the page, and the chosen distance SHALL be saved with the third-person pose, so a reload or another device restores it. Aiming SHALL keep ignoring anything between the camera and the character.
+
+#### Scenario: Aproximar com a roda
+
+- **GIVEN** o modo em terceira pessoa está ativo
+- **WHEN** o usuário gira a roda do mouse para frente sobre o cenário
+- **THEN** a câmera se aproxima do personagem mantendo o ângulo, até o limite mínimo.
+
+#### Scenario: Afastar com a roda
+
+- **WHEN** o usuário gira a roda do mouse para trás
+- **THEN** a câmera se afasta do personagem, até o limite máximo, e a página não rola.
+
+#### Scenario: Distância lembrada
+
+- **GIVEN** o usuário afastou a câmera em terceira pessoa
+- **WHEN** recarrega a página
+- **THEN** a câmera volta à mesma distância do personagem.
 
 ### Requirement: Teleport to the selection
 

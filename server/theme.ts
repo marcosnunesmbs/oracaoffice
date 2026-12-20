@@ -6,7 +6,7 @@ import { fallback, type Palette, type Theme, type Tokens } from './palette.ts'
 export { fallback }
 export type { Palette, Theme, Tokens } from './palette.ts'
 
-function userData() {
+export function userData() {
   if (process.env.ORCA_USER_DATA) return process.env.ORCA_USER_DATA
   if (process.platform === 'win32')
     return path.join(process.env.APPDATA || '', 'orca')

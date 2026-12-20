@@ -32,9 +32,9 @@ import { giveWay, Life, newWay, routeTo, seen, stepPerson, vantage, WAY, type De
 import { build, disposePerson, firstName, loadPeople, persona } from './characters'
 import { useAvatar } from './self'
 import { angleDamp, animate, BONES, gaze, pulse, type Bones, type Body } from './motion'
-import { AIM_NEAR, facePoint, followCamera, tilt } from './follow-camera'
+import { aimNear, facePoint, FOLLOW, followCamera, followDistance, tilt } from './follow-camera'
 import { drive, type View } from './drive'
-import { ProviderLogo, providerKey } from './provider'
+import { ProviderLogo, modelOf, providerKey } from './provider'
 import { City } from './city'
 import { cityEntrance, DOOR_HEIGHT, DOOR_WIDTH } from './city-layout'
 import { CitySky, HorizonClouds } from './city-sky'
@@ -69,6 +69,8 @@ const me = {
   yaw: 0,
   walk: 0,
   seat: null as null | 'sit' | 'low',
+  // how far the third-person camera trails the character right now (eased towards the chosen distance)
+  zoom: FOLLOW.initial,
 }
 const EYE = 1.6
 // True in third person: labels keep a constant size instead of growing as you walk up to them.
@@ -413,10 +415,11 @@ function Avatar({
   select: Select
   note?: { text: string; time: number }
 }) {
-  const makers = use(loadPeople())
+  const look = useMemo(() => persona(person.id), [person.id])
+  const makers = use(loadPeople([look.model]))
   const { t: tr } = useT()
   const seed = hash(person.id)
-  const model = useMemo(() => build(makers, persona(person.id)), [makers, person.id])
+  const model = useMemo(() => build(makers, look, { unarmed: true }), [makers, look])
   const bones = useBones(model)
   const props = useProps(model)
   const ref = useRef<THREE.Group>(null!)
@@ -545,7 +548,7 @@ function Avatar({
         small
         action={open}
         name={tr('scene.openAgent', { title: person.title })}
-        title={firstName(person.id) + ' · ' + person.provider}
+        title={firstName(person.id) + ' · ' + person.provider + (modelOf(person) ? ' · ' + modelOf(person) : '')}
       >
         {providerKey(person.provider) ? (
           <span className="agent-tag">
@@ -574,11 +577,9 @@ function Avatar({
 }
 // Café staff: not an agent, just lives behind the counter.
 function Npc({ item }: { item: Extract<Item, { kind: 'npc' }> }) {
-  const makers = use(loadPeople())
-  const model = useMemo(
-    () => build(makers, persona(item.seed, item.look)),
-    [makers, item.seed, item.look],
-  )
+  const look = useMemo(() => persona(item.seed, item.look), [item.seed, item.look])
+  const makers = use(loadPeople([look.model]))
+  const model = useMemo(() => build(makers, look), [makers, look])
   const bones = useBones(model)
   const body = useRef<Body>({ sit: 0, low: 0, walk: 0 })
   useFrame((_, dt) => {
@@ -890,7 +891,11 @@ function ItemView({ item, life }: { item: Item; life: Life }) {
     case 'pool':
       return <PoolTable x={item.x} z={item.z} group={item.group} life={life} />
     case 'npc':
-      return <Npc item={item} />
+      return (
+        <Suspense fallback={null}>
+          <Npc item={item} />
+        </Suspense>
+      )
   }
 }
 function IslandView({ island, life, select }: { island: Island; life: Life; select: Select }) {
@@ -1179,8 +1184,8 @@ function RoomView({
 
 // Both views share one body, positioned by Camera before this frame runs.
 function SelfBody() {
-  const make = use(loadPeople())
   const { avatar } = useAvatar()
+  const make = use(loadPeople([avatar.model]))
   const model = useMemo(() => build(make, avatar), [make, avatar])
   const bones = useBones(model)
   const ref = useRef<THREE.Group>(null!)
@@ -1206,7 +1211,8 @@ function SelfBody() {
 }
 
 // `seat`: the island spot the user is sitting on, if any
-type Pose = { x: number; z: number; yaw: number; pitch: number; seat?: string }
+// `zoom`: the chosen camera distance, only in what is saved (the live value is Camera's `zoom` ref)
+type Pose = { x: number; z: number; yaw: number; pitch: number; seat?: string; zoom?: number }
 // Sitting on island seats: eye height per pose, reach, and how far the head turns.
 const SEAT_EYE = { sit: 1.15, low: 0.85 } as const
 const REACH = 2.5
@@ -1296,7 +1302,14 @@ function Camera({
     return { x, z, yaw: 0, pitch: 0 }
   }
   const pose = useRef<Pose | null>(indoors(saved<Pose | null>('person', null)))
-  const keepPose = () => pose.current && save('person', pose.current)
+  // camera distance chosen with the wheel, +/− or the pad; kept with the pose
+  const zoom = useRef(followDistance(saved<Pose | null>('person', null)?.zoom))
+  const zoomEased = useRef(false)
+  const keepPose = () => {
+    if (!pose.current) return
+    const { zoom: _old, ...where } = pose.current
+    save('person', Math.abs(zoom.current - FOLLOW.initial) < 0.01 ? where : { ...where, zoom: Math.round(zoom.current * 100) / 100 })
+  }
   // ---- sitting on the islands' sofas, pouffes and chairs ----
   const seatsHere = useMemo(
     () => new Map(world.islands.flatMap((i) => i.spots).filter((s) => s.pose !== 'stand').map((s) => [s.id, s])),
@@ -1356,8 +1369,8 @@ function Camera({
   const aimClock = useRef(0)
   const inSight = (): Aim => {
     aimRay.setFromCamera(new THREE.Vector2(0, 0), camera)
-    aimRay.near = AIM_NEAR
-    aimRay.far = AIM_NEAR + 14
+    aimRay.near = aimNear(me.zoom)
+    aimRay.far = aimRay.near + 14
     const targets = [...aimables, ...where.values()]
     if (seatTargets.current) targets.push(seatTargets.current)
     const eye = me.eye
@@ -1382,7 +1395,7 @@ function Camera({
     if (!g) return []
     const ray = new THREE.Raycaster()
     ray.setFromCamera(new THREE.Vector2(0, 0), camera)
-    ray.near = AIM_NEAR
+    ray.near = aimNear(me.zoom)
     return ray
       .intersectObjects(g.children, false)
       .map((h) => seatsHere.get(h.object.userData.seat))
@@ -1620,6 +1633,21 @@ function Camera({
       last = null
       keepPose()
     }
+    // the wheel brings the camera closer to the character or farther away
+    let wheelSave = 0
+    const wheel = (e: WheelEvent) => {
+      if (!pose.current) return
+      e.preventDefault()
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1)
+      zoom.current = followDistance(zoom.current * Math.exp(dy * 0.0015))
+      invalidate()
+      clearTimeout(wheelSave)
+      wheelSave = window.setTimeout(() => {
+        wheelSave = 0
+        keepPose()
+      }, 400)
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
     el.addEventListener('pointerdown', down)
     window.addEventListener('click', click, true)
     window.addEventListener('pointermove', move)
@@ -1629,6 +1657,11 @@ function Camera({
     document.addEventListener('pointerlockchange', changed)
     document.addEventListener('pointerlockerror', refused)
     return () => {
+      el.removeEventListener('wheel', wheel)
+      if (wheelSave) {
+        clearTimeout(wheelSave)
+        keepPose()
+      }
       el.removeEventListener('pointerdown', down)
       window.removeEventListener('click', click, true)
       window.removeEventListener('pointermove', move)
@@ -1733,7 +1766,9 @@ function Camera({
         if (me.walk > 0.05) me.yaw = Math.atan2(dx, dz)
       }
       me.at = [p.x, p.z]
-      if (a.turn || a.x || a.z) driving.current = true
+      // +/−, PageUp/PageDown and the pad's zoom buttons, like the wheel
+      if (a.zoom) zoom.current = followDistance(zoom.current * Math.exp(-a.zoom * 1.1 * dt))
+      if (a.turn || a.x || a.z || a.zoom) driving.current = true
       else if (driving.current) {
         driving.current = false
         keepPose()
@@ -1750,7 +1785,12 @@ function Camera({
       const rx = Math.cos(p.yaw) * half, rz = -Math.sin(p.yaw) * half
       silhouette[1].set(p.x - rx, hip, p.z - rz)
       silhouette[2].set(p.x + rx, hip, p.z + rz)
-      followCamera(camera, me.eye, p.yaw, p.pitch)
+      // ease the camera to the chosen distance (straight there on load)
+      const far = zoom.current
+      me.zoom = !zoomEased.current || Math.abs(me.zoom - far) < 0.002 ? far : THREE.MathUtils.damp(me.zoom, far, 12, dt)
+      zoomEased.current = true
+      if (me.zoom !== far) invalidate()
+      followCamera(camera, me.eye, p.yaw, p.pitch, me.zoom)
       if (document.pointerLockElement === gl.domElement) {
         aimClock.current += dt
         if (aimClock.current > 0.1) {
@@ -1961,7 +2001,7 @@ export function OfficeScene({
             document.pointerLockElement === state.gl.domElement,
           )
           state.pointer.set(x, y)
-          state.raycaster.near = me.on ? AIM_NEAR : 0
+          state.raycaster.near = me.on ? aimNear(me.zoom) : 0
           state.raycaster.setFromCamera(state.pointer, state.camera)
         },
       })}
@@ -2002,12 +2042,12 @@ export function OfficeScene({
             <RoomView key={r.id} room={r} snap={snap} seats={seats} select={select} notices={notices} />
           ))}
         </Suspense>
-        <Suspense fallback={null}>
-          {snap.people.map((p) => {
-            const d = desks.get(p.id)
-            return d ? (
+        {/* one boundary per agent: loading a model never hides the others */}
+        {snap.people.map((p) => {
+          const d = desks.get(p.id)
+          return d ? (
+            <Suspense key={p.id} fallback={null}>
               <Avatar
-                key={p.id}
                 person={p}
                 room={d.room}
                 desk={d.desk}
@@ -2015,9 +2055,9 @@ export function OfficeScene({
                 select={select}
                 note={notices[p.id]}
               />
-            ) : null
-          })}
-        </Suspense>
+            </Suspense>
+          ) : null
+        })}
           <Suspense fallback={null}>
             {world.cats.map((cat) => (
               <OfficeCat key={cat.id} cat={cat} spots={world.catSpots} life={life} />

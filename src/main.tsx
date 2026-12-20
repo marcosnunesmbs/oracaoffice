@@ -34,7 +34,7 @@ import { Crosshair } from './crosshair'
 import { escReleasesLock } from './aim'
 import { useAvatar } from './self'
 import { usePortrait } from './portrait'
-import { ProviderLogo, providerKey } from './provider'
+import { ProviderLogo, modelOf, providerKey } from './provider'
 import { Markdown } from './markdown.tsx'
 import type { CityTimeMode } from './sky-time'
 import { invokePrefix, loadSkills, skillQuery, suggest } from './skills'
@@ -74,6 +74,7 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
     clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M12 7v5l3 2',
     search: 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M15 15l6 6',
     terminal: 'M3 5h18v14H3z M6 9l3 3-3 3 M12 15h5',
+    branch: 'M6 3v12 M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M18 9a9 9 0 0 1-9 9',
     back: 'M14 6l-6 6 6 6',
     minimize: 'M5 18h14',
     width: 'M4 12h16 M8 8l-4 4 4 4 M16 8l4 4-4 4',
@@ -164,6 +165,17 @@ function Bust({
   )
 }
 const LAMP: Record<string, string> = { working: 'active working', attention: 'attention' }
+// The branch an agent's workspace has checked out, with a git-branch glyph; nothing without one.
+function Branch({ name }: { name: string }) {
+  const { t } = useT()
+  if (!name) return null
+  return (
+    <span className="branch" title={t('agent.branch', { branch: name })}>
+      <Icon name="branch" size={11} />
+      <span>{name}</span>
+    </span>
+  )
+}
 function AgentLink({
   person,
   selected,
@@ -180,7 +192,10 @@ function AgentLink({
     <button
       className={'agent-link' + (selected ? ' selected' : '')}
       onClick={onClick}
-      title={nameOf(person.id) + ' · ' + person.provider + ' — ' + person.title + ' (' + stateLabel(lang, person.state) + ')'}
+      title={
+        nameOf(person.id) + ' · ' + person.provider + (modelOf(person) ? ' · ' + modelOf(person) : '') +
+        ' — ' + person.title + ' (' + stateLabel(lang, person.state) + ')' + (person.branch ? ' · ' + person.branch : '')
+      }
     >
       <Bust person={person} notice={notice} />
       <span className="who">
@@ -192,11 +207,19 @@ function AgentLink({
         <span className="line sub">
           <span className={'lamp ' + (person.state !== 'attention' && notice ? 'ready' : LAMP[person.state] || '')} />
           <span className="title">{person.title}</span>
+        </span>
+        <span className="line sub spec">
           {providerKey(person.provider) ? (
             <ProviderLogo provider={person.provider} size={13} />
           ) : (
             <code>{person.provider}</code>
           )}
+          {modelOf(person) && (
+            <span className="model" title={t('agent.model', { model: person.model })}>
+              {modelOf(person)}
+            </span>
+          )}
+          <Branch name={person.branch} />
         </span>
       </span>
     </button>
@@ -415,6 +438,7 @@ function Station({
   minimized,
   onMinimize,
   notice = false,
+  project = '',
 }: {
   person?: Person
   screen?: string
@@ -424,6 +448,8 @@ function Station({
   minimized: boolean
   onMinimize: (value: boolean) => void
   notice?: boolean
+  // the room's name, shown as "project (branch)" in the heading
+  project?: string
 }) {
   const { t, lang } = useT()
   const [tab, setTab] = useState(person ? 'history' : 'screen'),
@@ -667,7 +693,16 @@ function Station({
           ) : (
             person.provider
           )}
-          <span>· {person.workspace} · {stateLabel(lang, person.state)}
+          {modelOf(person) && (
+            <span className="meta-model" title={t('agent.model', { model: person.model })}>
+              · {modelOf(person)}
+            </span>
+          )}
+          <span title={person.workspace}>
+            · {project || person.workspace}
+            {person.branch && <span className="meta-branch" title={t('agent.branch', { branch: person.branch })}>({person.branch})</span>}
+          </span>
+          <span>· {stateLabel(lang, person.state)}
             {person.lastSeen
               ? t('station.seenAt', { time: new Date(person.lastSeen).toLocaleTimeString(locale(lang)) })
               : ''}
@@ -915,12 +950,9 @@ function NavPad({ beside, person }: { beside: boolean; person: boolean }) {
       role="group"
       aria-label={person ? t('pad.person') : t('pad.orbit')}
     >
-      {!person && (
-        <>
-          <PadButton area="in" icon="plus" label={t('pad.zoomIn')} axis="zoom" value={1} />
-          <PadButton area="out" icon="minus" label={t('pad.zoomOut')} axis="zoom" value={-1} />
-        </>
-      )}
+      {/* in third person they bring the camera closer to the character or farther */}
+      <PadButton area="in" icon="plus" label={t('pad.zoomIn')} axis="zoom" value={1} />
+      <PadButton area="out" icon="minus" label={t('pad.zoomOut')} axis="zoom" value={-1} />
       <PadButton area="tl" icon="turn-left" label={t('pad.turnLeft')} axis="turn" value={1} />
       <PadButton area="tr" icon="turn-right" label={t('pad.turnRight')} axis="turn" value={-1} />
       <PadButton area="up" icon="up" label={person ? t('pad.walkForward') : t('pad.moveForward')} axis="z" value={1} />
@@ -1415,7 +1447,8 @@ function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?:
                       <Bust person={p} size={24} notice={!!notices[p.id]} />
                       {nameOf(p.id)}{' '}
                       <small>
-                        {p.title} · {p.provider} · {stateLabel(lang, p.state)}{' '}
+                        {p.title} · {modelOf(p) || p.provider}
+                        {p.branch ? ' · ' + p.branch : ''} · {stateLabel(lang, p.state)}{' '}
                         {notices[p.id] ? '●' : ''}
                       </small>
                     </button>
@@ -1449,6 +1482,7 @@ function Office({ onLogout, initialLang }: { onLogout: () => void; initialLang?:
               minimized={stationMinimized}
               onMinimize={setStationMinimized}
               notice={!!(agent && notices[agent.id])}
+              project={agent ? roomName(agent.project) : ''}
             />
           )}
         </section>

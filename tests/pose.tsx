@@ -24,8 +24,9 @@ const CASES: [string, string, 'sit' | 'low' | 'stand', any][] = [
 ]
 function One({ i }: { i: number }) {
   const [label, act, pose, social] = CASES[i]
-  const makers = use(loadPeople())
-  const model = useMemo(() => build(makers, persona('pose-' + i)), [makers])
+  const look = useMemo(() => persona('pose-' + i), [i])
+  const makers = use(loadPeople([look.model]))
+  const model = useMemo(() => build(makers, look), [makers, look])
   const bones = useMemo(() => Object.fromEntries(BONES.map((n) => [n, model.getObjectByName(n)!])), [model]) as Bones
   const body = useRef<Body>({ sit: pose === 'stand' ? 0 : 1, low: pose === 'low' ? 1 : 0, walk: act === 'walk' ? 1 : 0 })
   useFrame((s, dt) => animate(bones, body.current, act as any, s.clock.elapsedTime, Math.min(dt, 0.1), i * 13, social))

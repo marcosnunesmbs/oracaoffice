@@ -1,7 +1,7 @@
 import { Suspense, use, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { MODELS, catalog, preset, recolor, swatches, type Avatar, type Model } from '../server/avatar'
+import { MODEL_GROUPS, catalog, preset, recolor, swatches, type Avatar, type Model } from '../server/avatar'
 import { build, disposePerson, loadPeople, variation } from './characters'
 import { describeError, useT, type TKey } from './i18n'
 import { BONES, animate, type Bones } from './motion'
@@ -11,7 +11,7 @@ import { escReleasesLock } from './aim'
 const k = (key: string) => key as TKey
 
 function Character({ avatar, rotating, angle }: { avatar: Avatar; rotating: boolean; angle: React.RefObject<number> }) {
-  const makers = use(loadPeople())
+  const makers = use(loadPeople([avatar.model]))
   const model = useMemo(() => build(makers, avatar), [makers, avatar])
   useEffect(() => () => disposePerson(model), [model])
   const bones = useMemo(
@@ -166,7 +166,11 @@ export function AvatarBuilder({ onClose }: { onClose: () => void }) {
             <label className="builder-row">
               <span>{t('avatar.model')}</span>
               <select value={draft.model} onChange={e => select(e.target.value as Model)}>
-                {MODELS.map(m => <option key={m} value={m}>{t(k('avatar.model.' + m))}</option>)}
+                {Object.entries(MODEL_GROUPS).map(([group, models]) => (
+                  <optgroup key={group} label={t(k('avatar.group.' + group))}>
+                    {models.map(m => <option key={m} value={m}>{t(k('avatar.model.' + m))}</option>)}
+                  </optgroup>
+                ))}
               </select>
             </label>
             <div className="segmented">

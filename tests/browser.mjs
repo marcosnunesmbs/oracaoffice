@@ -39,6 +39,9 @@ const people = Array.from({ length: 5 }, (_, i) => ({
   screen: i === 4 ? 'linked' : '',
   reply: '',
   stamp: '',
+  branch: i === 2 ? 'feat/checkout' : 'master',
+  model: i === 4 ? '' : i === 3 ? 'claude-opus-5-5' : 'gpt-6.3-astra',
+  modelName: i === 4 ? '' : i === 3 ? 'Opus 5.5' : '',
 }))
 const screens = ['linked', 'shared'].map((id) => ({
   id,
@@ -221,6 +224,13 @@ try {
   })
   await badge.evaluate((el) => el.click())
   await page.getByText('Histórico person0').waitFor()
+  // heading: provider · model (Orca's name, else its id) · project (branch) · state
+  assert.match(
+    (await page.locator('.station .meta').textContent()) ?? '',
+    /gpt-6\.3-astra\s*·\s*Estúdio\s*\(master\)\s*·/,
+  )
+  assert.ok(await page.locator('.agent-link .branch', { hasText: 'feat/checkout' }).count(), 'branch no diretório')
+  assert.ok(await page.locator('.agent-link .model', { hasText: 'Opus 5.5' }).count(), 'modelo no diretório')
   await page.locator('#message').fill('Teste de fila')
   await page.locator('form').evaluate((f) => {
     f.requestSubmit()
@@ -245,7 +255,7 @@ try {
   await open.click()
   await page.getByText('Projeto Estúdio aberto no Orca. Procure a aba "Sessão 1".').waitFor()
   await open.click()
-  await page.getByText('Aberto no Orca.').waitFor()
+  await page.getByText('Aberto no Orca.', { exact: true }).waitFor()
   assert.deepEqual(reveals, ['person1', 'person1', 'person1'])
   // a working agent: animated indicator, locked field, draft kept until the turn ends
   busy.add('person2')
@@ -402,7 +412,8 @@ try {
   const thirdPerson = page.getByRole('button', { name: 'Terceira pessoa' })
   await thirdPerson.click()
   assert.equal(await thirdPerson.getAttribute('aria-pressed'), 'true')
-  assert.equal(await page.getByRole('button', { name: /^Aproximar/ }).count(), 0)
+  // the pad's zoom buttons stay: in third person they move the camera nearer or farther
+  assert.equal(await page.getByRole('button', { name: /^Aproximar/ }).count(), 1)
   await page.waitForTimeout(400)
   const walking = await view()
   assert.ok(walking.self?.visible, 'personagem invisível em terceira pessoa')
@@ -410,6 +421,24 @@ try {
   const behind = (walking.self.at[0] - walking.eye[0]) * walking.dir[0] +
     (walking.self.at[1] - walking.eye[2]) * walking.dir[2]
   assert.ok(behind > 2, 'a câmera deve ficar atrás do personagem')
+  // the wheel brings the camera nearer or farther, and the distance is kept with the pose;
+  // +300, −600, +300 lands back on the default distance for the rest of the walkthrough
+  const reach = v => Math.hypot(v.self.at[0] - v.eye[0], v.self.at[1] - v.eye[2])
+  const stage = await page.locator('section.stage canvas').first().boundingBox()
+  await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2)
+  const wheel = async dy => {
+    await page.mouse.wheel(0, dy)
+    await page.waitForTimeout(900)
+    return view()
+  }
+  const wide = await wheel(300)
+  assert.ok(reach(wide) > reach(walking) + 1, 'a roda deve afastar a câmera: ' + reach(wide).toFixed(2))
+  const close = await wheel(-600)
+  assert.ok(reach(close) < reach(walking) - 0.8, 'a roda deve aproximar a câmera: ' + reach(close).toFixed(2))
+  await page.waitForTimeout(300)
+  assert.ok(prefs().person?.zoom < 3, 'distância da câmera não salva: ' + JSON.stringify(prefs().person))
+  const back = await wheel(300)
+  assert.ok(Math.abs(reach(back) - reach(walking)) < 0.05, 'a câmera não voltou à distância padrão')
   // person0 roams since its turn was read: put it back to work and let it sit,
   // so it isn't walking away while the user lands in front of it
   await emit([{ ...people[0], state: 'working' }])

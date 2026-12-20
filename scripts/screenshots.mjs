@@ -24,11 +24,13 @@ const projects = [
   { id: 'api', name: 'payments-api' },
   { id: 'docs', name: 'docs-site' },
 ]
-const person = (id, project, provider, kind, state, title, ago, screen = '') => ({
+const MODELS = { claude: ['claude-opus-5-5', 'Opus 5.5'], codex: ['gpt-6.3-astra', 'GPT-6.3-Astra'] }
+const person = (id, project, provider, kind, state, title, ago, screen = '', branch = 'main') => ({
   id, project, workspace: project, provider, kind, state, title, screen, reply: '', stamp: min(ago),
+  branch, model: MODELS[provider][0], modelName: MODELS[provider][1],
 })
 const people = [
-  person('a0', 'web', 'codex', 'chat', 'working', 'Refactor checkout form', 2),
+  person('a0', 'web', 'codex', 'chat', 'working', 'Refactor checkout form', 2, '', 'feat/checkout'),
   person('a1', 'web', 'claude', 'chat', 'attention', 'Migrate auth to OAuth', 1),
   person('a2', 'web', 'claude', 'chat', 'working', 'Review login rate limit', 4),
   person('a3', 'web', 'codex', 'chat', 'working', 'Fix flaky e2e tests', 7),

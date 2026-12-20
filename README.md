@@ -60,11 +60,11 @@
 
 **Get around**
 - Orbit camera with automatic framing, follow-the-agent, on-screen pad and keyboard controls.
-- In third person, the camera follows above and behind your character. Move the mouse to adjust the angle. The crosshair identifies nearby agents, terminals, seats and cats. Click an agent to approach it, or walk over and sit on an available sofa or chair. Walls and tall furniture fade when they cover your character.
+- In third person, the camera follows above and behind your character. Move the mouse to adjust the angle and use the wheel to bring the camera closer or farther. The crosshair identifies nearby agents, terminals, seats and cats. Click an agent to approach it, or walk over and sit on an available sofa or chair. Walls and tall furniture fade when they cover your character.
 - Counters, a searchable project directory, hide projects you don't care about, fullscreen.
 - Optional city around the office with a real-time sky (sun, moon phase, stars), street lights, traffic, and windows and a door on the street side of the office.
 - Colors follow the theme currently active in Orca, including plugin themes.
-- Choose from six Polyfork models, generate variations, and adjust proportions, colors, eyewear, watches and model-specific accessories. Your saved character follows you across devices.
+- Choose from 36 Polyfork models in three groups (everyday and work, film, history and fantasy), generate variations, and adjust proportions, colors, eyewear, watches and model-specific options such as hats, armour or a held sword. Your saved character follows you across devices. Agents wear the same models, minus the child-sized ones and any weapons.
 - Interface in English or Brazilian Portuguese: it follows Orca's language by default, and the globe button in the top bar sets one for the whole office.
 
 ## Requirements
@@ -114,7 +114,7 @@ Settings are read from environment variables or from a `.env` file in the projec
 | Look around | Drag to orbit, wheel to zoom | Click the scene to capture the mouse and aim with the dot in the middle (Esc or Tab let go); on touch, drag to look |
 | Move | Arrows / WASD, on-screen pad | Arrows / WASD walk |
 | Turn | Shift + ←/→ or Q / E | Q / E |
-| Zoom | Shift + ↑/↓, + / −, PageUp / PageDown | — |
+| Zoom | Shift + ↑/↓, + / −, PageUp / PageDown | Wheel, Shift + ↑/↓, + / −, PageUp / PageDown (camera distance, 1.6–8 m, remembered) |
 | Re-frame / go to selection | Home | Home (teleports again) |
 | Open an agent | Click it, its desk, a counter entry or the directory | Aim and click it to teleport next to it |
 | Sit / stand up | — | Click a free seat within reach, or F with it in the crosshair; F or walking stands up |
@@ -221,7 +221,7 @@ node scripts/screenshots.mjs   # regenerate the README screenshots (dev server r
 
 - `npm run dev` runs Express with Vite in middleware mode; there is **no HMR** and no server watch: reload the page after client changes and restart it after server changes.
 - `tests/browser.mjs` signs in with `ADMIN_PASSWORD` (from the environment or `.env`) and mocks inventory, history, screens and sends, so it never touches your real sessions. Use `OFFICE_URL` and `BROWSER_CHANNEL` to point it elsewhere.
-- `http://127.0.0.1:4317/tests/pose.html?pulses=1` (dev only) shows every character pose and gesture side by side; `tests/wardrobe.html` (`?variation=1`, `?extras=1`, `?sit=1`) shows the six bases, accessories and poses; `tests/cats.html` (`?act=roll`, `?t=1.5`) shows the cats' click actions.
+- `http://127.0.0.1:4317/tests/pose.html?pulses=1` (dev only) shows every character pose and gesture side by side; `tests/wardrobe.html` (`?page=0..3`, `?variation=1`, `?extras=1`, `?sit=1`) shows the bases nine per page, with accessories and poses; `tests/cats.html` (`?act=roll`, `?t=1.5`) shows the cats' click actions.
 - `vite.config.ts` only exposes the kit's full character generator (the kit's own `createAsset()` dresses a fixed outfit); never edit the kit files.
 - ⚠️ `node tests/live-chat.mjs --create-test-session` launches a **real** Orca agent session and sends it messages. Run it only on purpose.
 - Behavior is specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec) in `openspec/specs/` (presence, station, life, identity, navigation, theme, usage limits, local service, access control, city). Update the matching spec when behavior changes and keep `openspec validate --specs --strict` passing.

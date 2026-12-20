@@ -3,7 +3,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { Auth, clientKey, isSecureRequest, parseCookies, SESSION_COOKIE } from './auth.ts'
 import { Feed } from './feed.ts'
-import { call, deliverMessage } from './orca.ts'
+import { call, deliverMessage, inventory } from './orca.ts'
+import { SessionModels } from './models.ts'
 import { currentOrca } from './theme.ts'
 import { resolveLanguage } from './language.ts'
 import { SettingsStore } from './settings.ts'
@@ -22,7 +23,8 @@ const port = Number(process.env.PORT || 4317)
 const host = process.env.HOST || '0.0.0.0'
 const openHost = host === '0.0.0.0' || host === '::'
 const auth = new Auth(process.env.ADMIN_PASSWORD || '', process.env.SESSION_SECRET || undefined)
-const feed = new Feed()
+const models = new SessionModels()
+const feed = new Feed(async () => models.attach(await inventory()))
 const usage = new UsageReader()
 const skills = new SkillReader()
 const settings = new SettingsStore()

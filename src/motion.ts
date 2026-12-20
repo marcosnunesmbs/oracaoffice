@@ -43,10 +43,11 @@ export function animate(
   const sit = body.sit,
     low = body.low,
     stride = Math.sin(t * 8 + (seed % 12)) * body.walk
-  const { standing, carryPose, bag, pack, spade } = b.Hips.userData
+  const { standing, carryPose, bag, pack, spade, held } = b.Hips.userData
   const free = sit < 0.15 && (act === 'walk' || act === 'watch' || act === 'chat')
   if (bag) bag.visible = free
   if (spade) spade.visible = free
+  if (held) for (const o of held as THREE.Object3D[]) o.visible = free
   if (pack) pack.visible = sit < 0.15
   b.Hips.position.y = THREE.MathUtils.lerp(standing, 0.52, sit) - 0.2 * low
   b.Hips.rotation.z = act === 'watch' ? Math.sin(t * 0.7 + seed) * 0.03 : 0

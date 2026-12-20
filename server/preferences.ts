@@ -49,7 +49,8 @@ export type Preferences = {
   'show-city': boolean
   'city-time-mode': 'clock' | 'day' | 'night'
   view: 'person' | 'orbit'
-  person: { x: number; z: number; yaw: number; pitch: number; seat?: string }
+  // zoom: how far the third-person camera trails the character, in metres
+  person: { x: number; z: number; yaw: number; pitch: number; seat?: string; zoom?: number }
   camera2: { eye: Point; at: Point }
   seats: Seats
   notices: Notices
@@ -77,8 +78,9 @@ const checks: Record<keyof Preferences, (v: unknown) => boolean> = {
   'station-width': v => v === 'S' || v === 'M' || v === 'L',
   view: v => v === 'person' || v === 'orbit',
   camera2: v => object(v) && Object.keys(v).length === 2 && point(v.eye) && point(v.at),
-  person: v => object(v) && Object.keys(v).every(k => ['x', 'z', 'yaw', 'pitch', 'seat'].includes(k)) &&
-    [v.x, v.z, v.yaw, v.pitch].every(number) && (v.seat === undefined || validId(v.seat)),
+  person: v => object(v) && Object.keys(v).every(k => ['x', 'z', 'yaw', 'pitch', 'seat', 'zoom'].includes(k)) &&
+    [v.x, v.z, v.yaw, v.pitch].every(number) && (v.seat === undefined || validId(v.seat)) &&
+    (v.zoom === undefined || (number(v.zoom) && (v.zoom as number) > 0 && (v.zoom as number) <= 20)),
   notices: mapOf(v => object(v) && Object.keys(v).length === 2 && Number.isSafeInteger(v.time) &&
     typeof v.text === 'string' && v.text.length <= 500),
   seats: mapOf(v => {

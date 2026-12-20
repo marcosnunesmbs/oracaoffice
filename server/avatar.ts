@@ -2,6 +2,14 @@ import { models } from './people-catalog.ts'
 
 export type Model = keyof typeof models
 export const MODELS = Object.keys(models) as Model[]
+// How the editor groups the models in its list.
+export const MODEL_GROUPS: Record<'everyday' | 'screen' | 'fantasy', Model[]> = {
+  everyday: ['casual', 'blazer', 'vest', 'coat', 'rider', 'suit', 'shorts', 'father', 'jogger', 'tourist', 'keeper',
+    'apprentice', 'supervisor', 'picker', 'mechanic'],
+  screen: ['tuxedo', 'director', 'youngDirector', 'cameraman', 'hippie', 'cowboy'],
+  fantasy: ['king', 'jester', 'blacksmith', 'strategist', 'hoplite', 'cavalry', 'warrior', 'knight', 'broadKnight',
+    'elfHunter', 'elfMage', 'elfAssassin', 'halfling', 'acolyte', 'choir'],
+}
 export type Avatar = {
   model: Model
   colors: Record<string, string>
@@ -12,12 +20,20 @@ type Catalog = {
   colors: Record<string, string>
   ranges: Record<string, readonly [min: number, max: number, initial: number]>
   choices: Record<string, readonly string[]>
+  // choices that are the module's on/off switches ('on' | 'off')
+  toggles: readonly string[]
+  // office option name -> the module's own name for it
+  rename: Record<string, string>
+  // how far in front of the head's eye landmark the office's glasses sit
+  glasses: number
 }
 
 // A few accessories are attached by the office itself, on the same bones across models.
 export function catalog(model: Model): Catalog {
-  const base = models[model]
+  const base: Omit<Catalog, 'toggles' | 'rename'> & Partial<Catalog> = models[model]
   return {
+    toggles: [],
+    rename: {},
     ...base,
     colors: { ...base.colors, frame: '#292535', strapWatch: '#362c28' },
     choices: {
@@ -45,14 +61,15 @@ export const SWATCHES = {
   neutral: ['#1d1d1d', '#3b2a20', '#7d5840', '#c2b280', '#ececec', '#b23a48', '#2d4059', '#8d99ae'],
 }
 export function swatches(key: string) {
-  if (['skin', 'earIn', 'crease', 'chin'].includes(key)) return SWATCHES.skin
-  if (['lip', 'lipLow', 'lipUp', 'mouth'].includes(key))
+  if (key in SKIN_TONES || ['skin', 'skinAlbedo'].includes(key)) return SWATCHES.skin
+  if (['lip', 'lipLow', 'lipUp', 'lowlip', 'lipTop', 'mouth'].includes(key))
     return ['#e4b8a5', '#c48a7f', '#ac6c63', '#914e46', '#783d3d', '#562f2a', '#371f20']
-  if (['eye', 'iris', 'lid'].includes(key))
+  if (['eye', 'iris', 'lid', 'pupil'].includes(key))
     return ['#211a17', '#422b19', '#82583b', '#62723c', '#256458', '#547591', '#657283']
-  if (['sclera', 'eyewhite'].includes(key)) return ['#ffffff', '#f3ede5', '#e1d4cc', '#d3cec8', '#c2c8ca']
-  if (['hair', 'beard', 'brow', 'stubble'].includes(key)) return SWATCHES.hair
-  if (['shoe', 'boot', 'sole', 'frame', 'strapWatch', 'trousers', 'jeans', 'bag'].includes(key)) return SWATCHES.neutral
+  if (['sclera', 'eyewhite', 'eyeWhite'].includes(key)) return ['#ffffff', '#f3ede5', '#e1d4cc', '#d3cec8', '#c2c8ca']
+  if (key in HAIR_TONES || ['hair', 'hairAlbedo', 'beard', 'beardTip', 'brow', 'stubble'].includes(key)) return SWATCHES.hair
+  if (['shoe', 'boot', 'sole', 'frame', 'strapWatch', 'trousers', 'jeans', 'bag', 'leather', 'belt', 'sandal', 'glove', 'tread'].includes(key))
+    return SWATCHES.neutral
   return SWATCHES.fabric
 }
 
@@ -62,17 +79,31 @@ export function shade(hex: string, k: number) {
   return '#' + ((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, '0')
 }
 
+// Lit and shaded copies of the skin and hair, as the models ship them.
+const SKIN_TONES: Record<string, number> = {
+  crease: 0.83, earIn: 0.89, lip: 0.85, lipUp: 0.72, lipLow: 0.91, mouth: 0.53, chin: 0.8,
+  skinLit: 1.05, skinShade: 0.9, nose: 0.95, noseShade: 0.83, ear: 0.84, earin: 0.84, neck: 0.86,
+  hands: 0.77, lowlip: 0.9, lipTop: 0.74,
+}
+const HAIR_TONES: Record<string, number> = {
+  hairLit: 1.08, hairDeep: 0.89, hairShade: 0.8, hairDark: 0.75, hairMid: 0.86, hairlo: 0.81, moustache: 0.95,
+}
+
 // Adjust related details when picking a new complexion or hair color. Each remains editable.
 export function recolor(a: Avatar, key: string, color: string) {
   const c = a.colors
   c[key] = color
   if (key === 'skin') {
-    for (const [zone, amount] of Object.entries({ crease: 0.83, earIn: 0.89, lip: 0.85, lipUp: 0.72, lipLow: 0.91, mouth: 0.53, chin: 0.8 }))
+    for (const [zone, amount] of Object.entries(SKIN_TONES))
       if (Object.hasOwn(c, zone)) c[zone] = shade(color, amount)
+    if (Object.hasOwn(c, 'skinAlbedo')) c.skinAlbedo = color
   }
   if (key === 'hair') {
-    c.brow = shade(color, 0.83)
+    if (Object.hasOwn(c, 'brow')) c.brow = shade(color, 0.83)
     if (c.beard) c.beard = color
+    for (const [zone, amount] of Object.entries(HAIR_TONES))
+      if (Object.hasOwn(c, zone)) c[zone] = shade(color, amount)
+    if (Object.hasOwn(c, 'hairAlbedo')) c.hairAlbedo = color
   }
   if ((key === 'skin' || key === 'hair') && c.stubble) {
     const mix = (i: number) => Math.round(parseInt(c.skin.slice(i, i + 2), 16) * 0.62 + parseInt(c.hair.slice(i, i + 2), 16) * 0.38)

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import type { Avatar } from '../server/avatar'
+import { catalog, type Avatar } from '../server/avatar'
 
 // Batch the small parts of each accessory into a single vertex-colored mesh.
 function accessory(name: string) {
@@ -30,7 +30,8 @@ export function accessories(g: THREE.Group, { model, options, colors }: Avatar) 
     const { eye, pivot } = g.userData.landmarks.head
     const { box, add, mesh } = accessory('glasses')
     const frame = colors.frame
-    const scale = Number(options.headSize)
+    // a model without a head-size slider (a closed helm) keeps its head as made
+    const scale = Number(options.headSize ?? 1)
     const x = eye[0] / scale
     for (const sign of [-1, 1]) {
       const center = sign * x
@@ -49,8 +50,8 @@ export function accessories(g: THREE.Group, { model, options, colors }: Avatar) 
     box(2 * x - 0.055, 0.006, 0.007, frame, 0, 0.006, 0)
     const glasses = mesh()
     glasses.scale.setScalar(scale)
-    // The casual rig marks the nose bridge, farther forward than the eye plane.
-    const offset = model === 'casual' ? -0.019 : model === 'vest' ? 0.029 : 0.018
+    // Each rig marks the eye at a different depth: the catalog has the measured distance.
+    const offset = catalog(model).glasses
     glasses.position.set(0, eye[1] - pivot[1], eye[2] - pivot[2] + offset * scale)
     g.getObjectByName('Head')!.add(glasses)
   }

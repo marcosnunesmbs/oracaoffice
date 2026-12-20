@@ -98,6 +98,7 @@ export function normalize(repos: Row, trees: Row, agents: Row, terminals: Row) {
         screens.find(
           (t) => t.workspace === key(a.worktreeId) && t.pane === a.paneKey,
         )
+      const branch = treeMap.get(key(a.worktreeId))?.branch
       return {
         id: String(a.orcaSessionId),
         lastSeen: 0,
@@ -115,6 +116,11 @@ export function normalize(repos: Row, trees: Row, agents: Row, terminals: Row) {
             ? a.lastAssistantMessage.slice(0, 180)
             : '',
         stamp: String(a.updatedAt || ''),
+        // the workspace's checked-out branch ('' when detached or not a git worktree)
+        branch: typeof branch === 'string' ? branch.replace(/^refs\/heads\//, '') : '',
+        // filled by `SessionModels.attach` (server/models.ts): the model id and Orca's name for it
+        model: '',
+        modelName: '',
       }
     })
   return {

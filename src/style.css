@@ -1859,3 +1859,32 @@ h2 {
   font-size: 11px;
   white-space: nowrap;
 }
+/* Model and branch under the agent's title (directory) and in the station heading */
+.agent-link .spec {
+  gap: 6px;
+}
+.agent-link .model,
+.agent-link .branch span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.agent-link .model {
+  flex: none;
+  max-width: 55%;
+}
+.agent-link .branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font: 10px var(--mono);
+}
+.meta-branch {
+  margin-left: 0.3em;
+  font: 11px var(--mono);
+}
+.agent-link .branch svg {
+  flex: none;
+  opacity: 0.8;
+}

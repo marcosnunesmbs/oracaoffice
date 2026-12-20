@@ -19,12 +19,13 @@ function stage() {
 }
 
 async function draw(id: string) {
-  const makers = await loadPeople()
+  const look = persona(id)
+  const makers = await loadPeople([look.model])
   renderer ??= new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
   renderer.setPixelRatio(1)
   renderer.setSize(SIZE, SIZE, false)
   renderer.setClearColor(0x000000, 0)
-  const model = build(makers, persona(id))
+  const model = build(makers, look)
   // arms down instead of the rest T-pose
   for (const [side, sign] of [['Left', 1], ['Right', -1]] as const) {
     const arm = model.getObjectByName(side + 'Arm')

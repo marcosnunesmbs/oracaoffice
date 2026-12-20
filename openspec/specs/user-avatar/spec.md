@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Dar ao usuário um personagem próprio no escritório, montado por ele num painel a partir de um catálogo curado de roupas, cores e acessórios, e guardado pelo serviço para ser o mesmo em qualquer aparelho.
+Dar ao usuário um personagem próprio no escritório, montado por ele num painel a partir dos modelos de personagem do escritório, com suas proporções, opções, cores e acessórios, e guardado pelo serviço para ser o mesmo em qualquer aparelho.
 
 ## Requirements
 
@@ -19,17 +19,23 @@ The office SHALL have one character that represents the user, distinct from the 
 
 ### Requirement: Character builder panel
 
-The office SHALL offer a character builder, opened from the scene toolbar, that shows a rotating 3D preview of the user's character and updates it at once as the user changes figure, age, build, expression, colors or garments.
+The office SHALL offer a character builder, opened from the scene toolbar, that shows a 3D preview of the user's character and updates it at once as the user changes the model, its proportions, its options or its colors. Each model SHALL keep its own draft while the panel is open, and "Generate variation" SHALL draw new colors and proportions for the current model.
 
 #### Scenario: Abrir o painel
 
 - **WHEN** o usuário aciona o botão do personagem na barra da cena
-- **THEN** abre o painel com o preview girando e a aparência salva carregada.
+- **THEN** abre o painel com o preview e a aparência salva carregada.
 
 #### Scenario: Trocar uma peça
 
-- **WHEN** o usuário escolhe outro cabelo, outros óculos ou outra camisa
+- **WHEN** o usuário muda o modelo, um controle deslizante, uma opção ou uma cor
 - **THEN** o preview mostra a troca em seguida, sem salvar nada ainda.
+
+#### Scenario: Voltar a um modelo já editado
+
+- **GIVEN** o usuário mudou cores de um modelo e passou para outro
+- **WHEN** volta ao primeiro modelo sem fechar o painel
+- **THEN** encontra as mudanças que tinha feito nele.
 
 #### Scenario: Fechar sem salvar
 
@@ -37,30 +43,26 @@ The office SHALL offer a character builder, opened from the scene toolbar, that 
 - **WHEN** fecha o painel sem salvar
 - **THEN** o personagem continua com a última aparência salva.
 
-### Requirement: Curated catalog
+### Requirement: Model catalog
 
-The builder SHALL offer one choice per slot (hat, hair, glasses, face, neck and ears, shirt, over-shirt layer, bottom, footwear, wrist, back and hand-held object) from a curated catalog of office-appropriate garments, SHALL allow "none" in the optional slots, and SHALL offer color pickers for skin, hair, shirt, coat, trousers, shoes and glasses frame. Beards SHALL only be offered on an adult or older masculine figure.
+The builder SHALL offer the Polyfork character models shipped with the office, grouped in the list as everyday and work, film, and history and fantasy. For the chosen model it SHALL offer that model's own proportion sliders, options (hats, held objects, armour pieces and the like, with "none" where the model allows it) and color zones, plus the office's glasses and watch, which fit every model. Models MUST load only when shown, so the office does not download every model up front.
 
-#### Scenario: Vagas opcionais
+#### Scenario: Escolher um modelo
 
-- **WHEN** o usuário escolhe "nada" em chapéu, cabelo, óculos, agasalho, costas ou objeto na mão
-- **THEN** o personagem fica sem essa peça.
+- **WHEN** o usuário abre a lista de modelos
+- **THEN** vê os modelos agrupados em "Dia a dia e trabalho", "Cinema" e "História e fantasia"
+- **AND** ao escolher um, o painel passa a mostrar os controles, opções e cores daquele modelo.
 
-#### Scenario: Vagas obrigatórias
+#### Scenario: Óculos do escritório
 
-- **WHEN** o usuário abre as opções de camisa, parte de baixo ou calçado
-- **THEN** não existe a opção "nada" para elas.
+- **WHEN** o usuário escolhe óculos redondos, retangulares ou escuros em qualquer modelo
+- **THEN** os óculos aparecem no rosto do personagem, à frente dos olhos.
 
-#### Scenario: Barba e figura
+#### Scenario: Objeto na mão
 
-- **GIVEN** o personagem está com barba
-- **WHEN** o usuário troca a figura para feminina ou a idade para adolescente
-- **THEN** a barba sai do personagem e deixa de ser oferecida até a figura voltar a ser masculina adulta.
-
-#### Scenario: Peças fora do catálogo
-
-- **WHEN** o usuário percorre o painel
-- **THEN** só aparecem peças do catálogo curado, nunca o guarda-roupa inteiro do kit (armaduras, capacetes de mergulho, cabeças de mascote…).
+- **GIVEN** o personagem do usuário segura uma espada, um arco, um cajado ou outro objeto
+- **WHEN** ele se senta
+- **THEN** o objeto some da mão e volta quando ele se levanta.
 
 ### Requirement: Saved on the service
 
@@ -85,11 +87,11 @@ Saving in the builder SHALL store the appearance on the service, behind the sess
 
 ### Requirement: Validated appearance
 
-The service MUST accept only appearances made of catalog garments, catalog options and well-formed colors, and MUST reject anything else with the error `invalid_avatar` without changing what is stored.
+The service MUST accept only appearances made of a catalog model, that model's own options and values within their ranges, and well-formed colors for that model's color zones, and MUST reject anything else with the error `invalid_avatar` without changing what is stored.
 
 #### Scenario: Peça desconhecida
 
-- **WHEN** uma requisição tenta salvar uma peça que não está no catálogo, ou uma peça numa vaga que não é a dela
+- **WHEN** uma requisição tenta salvar um modelo que não está no catálogo, uma opção ou cor que o modelo não tem, ou um valor fora da faixa
 - **THEN** o serviço responde `invalid_avatar` e a aparência salva continua a mesma.
 
 #### Scenario: Cor malformada
@@ -99,16 +101,16 @@ The service MUST accept only appearances made of catalog garments, catalog optio
 
 #### Scenario: Arquivo corrompido
 
-- **GIVEN** a aparência gravada está ilegível ou tem peças que saíram do catálogo
+- **GIVEN** a aparência gravada está ilegível ou tem opções que saíram do catálogo
 - **WHEN** o serviço inicia
 - **THEN** as partes inválidas voltam ao padrão e o resto da configuração do escritório (como o idioma) é mantido.
 
 ### Requirement: Builder in the office language
 
-The builder's labels, slot names, garment names and messages SHALL appear in the office's effective language.
+The builder's labels, model and group names, option names and values, color zone names and messages SHALL appear in the office's effective language.
 
 #### Scenario: Escritório em inglês
 
 - **GIVEN** o idioma efetivo é inglês
 - **WHEN** o usuário abre o painel
-- **THEN** os nomes das vagas e das peças aparecem em inglês.
+- **THEN** os nomes dos modelos, das opções e das cores aparecem em inglês.
